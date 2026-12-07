@@ -9,6 +9,7 @@ Video dibangun sebagai halaman HTML (SVG + GSAP), lalu dirender **frame demi fra
 
 ```
 brand/            logo, logo-source.jpg, brand.md (kriteria & gaya), ejaan.json (koreksi subtitle)
+  music/          musik latar orisinal + music.json (volume, ducking) + README (sumber & lisensi)
 engine/           bagian yang sama di semua episode
   template.html   kerangka panggung 1080x1920
   base.css        gaya teks, tag MASALAH/SOLUSI, subtitle, ending
@@ -25,7 +26,7 @@ episodes/
     naskah.md     naskah ElevenLabs (dengan <break>)
     caption.md    caption IG + judul/deskripsi/tag YouTube
     thumbnail.html, vo.mp3, transcript.json, subs.json
-scripts/          build, transcribe, subs, snap, render, thumbnail, logo
+scripts/          build, transcribe, subs, snap, render, music (VO + musik + ducking), music_gen, thumbnail, logo
 ```
 
 ## Persiapan (sekali)
@@ -64,6 +65,10 @@ pip install -r requirements.txt
 7. **Caption**: tulis `caption.md` untuk IG dan YouTube. Formatnya ikuti `episodes/01-whoosh/caption.md`.
 
 ## Konsep penting
+
+- **Musik latar.** `render.py` otomatis menambah musik pelan di bawah VO yang turun setiap narasi bicara (`scripts/music.py`).
+  Default di `brand/music/music.json`; matikan atau atur per episode lewat `episodes/<ep>/music.json`, atau pakai `--no-music`.
+  Sumber dan lisensi lagu ada di `brand/music/README.md`.
 
 - **Dua jam waktu.** `t` adalah waktu adegan, dipakai untuk event dan keyframe. `R` adalah waktu video, dipakai untuk gerak ambien seperti roda, napas kamera, dan grain. `ANCH` di `config.js` memetakan waktu adegan ke waktu video. Episode baru yang didesain langsung di waktu VO cukup pakai `[[0,0],[DUR,DUR]]`.
 - **Pintu teks** (`engine/stage.js`):
