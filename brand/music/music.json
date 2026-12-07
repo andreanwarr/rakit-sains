@@ -1,0 +1,13 @@
+{
+  "on": true,
+  "track": "brand/music/rakit-bed-01.flac",
+  "level_db": -17,
+  "duck_db": 6,
+  "speech_threshold_db": 24,
+  "hold": 0.25,
+  "lookahead": 0.08,
+  "attack": 0.06,
+  "release": 0.45,
+  "fade_in": 0.6,
+  "fade_out": 2.0
+}

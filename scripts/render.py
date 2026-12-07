@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Render episode -> MP4 1080x1920 30 fps + VO (frame-by-frame, bebas frame drop).
+"""Render episode -> MP4 1080x1920 30 fps + VO + musik latar (frame-by-frame, bebas frame drop).
 
-  python scripts/render.py episodes/01-whoosh [--jobs 4] [--fps 30]
+  python scripts/render.py episodes/01-whoosh [--jobs 4] [--fps 30] [--no-music]
+
+Musik latar otomatis dipasang di bawah VO dan turun saat narasi bicara (scripts/music.py).
+Atur lewat brand/music/music.json, atau episodes/<ep>/music.json untuk satu episode ({"on": false} = tanpa musik).
 
 Hasil: episodes/<ep>/out/<nama-episode>.mp4. Butuh Node + playwright + ffmpeg.
 """
@@ -10,8 +13,10 @@ import argparse, math, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build import build
+import music
 
 ap = argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--fps', type=int, default=30)
+ap.add_argument('--no-music', action='store_true', help='render tanpa musik latar')
 a = ap.parse_args()
 ep = pathlib.Path(a.ep).resolve(); out = ep / 'out'
 html = build(ep, novo=True)
@@ -29,8 +34,13 @@ for p in procs:
     if p.wait() != 0: sys.exit('render gagal')
 lst = out / '_parts.txt'; lst.write_text(''.join(f"file '{p}'\n" for p in parts))
 final = out / f'{ep.name}.mp4'
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-i', str(ep / 'vo.mp3'),
-                '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest', '-movflags', '+faststart', str(final)], check=True)
+video = out / '_video.mp4'
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(video)], check=True)
+cfg = music.load_cfg(ep)
+if a.no_music: cfg['on'] = False
+stats = music.finalize(ep, video, ep / 'vo.mp3', final, cfg)
+if stats: print('musik:', stats)
+video.unlink()
 for p in parts: p.unlink()
 lst.unlink()
 print('->', final)

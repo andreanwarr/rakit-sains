@@ -31,6 +31,7 @@
 - Pelat tag "MASALAH n" berubah jadi "SOLUSI n". Latar hangat saat masalah, navy saat solusi.
 - Watermark logo kecil di kanan atas.
 - Subtitle wajib: frasa pendek, kata yang sedang diucapkan disorot, kotak gelap, posisi y ≈ 1450 (di atas UI Shorts). Ejaannya dirapikan lewat `brand/ejaan.json`. Subtitle disembunyikan saat ending.
+- Musik latar: otomatis dari engine, sekitar 14% volume di jeda dan turun ke ~7% saat VO bicara. Narasi harus selalu jelas di atas musik. Hanya pakai musik milik sendiri atau bebas royalti yang lisensinya dicatat di `brand/music/README.md`.
 - Ending: logo dirakit dari dua baris, slogan, objek episode lewat di rel, handle YouTube + IG, lalu fade ke navy supaya mulus saat loop.
 
 ## Setiap video selesai, sertakan juga
