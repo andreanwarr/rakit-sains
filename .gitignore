@@ -1,0 +1,5 @@
+node_modules/
+episodes/*/out/
+__pycache__/
+*.f32
+.DS_Store

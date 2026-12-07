@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 52%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+#grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#78d3c4 1.5px,transparent 1.5px),linear-gradient(90deg,#78d3c4 1.5px,transparent 1.5px);background-size:90px 90px;-webkit-mask-image:radial-gradient(60% 45% at 50% 50%,#000,transparent)}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:340px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+</style></head><body><div id="c"><div id="grid"></div><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag"><b>4</b> RAHASIA WHOOSH</div>
+<div class="disp" style="top:480px;font-size:195px">350 km/jam</div>
+<div class="disp" style="top:680px;font-size:172px;color:#ffb547">tanpa goyang?</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});const g0=S('linearGradient',{id:'gb',x1:0,y1:0,x2:0,y2:1},defs);[[0,'#fff'],[.55,'#e9eff3'],[1,'#b9c7d3']].forEach(([o,c])=>S('stop',{offset:o,'stop-color':c},g0));
+const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:8},f);
+/* garis aliran udara */
+for(let i=0;i<22;i++){const y=1000+i*30;let p='';for(let x=-50;x<=1130;x+=20){const b=Math.max(0,Math.min(1,(820-x)/500));const yy=y-(y>1180?(y-1180)*.0:0)-b*Math.max(0,y-1060)*.75;p+=(x===-50?'M':'L')+x+' '+yy+' ';}
+  S('path',{d:p,fill:'none',stroke:'#78d3c4','stroke-width':i%3?4:7,'stroke-opacity':.25+.5*((i*37)%10)/10,'stroke-dasharray':`${80+(i%4)*40} ${50+(i%3)*30}`,'stroke-dashoffset':i*61,'stroke-linecap':'round'});}
+/* kereta: moncong lancip, miring sedikit */
+const t=S('g',{transform:'translate(940 1500) rotate(-6) scale(1.9)'});const L=460,ty=-70;
+const nose=`M-2600 -230 L${-L} -230 C${-L*.5} -230 ${-L*.1} -140 0 ${ty} C10 ${ty+22} 0 -36 -30 -30 L-2600 -30 Z`;
+[-400,-230].forEach(x=>{const w=S('g',{transform:`translate(${x} -31)`},t);S('circle',{r:31,fill:'#1d2c3d',stroke:'#8ea2b5','stroke-width':6},w);});
+S('rect',{x:-465,y:-52,width:300,height:26,rx:6,fill:'#2b3b4e'},t);
+const cp=S('clipPath',{id:'cp'},defs);S('path',{d:nose},cp);S('path',{d:nose,fill:'url(#gb)'},t);const inn=S('g',{'clip-path':'url(#cp)'},t);
+S('rect',{x:-2600,y:-190,width:2600-L-30,height:44,rx:12,fill:'#0f2337'},inn);for(let x=-2560;x<-L-40;x+=95)S('rect',{x,y:-186,width:70,height:36,rx:8,fill:'#1d3a55'},inn);
+S('path',{d:`M${-L-40} -196 L${-L*.62} -196 C${-L*.36} -190 ${-L*.2} -170 ${-L*.16} -150 L${-L-40} -150 Z`,fill:'#0f2337'},inn);
+S('rect',{x:-2600,y:-124,width:2700,height:16,fill:'#e5484d'},inn);S('rect',{x:-2600,y:-104,width:2700,height:6,fill:'#8b98a6'},inn);S('rect',{x:-2600,y:-62,width:2700,height:32,fill:'#9fb1c2'},inn);
+S('ellipse',{cx:-35,cy:ty+16,rx:16,ry:7,fill:'#fffbe6',filter:'url(#gl)'},t);S('ellipse',{cx:-35,cy:ty+16,rx:12,ry:5,fill:'#fffbe6'},t);
+/* rel */
+S('rect',{x:-200,y:1530,width:1500,height:14,fill:'#a9b8c6',transform:'rotate(-6 540 1530)'});
+</script></body></html>

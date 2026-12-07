@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<!-- Rakit Sains engine — dibangun dengan skill Bang Motion (Bang Tutorial, MIT) -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+{{FONTS}}
+{{CSS}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg" id="bgBase"></div>
+  <div class="bg" id="bgWash"></div>
+  <div id="grid"></div>
+  <div id="glow"></div>
+
+
+{{VIEWS}}
+  <svg class="view" id="v_logo" viewBox="0 0 1080 1920"><g id="logoArt"></g></svg>
+
+  <div id="ui">
+{{UI}}
+    <!-- H -->
+    <div id="logoWrap"><div class="half" id="lgTop" style="clip-path:inset(0 0 47% 0)"></div><div class="half" id="lgBot" style="clip-path:inset(53% 0 0 0)"></div></div>
+    <div class="blk" id="tSlogan" style="top:1105px;font-size:66px;font-weight:700;line-height:1.25">Sekarang kamu tahu<br>cara <span style="color:var(--mint)">rakitnya</span></div>
+    <div class="blk" id="tHandle" style="top:1462px;font-size:44px;font-weight:700;line-height:1.5;color:#f3f7f9"><span style="color:#9fb1c2">YouTube</span>&nbsp; @rakit_sains<br><span style="color:#9fb1c2">Instagram</span>&nbsp; @rakit.sains</div>
+    <div id="wm"></div>
+    <div id="sub"></div>
+  </div>
+  <div id="grain"></div>
+  <div id="vig"></div>
+  <div id="flash"></div>
+  <div id="fade" style="position:absolute;inset:0;background:#081322;opacity:0;pointer-events:none"></div>
+  <div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+</div>
+<audio id="vo" src="{{VO}}" preload="auto"></audio>
+<script>{{GSAP}}</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>
