@@ -259,3 +259,16 @@ tag(4,70.43,80.05,86.6);pop('#t13',73.72,75.8);count('#n13',73.8,1.2,13);slam('#
 say('#tNaik',80.93,84.4);pop('#tNaikTurun',84.53,86.6);
 say('#tTotal',87.87,90.4,.07);
 endcard({at:ENDCARD_AT,makeHero:girderHero});
+
+/* ---------- light leak (porting dari tes HyperFrames): pembuka + tiap ganti Masalah/Solusi ---------- */
+const LEAKS=[[-0.15,1.4,.6,1]].concat([12.99,22.21,36.76,42.44,52.75,59.96,70.43,80.05,86.79,ENDCARD_AT].map((T,i)=>[T-.5,1.4,.5,i%2?1:-1]));
+const lkEl=$('#leak'),lkA=$('#lkA'),lkR=$('#lkR'),lkG=$('#lkG');
+const sio=u=>.5-.5*Math.cos(Math.PI*clamp(u,0,1));
+function leakUpd(t){const L=LEAKS.find(l=>t>=l[0]&&t<l[0]+l[1]);if(!L){lkEl.style.opacity=0;return;}
+  const p=(t-L[0])/L[1],k=L[2];let o;
+  if(p<.08)o=0;else if(p<.32)o=.9*Math.sin(Math.PI/2*(p-.08)/.24);else if(p<.42)o=.9;else if(p<.62)o=lerp(.9,.46,sio((p-.42)/.2));else if(p<.68)o=.46;else o=.46*(1-(1-Math.cos(Math.PI/2*clamp((p-.68)/.26,0,1))));
+  lkEl.style.opacity=o*k;lkEl.style.transform=`scaleX(${L[3]})`;const e=sio(p);
+  lkA.style.transform=`translateX(${lerp(-20,18,e)}%) scale(${lerp(.92,1.1,e)}) rotate(${lerp(-4,2,e)}deg)`;
+  lkR.style.transform=`translate(${lerp(20,-16,e)}%,${lerp(-8,8,e)}%) scale(${lerp(1.08,.94,e)})`;
+  lkG.style.transform=`translateX(${lerp(-28,24,e)}%) rotate(${lerp(-6,4,e)}deg)`;}
+for(const k in RENDER){const f=RENDER[k];RENDER[k]=t=>{f(t);leakUpd(t);};}
