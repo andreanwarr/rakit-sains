@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 52%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+#grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#78d3c4 1.5px,transparent 1.5px),linear-gradient(90deg,#78d3c4 1.5px,transparent 1.5px);background-size:90px 90px;-webkit-mask-image:radial-gradient(60% 45% at 50% 50%,#000,transparent)}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:340px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+</style></head><body><div id="c"><div id="grid"></div><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag"><b>4</b> RAHASIA TOL MBZ</div>
+<div class="disp" style="top:490px;font-size:148px">jalan di atas jalan</div>
+<div class="disp" style="top:640px;font-size:165px;color:#ffb547">tanpa nutup tol?</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});
+const lg=(id,st)=>{const g=S('linearGradient',{id,x1:0,y1:0,x2:0,y2:1},defs);st.forEach(([o,c])=>S('stop',{offset:o,'stop-color':c},g));};
+lg('gc',[[0,'#d5dee6'],[1,'#8a99a8']]);lg('gb',[[0,'#8fb3cf'],[.5,'#5d84a6'],[1,'#3c5d7c']]);lg('ga',[[0,'#46535f'],[1,'#252e38']]);
+const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:10},f);
+/* jalan tol bawah, padat */
+S('rect',{x:0,y:1560,width:1080,height:60,fill:'url(#ga)'});S('line',{x1:0,y1:1588,x2:1080,y2:1588,stroke:'#f3f7f9','stroke-width':6,'stroke-dasharray':'46 34','stroke-opacity':.7});
+S('rect',{x:0,y:1620,width:1080,height:400,fill:'#0e1a26'});
+const car=(x,c,k,dir)=>{const g=S('g',{transform:`translate(${x} 1560) scale(${k*dir} ${k})`});S('path',{d:'M-66 -16 L-66 -40 Q-64 -46 -56 -46 L-36 -46 L-22 -66 L28 -66 L44 -46 L60 -44 Q66 -42 66 -34 L66 -16 Z',fill:c},g);
+  S('path',{d:'M-30 -46 L-18 -61 L4 -61 L4 -46 Z M10 -46 L10 -61 L25 -61 L37 -46 Z',fill:'#0f2337',opacity:.85},g);[-38,38].forEach(x=>S('circle',{cx:x,cy:-14,r:15,fill:'#121b25'},g));
+  S('rect',{x:-68,y:-42,width:7,height:9,rx:2,fill:'#ff5a4f'},g);};
+[[60,'#e5484d',1],[220,'#f3f7f9',-1],[380,'#ffb547',1],[540,'#78d3c4',-1],[700,'#9fb1c2',1],[860,'#5b8fd6',-1],[1020,'#e5484d',1]].forEach(([x,c,d])=>car(x,c,1.05,d));
+/* tiang + kepala tiang T */
+[150,930].forEach(x=>{S('rect',{x:x-34,y:1180,width:68,height:380,fill:'url(#gc)'});S('rect',{x:x-170,y:1150,width:340,height:44,rx:6,fill:'#b4c1cc'});});
+/* dek gelagar kotak baja */
+S('rect',{x:-20,y:1080,width:1120,height:70,fill:'url(#gb)'});for(let x=0;x<1080;x+=40)S('rect',{x,y:1090,width:5,height:52,fill:'#2f4b66',opacity:.7});
+S('rect',{x:-20,y:1066,width:1120,height:16,fill:'#3c4855'});
+[[300,'#ffb547',1],[700,'#f3f7f9',-1]].forEach(([x,c,d])=>{const g=S('g',{transform:`translate(${x} 1066) scale(${.8*d} .8)`});S('path',{d:'M-66 -16 L-66 -40 Q-64 -46 -56 -46 L-36 -46 L-22 -66 L28 -66 L44 -46 L60 -44 Q66 -42 66 -34 L66 -16 Z',fill:c},g);[-38,38].forEach(x=>S('circle',{cx:x,cy:-14,r:15,fill:'#121b25'},g));});
+/* panah putar Sosrobahu di tiang tengah */
+const cx=540;S('rect',{x:cx-34,y:1194,width:68,height:366,fill:'url(#gc)'});S('rect',{x:cx-170,y:1150,width:340,height:44,rx:6,fill:'#b4c1cc'});
+S('path',{d:`M ${cx-210} 1260 A 210 80 0 0 0 ${cx+210} 1260`,fill:'none',stroke:'#78d3c4','stroke-width':14,'stroke-linecap':'round',filter:'url(#gl)',opacity:.6});
+S('path',{d:`M ${cx-210} 1260 A 210 80 0 0 0 ${cx+210} 1260`,fill:'none',stroke:'#78d3c4','stroke-width':12,'stroke-linecap':'round'});
+S('path',{d:`M${cx+210} 1260 l-6 -40 l40 20 Z`,fill:'#78d3c4'});
+/* lampu rem merah glow di bawah */
+for(let i=0;i<7;i++)S('ellipse',{cx:60+i*160,cy:1520,rx:60,ry:20,fill:'#ff5a4f',opacity:.18,filter:'url(#gl)'});
+</script></body></html>
