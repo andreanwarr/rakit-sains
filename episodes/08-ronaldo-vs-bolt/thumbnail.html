@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 52%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+#grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#78d3c4 1.5px,transparent 1.5px),linear-gradient(90deg,#78d3c4 1.5px,transparent 1.5px);background-size:90px 90px;-webkit-mask-image:radial-gradient(60% 45% at 50% 50%,#000,transparent)}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+.lb{position:absolute;font-weight:700;font-size:50px;text-align:center;width:440px}
+#logo{position:absolute;left:50%;top:330px;width:260px;height:160px;margin-left:-130px;background:url({{LOGO}}) center/contain no-repeat}
+</style></head><body><div id="c"><div id="grid"></div><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="logo"></div>
+<div class="lb" style="left:80px;top:560px;color:#78d3c4">Usain Bolt</div><div class="lb" style="right:80px;top:560px;color:#f3f7f9">Ronaldo</div>
+<div class="disp" style="top:630px;font-size:250px"><span style="color:#78d3c4">44</span> <span style="font-size:110px;color:#9fb1c2">vs</span> 34</div>
+<div class="disp" style="top:860px;font-size:60px;font-family:'Plus Jakarta Sans';font-weight:700;color:#9fb1c2">km/jam</div>
+<div class="disp" style="top:1340px;font-size:150px;color:#ffb547">siapa menang?</div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const D=Math.PI/180,LB={th:52,sh:52,ua:34,fa:30,to:62};
+function leg(p){const a=2*Math.PI*p,th=20+50*Math.sin(a),fl=15+100*Math.pow(Math.max(0,Math.cos(a)),1.2);const kx=LB.th*Math.sin(th*D),ky=LB.th*Math.cos(th*D),s=(th-fl)*D;return [[kx,ky],[kx+LB.sh*Math.sin(s),ky+LB.sh*Math.cos(s)]];}
+function runner(x,gy,ph,k,col,lean,ball){const g=S('g',{transform:`translate(${x} ${gy}) scale(${k})`});
+  const mk=(p,w)=>S('path',{fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'},p);
+  const far=S('g',{opacity:.5},g);const L0=leg(ph),L1=leg(ph+.5),hy=-Math.max(L0[1][1],L1[1][1]);const ln=lean*D,sx=LB.to*Math.sin(ln),sy=hy-LB.to*Math.cos(ln);
+  const L=(Q,w,p)=>mk(p,w).setAttribute('d',`M0 ${hy} L${Q[0][0]} ${hy+Q[0][1]} L${Q[1][0]} ${hy+Q[1][1]} l10 0`);
+  const A=(pp,w,p)=>{const a=-55*Math.sin(2*Math.PI*pp)*D,ex=sx+LB.ua*Math.sin(a),ey=sy+8+LB.ua*Math.cos(a),f=a+85*D;mk(p,w).setAttribute('d',`M${sx} ${sy+8} L${ex} ${ey} L${ex+LB.fa*Math.sin(f)} ${ey+LB.fa*Math.cos(f)}`);};
+  L(L1,20,far);A(ph,15,far);mk(g,30).setAttribute('d',`M0 ${hy} L${sx} ${sy}`);S('circle',{cx:sx+5,cy:sy-27,r:19,fill:col},g);L(L0,23,g);A(ph+.5,17,g);
+  if(ball){S('circle',{cx:62,cy:-19,r:19,fill:'#f3f7f9',stroke:'#0c192a','stroke-width':3},g);S('path',{d:'M55 -25 L62 -30 L69 -25 L67 -16 L57 -16 Z',fill:'#0c192a'},g);}}
+/* lintasan */
+S('rect',{x:0,y:1250,width:1080,height:8,fill:'#f3f7f9',opacity:.5});
+for(let i=0;i<12;i++)S('rect',{x:-40+i*110,y:1040+(i%5)*40,width:70+(i%3)*50,height:7,rx:3,fill:'#78d3c4',opacity:.3});
+runner(330,1250,.32,1.55,'#78d3c4',14,false);runner(760,1250,.05,1.45,'#f3f7f9',8,true);
+</script></div></body></html>
