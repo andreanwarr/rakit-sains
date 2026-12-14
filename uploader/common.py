@@ -95,6 +95,13 @@ class Episode:
         tmp.write_text(json.dumps(self.data, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(self.path)
 
+    def schedulable(self, cfg):
+        """Video sudah siap dan jam tayang masih di depan: boleh diupload sekarang pakai jadwal bawaan platform."""
+        if not cfg.get("schedule_native", True) or self.missing():
+            return False
+        left = (self.publish_at() - now()).total_seconds() / 60
+        return 30 <= left <= 9 * 24 * 60
+
     def due(self):
         return now() >= self.publish_at()
 
@@ -163,3 +170,19 @@ def wait_text(page, pattern, timeout=120000):
 
 class DryRun(Exception):
     """Dilempar tepat sebelum klik publish saat dry_run aktif."""
+
+
+def sched_time(ep, lead_min, bump=False):
+    """Waktu jadwal untuk platform ini, atau None kalau harus posting sekarang.
+    lead_min: jarak minimal yang diterima platform. bump=True: kalau terlalu mepet (tapi belum lewat),
+    jadwal dimundurkan ke sekarang + lead_min (aturan Meta minimal 20 menit)."""
+    t = ep.publish_at()
+    left = (t - now()).total_seconds() / 60
+    if left >= lead_min:
+        return t
+    if bump and left > 0:
+        return now() + dt.timedelta(minutes=lead_min)
+    return None
+
+
+BULAN_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]

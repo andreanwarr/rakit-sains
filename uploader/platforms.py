@@ -2,7 +2,7 @@
 import re
 import time
 
-from common import DryRun, click_if, log, rx, type_into, wait_text
+from common import BULAN_ID, DryRun, click_if, log, rx, sched_time, type_into, wait_text
 
 
 # ======================================================================
@@ -35,12 +35,62 @@ def tiktok(page, ep, cfg):
     _tiktok_dismiss(page)
 
     _tiktok_dismiss(page)
-    post = page.get_by_role("button", name=rx("Post", "Posting"))
+    st = sched_time(ep, 20)
+    if st:
+        _tiktok_schedule(page, st)
+    post = page.get_by_role("button", name=rx("Post", "Posting", "Schedule", "Jadwalkan"))
     if cfg["dry_run"]:
-        raise DryRun("tiktok siap posting")
-    post.first.click()
+        raise DryRun(f"tiktok siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'posting'}")
+    post.last.click()
     page.wait_for_url(re.compile(r"/tiktokstudio/content"), timeout=180000)
-    return "tayang"
+    return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
+
+
+def _tiktok_schedule(page, st):
+    """Pilih 'Jadwalkan', lalu tanggal (DatePicker) dan jam/menit (TimePicker, menit kelipatan 5)."""
+    page.locator('input[value="schedule"]').first.evaluate("e => e.click()")
+    time.sleep(1.5)
+    _tiktok_dismiss(page)
+    pick = page.locator(".scheduled-picker")
+    pick.wait_for(timeout=15000)
+    # tanggal
+    pick.locator(".Picker__value").nth(0).click()
+    time.sleep(0.8)
+    ok = page.evaluate("""([y, m, d]) => {
+        const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+        const MID = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+        const hdr = document.querySelector('.DatePicker__header'); if (!hdr) return 'no header';
+        const txt = hdr.innerText.toLowerCase();
+        const yy = +(txt.match(/\\d{4}/) || [0])[0];
+        let mm = MON.findIndex(x => txt.includes(x)); if (mm < 0) mm = MID.findIndex(x => txt.includes(x));
+        const diff = (y - yy) * 12 + (m - 1 - mm);
+        const btns = [...hdr.querySelectorAll('*')].filter(e => e.children.length === 0 || e.tagName === 'svg').map(e => e.closest('[role=button],button,span,div'));
+        const next = hdr.lastElementChild;
+        for (let i = 0; i < diff; i++) next.click();
+        const cells = [...document.querySelectorAll('.DatePicker__dayCell')];
+        const first = cells.findIndex(c => c.innerText.trim() === '1');
+        const cell = cells[first + d - 1];
+        if (!cell || cell.innerText.trim() !== String(d)) return 'no cell';
+        (cell.querySelector('.DatePicker__day') || cell).click();
+        return 'ok';
+    }""", [st.year, st.month, st.day])
+    if ok != "ok":
+        raise RuntimeError(f"tiktok: gagal pilih tanggal ({ok})")
+    time.sleep(0.8)
+    # jam
+    pick.locator(".Picker__value").nth(1).click()
+    time.sleep(0.8)
+    cols = page.locator(".TimePicker__column")
+    cols.nth(0).locator(".TimePicker__item", has_text=re.compile(rf"^{st.hour:02d}$")).first.click()
+    time.sleep(0.3)
+    cols.nth(1).locator(".TimePicker__item", has_text=re.compile(rf"^{st.minute // 5 * 5:02d}$")).first.click()
+    time.sleep(0.5)
+    page.keyboard.press("Escape")
+    vals = pick.locator(".Picker__value").all_inner_texts()
+    want = f"{st.hour:02d}:{st.minute // 5 * 5:02d}"
+    if not any(want in v for v in vals) or not any(str(st.day) in v for v in vals):
+        raise RuntimeError(f"tiktok: jadwal tidak terpasang (terbaca {vals}, mau {st.day} {want})")
+    log(f"  tiktok: dijadwalkan {vals}")
 
 
 def _tiktok_dismiss(page):
@@ -101,7 +151,11 @@ def youtube(page, ep, cfg):
     for _ in range(3):
         page.locator("#next-button").first.click()
         time.sleep(1.5)
-    page.locator('tp-yt-paper-radio-button[name="PUBLIC"]').first.click()
+    st = sched_time(ep, 15)
+    if st:
+        _youtube_schedule(page, st)
+    else:
+        page.locator('tp-yt-paper-radio-button[name="PUBLIC"]').first.click()
     # tunggu pemrosesan upload cukup sampai tombol publish aktif
     done = page.locator("#done-button")
     for _ in range(120):
@@ -109,7 +163,7 @@ def youtube(page, ep, cfg):
             break
         time.sleep(5)
     if cfg["dry_run"]:
-        raise DryRun("youtube siap publikasi")
+        raise DryRun(f"youtube siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'publikasi'}")
     done.first.click()
     # sukses = dialog "Video dipublikasikan" muncul (jangan pakai #close-button: ada yang tersembunyi di halaman)
     try:
@@ -119,7 +173,30 @@ def youtube(page, ep, cfg):
         # dialog nggak kelihatan: cek langsung di daftar konten sebelum menyatakan gagal
         if not _youtube_already(page, cfg, d["title"]):
             raise
-    return "tayang"
+    return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
+
+
+def _youtube_schedule(page, st):
+    """Visibilitas > Jadwalkan: ketik tanggal ('15 Des 2026') dan jam ('07.00'), cek hasilnya."""
+    page.locator("#second-container-expand-button").first.click()
+    time.sleep(1.2)
+    page.locator("#datepicker-trigger").first.click()
+    time.sleep(0.8)
+    dinp = page.locator("ytcp-date-picker input").first
+    dinp.click(click_count=3)
+    dinp.type(f"{st.day} {BULAN_ID[st.month - 1]} {st.year}", delay=30)
+    dinp.press("Enter")
+    time.sleep(0.8)
+    tinp = page.locator("#time-of-day-container input").first
+    tinp.click(click_count=3)
+    tinp.type(f"{st.hour:02d}.{st.minute:02d}", delay=30)
+    tinp.press("Enter")
+    time.sleep(0.8)
+    got_d = page.locator("#datepicker-trigger").first.inner_text().strip()
+    got_t = tinp.input_value()
+    if str(st.day) not in got_d or f"{st.hour:02d}" not in got_t:
+        raise RuntimeError(f"youtube: jadwal tidak terpasang (terbaca {got_d} {got_t})")
+    log(f"  youtube: dijadwalkan {got_d} {got_t}")
 
 
 def _youtube_already(page, cfg, title):
@@ -172,7 +249,13 @@ def meta_reel(page, ep, cfg):
         except Exception:
             pass
         time.sleep(4)  # "Harap tunggu hingga gambar mini diunggah"
-    share_now.first.click()
+    st = sched_time(ep, 25, bump=True)  # Meta: minimal 20 menit ke depan
+    if st:
+        page.get_by_role("button", name=rx("Jadwal", "Schedule")).first.click()
+        time.sleep(1.2)
+        _meta_fill_schedule(page, st)
+    else:
+        share_now.first.click()
 
     if d.get("fb_story", True):
         sw = page.get_by_role("switch", name=re.compile("Cerita Facebook|Facebook story", re.I))
@@ -182,16 +265,19 @@ def meta_reel(page, ep, cfg):
             # opsi default "Bagikan cerita ini" (hanya postingan ini), lalu Confirm
             click_if(page, page.get_by_role("button", name=rx("Confirm", "Konfirmasi")), 5000)
 
-    final = page.get_by_role("button", name=rx("Bagikan", "Share"))
+    final = page.get_by_role("button", name=rx("Jadwalkan", "Schedule") if st else rx("Bagikan", "Share"))
     if cfg["dry_run"]:
-        raise DryRun("meta siap bagikan")
+        raise DryRun(f"meta siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'bagikan'}")
     final.last.click()
-    ok = page.get_by_text(re.compile("Reel sedang diproses|Your reel is being processed|Perencana", re.I))
+    if st:
+        ok = page.get_by_text(re.compile("dijadwalkan|scheduled|Reel sedang diproses|Perencana", re.I))
+    else:
+        ok = page.get_by_text(re.compile("Reel sedang diproses|Your reel is being processed|Perencana", re.I))
     err = page.get_by_text(re.compile("tidak bisa diterbitkan|couldn.t be published", re.I))
     for _ in range(90):
         if ok.count() and ok.first.is_visible():
             click_if(page, page.get_by_role("button", name=rx("Selesai", "Done")), 3000)
-            return "diproses Meta"
+            return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "diproses Meta"
         if err.count() and err.first.is_visible():
             raise RuntimeError("Meta menolak: reel tidak bisa diterbitkan (coba lagi nanti)")
         time.sleep(2)
@@ -229,11 +315,39 @@ def ig_story(page, ep, cfg):
     fc.value.set_files(str(story))
     page.get_by_role("button", name=rx("Edit")).first.wait_for(timeout=300000)
     time.sleep(3)
+    st = sched_time(ep, 25, bump=True)
+    if st:
+        page.get_by_role("button", name=rx("Jadwalkan", "Schedule")).first.click()
+        time.sleep(1.2)
+        _meta_fill_schedule(page, st)
     if cfg["dry_run"]:
-        raise DryRun("story siap bagikan")
-    page.get_by_role("button", name=rx("Bagikan", "Share")).last.click()
-    page.wait_for_url(re.compile("content_calendar|posts"), timeout=180000)
-    return "tayang"
+        raise DryRun(f"story siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'bagikan'}")
+    page.get_by_role("button", name=rx("Jadwalkan", "Schedule") if st else rx("Bagikan", "Share")).last.click()
+    page.wait_for_url(re.compile("content_calendar|posts|planner"), timeout=180000)
+    return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
+
+
+def _meta_fill_schedule(page, st):
+    """Isi semua kolom jadwal Meta (FB dan IG punya baris sendiri): tanggal dd/mm/yyyy, jam & menit (spinbutton)."""
+    dates = page.locator('input[placeholder="dd/mm/yyyy"]')
+    hours = page.locator('[role="spinbutton"][aria-label="jam"], [role="spinbutton"][aria-label="hour"]')
+    mins = page.locator('[role="spinbutton"][aria-label="menit"], [role="spinbutton"][aria-label="minute"]')
+    dates.first.wait_for(timeout=15000)
+    for i in range(dates.count()):
+        dates.nth(i).click(click_count=3)
+        dates.nth(i).type(st.strftime("%d/%m/%Y"), delay=30)
+        dates.nth(i).press("Enter")
+        page.keyboard.press("Escape")
+        time.sleep(0.4)
+    for loc, val in ((hours, st.hour), (mins, st.minute)):
+        for i in range(loc.count()):
+            loc.nth(i).focus()
+            page.keyboard.type(f"{val:02d}", delay=60)
+            time.sleep(0.2)
+    got = [(hours.nth(i).get_attribute("aria-valuenow"), mins.nth(i).get_attribute("aria-valuenow")) for i in range(hours.count())]
+    if not got or any(int(h or -1) != st.hour or int(m or -1) != st.minute for h, m in got):
+        raise RuntimeError(f"meta: jadwal tidak terpasang (terbaca {got}, mau {st:%H:%M})")
+    log(f"  meta: dijadwalkan {st:%d/%m %H:%M} ({len(got)} kolom)")
 
 
 ALL = {"tiktok": tiktok, "youtube": youtube, "meta_reel": meta_reel, "ig_story": ig_story}

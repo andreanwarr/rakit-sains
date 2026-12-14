@@ -82,7 +82,7 @@ def cmd_run(cfg, only=None):
         todo = []
         for e in episodes(cfg["root"]):
             # dry run untuk satu episode boleh jalan kapan saja, nggak nunggu jadwal
-            if (only is None or e.name == only) and (e.due() or (cfg.get("dry_run") and only)):
+            if (only is None or e.name == only) and (e.due() or e.schedulable(cfg) or (cfg.get("dry_run") and only)):
                 kurang = e.missing()
                 if kurang and not all(e.st(p)["state"] == "done" for p in cfg["platforms"]):
                     log(f"{e.name}: sudah jadwalnya tapi belum lengkap ({', '.join(kurang)}), dilewati")
@@ -108,6 +108,9 @@ def cmd_run(cfg, only=None):
                         continue
                     if p == "ig_story" and ep.st("meta_reel")["state"] != "done" and not cfg.get("dry_run"):
                         continue  # story setelah reel tayang
+                    early = not ep.due()  # jalur jadwal bawaan (sebelum jam tayang)
+                    if early and ep.st(p).get("sched_fail", 0) >= 2:
+                        continue  # jadwal bawaan gagal 2x: tunggu jam tayang, lalu posting biasa
                     try:
                         note = platforms.ALL[p](page, ep, cfg)
                         ep.mark(p, "done", note)
@@ -117,6 +120,12 @@ def cmd_run(cfg, only=None):
                     except Exception as e:
                         if cfg.get("dry_run"):  # uji coba: jangan ubah status / jatah percobaan
                             log(f"  {p}: GAGAL (dry run) {e}")
+                        elif early:  # gagal jadwalin: jangan habiskan jatah percobaan posting
+                            st_ = ep.st(p)
+                            st_["sched_fail"] = st_.get("sched_fail", 0) + 1
+                            st_["state"], st_["note"] = "failed", f"gagal jadwalin ({st_['sched_fail']}x): {e}"[:300]
+                            ep.save()
+                            log(f"  {p}: GAGAL JADWALIN {e}")
                         else:
                             ep.mark(p, "failed", str(e))
                             log(f"  {p}: GAGAL {e}")
