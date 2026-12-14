@@ -1,0 +1,217 @@
+"""Rakit Sains Studio: UI lokal untuk antrean uploader.
+
+  python rs_ui.py        lalu buka http://127.0.0.1:8765 (otomatis terbuka)
+
+Tanpa dependensi tambahan (cuma standard library). Hanya mendengarkan di 127.0.0.1.
+"""
+import json
+import mimetypes
+import pathlib
+import re
+import subprocess
+import sys
+import threading
+import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from common import Episode, episodes, load_cfg  # noqa: E402
+
+PORT = 8765
+PY = sys.executable
+PLATFORMS = ["tiktok", "youtube", "meta_reel", "ig_story"]
+RUNNING = {}  # nama episode -> Popen
+
+
+def root():
+    return pathlib.Path(load_cfg()["root"])
+
+
+def safe_dir(name):
+    d = (root() / name).resolve()
+    if d.parent != root().resolve() or name.startswith(("_", ".")):
+        raise ValueError("nama folder tidak valid")
+    return d
+
+
+def ep_json(ep: Episode):
+    d = dict(ep.data)
+    d["name"] = ep.name
+    d["running"] = ep.name in RUNNING and RUNNING[ep.name].poll() is None
+    d["files"] = sorted(f.name for f in ep.folder.iterdir() if f.is_file())
+    for p in PLATFORMS:
+        ep.st(p)
+    d["status"] = ep.data["status"]
+    return d
+
+
+def start_run(name, extra):
+    if name in RUNNING and RUNNING[name].poll() is None:
+        return False
+    flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+    RUNNING[name] = subprocess.Popen([PY, str(HERE / "rs_upload.py"), *extra, name], cwd=HERE, creationflags=flags)
+    return True
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, body, ctype="application/json"):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        elif isinstance(body, str):
+            body = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n) if n else b""
+
+    # ---------- GET ----------
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        try:
+            if u.path in ("/", "/index.html"):
+                return self._send(200, (HERE / "ui" / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/api/episodes":
+                return self._send(200, [ep_json(e) for e in episodes(root())])
+            if u.path == "/api/log":
+                p = root() / "_uploader.log"
+                lines = p.read_text(encoding="utf-8", errors="replace").splitlines()[-200:] if p.exists() else []
+                return self._send(200, {"lines": lines})
+            if u.path == "/api/config":
+                return self._send(200, load_cfg())
+            if u.path == "/media":
+                f = safe_dir(q["ep"][0]) / pathlib.Path(q["f"][0]).name
+                if not f.exists():
+                    return self._send(404, {"error": "tidak ada"})
+                return self._file(f)
+        except Exception as e:
+            return self._send(400, {"error": str(e)})
+        self._send(404, {"error": "not found"})
+
+    def _file(self, f):
+        size = f.stat().st_size
+        ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        rng = self.headers.get("Range")
+        start, end = 0, size - 1
+        if rng:
+            m = re.match(r"bytes=(\d*)-(\d*)", rng)
+            if m:
+                start = int(m.group(1) or 0)
+                end = int(m.group(2)) if m.group(2) else min(size - 1, start + 4 * 1024 * 1024)
+        self.send_response(206 if rng else 200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if rng:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        with open(f, "rb") as fh:
+            fh.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = fh.read(min(262144, left))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                left -= len(chunk)
+
+    # ---------- POST / PUT ----------
+    def do_POST(self):
+        u = urllib.parse.urlparse(self.path)
+        try:
+            data = json.loads(self._body() or b"{}")
+            name = data.get("name", "")
+            if u.path == "/api/save":
+                ep = Episode(safe_dir(name))
+                for k in ("publish_at", "video", "cover", "story", "tiktok", "youtube", "meta"):
+                    if k in data:
+                        ep.data[k] = data[k]
+                ep.save()
+                return self._send(200, ep_json(ep))
+            if u.path == "/api/new":
+                d = safe_dir(name)
+                d.mkdir(exist_ok=True)
+                (d / "upload.json").write_text(json.dumps({
+                    "publish_at": data["publish_at"], "video": "", "cover": "", "story": "",
+                    "tiktok": {"caption": ""}, "youtube": {"title": "", "description": ""},
+                    "meta": {"caption": "", "fb_story": True, "thumb_index": 2}, "status": {}},
+                    ensure_ascii=False, indent=2), encoding="utf-8")
+                return self._send(200, ep_json(Episode(d)))
+            if u.path == "/api/run":
+                extra = ["run"] + (["--dry-run"] if data.get("dry") else [])
+                if data.get("now"):  # majukan jadwal ke sekarang dulu
+                    ep = Episode(safe_dir(name))
+                    from common import now
+                    ep.data["publish_at"] = now().isoformat(timespec="seconds")
+                    ep.save()
+                return self._send(200, {"started": start_run(name, extra)})
+            if u.path == "/api/retry":
+                return self._send(200, {"started": start_run(name, ["retry"])})
+            if u.path == "/api/reset":
+                ep = Episode(safe_dir(name))
+                ep.data["status"][data["platform"]] = {"state": "pending", "attempts": 0}
+                ep.save()
+                return self._send(200, ep_json(ep))
+            if u.path == "/api/login":
+                flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+                subprocess.Popen([PY, str(HERE / "rs_upload.py"), "login"], cwd=HERE, creationflags=flags)
+                return self._send(200, {"ok": True})
+            if u.path == "/api/open":
+                d = safe_dir(name) if name else root()
+                if sys.platform == "win32":
+                    subprocess.Popen(["explorer", str(d)])
+                return self._send(200, {"ok": True})
+        except Exception as e:
+            return self._send(400, {"error": str(e)})
+        self._send(404, {"error": "not found"})
+
+    def do_PUT(self):
+        # upload file mentah: PUT /api/file?ep=<folder>&f=<nama file>&role=video|cover|story
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        try:
+            d = safe_dir(q["ep"][0])
+            fname = pathlib.Path(q["f"][0]).name
+            n = int(self.headers.get("Content-Length") or 0)
+            with open(d / fname, "wb") as fh:
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+                    left -= len(chunk)
+            ep = Episode(d)
+            role = q.get("role", [None])[0]
+            if role in ("video", "cover", "story"):
+                ep.data[role] = fname
+                ep.save()
+            return self._send(200, ep_json(ep))
+        except Exception as e:
+            return self._send(400, {"error": str(e)})
+
+
+def main():
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    url = f"http://127.0.0.1:{PORT}"
+    print(f"Rakit Sains Studio jalan di {url}  (tutup jendela ini untuk berhenti)")
+    threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

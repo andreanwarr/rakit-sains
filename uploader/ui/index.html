@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Rakit Sains Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0c192a;--navy2:#13253b;--navy3:#1b3550;--line:#24405c;--mint:#78d3c4;--amber:#ffb547;--red:#e5484d;--txt:#e9f0f5;--dim:#8ea2b5}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--navy);color:var(--txt);font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+h1,h2,h3,.disp{font-family:'Big Shoulders Display',system-ui;font-weight:800;letter-spacing:.01em;margin:0}
+button{font:600 13px 'Plus Jakarta Sans',sans-serif;border:1px solid var(--line);background:var(--navy3);color:var(--txt);padding:8px 14px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--mint)}button.pri{background:var(--mint);color:var(--navy);border-color:var(--mint)}button.warn{background:transparent;color:var(--amber);border-color:#6b5124}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:14px 'Plus Jakarta Sans',sans-serif;background:var(--navy);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:90px}input:focus,textarea:focus{outline:none;border-color:var(--mint)}
+label{display:block;color:var(--dim);font-size:12px;font-weight:600;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.05em}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--navy2)}
+header .logo{font-size:30px;line-height:1}header .logo b{color:var(--mint)}header .sub{color:var(--dim);font-size:12px}
+header .sp{flex:1}
+main{display:grid;grid-template-columns:330px 1fr;min-height:0}
+#list{border-right:1px solid var(--line);overflow:auto;padding:12px}
+.ep{display:flex;gap:10px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent;margin-bottom:6px}
+.ep:hover{background:var(--navy2)}.ep.sel{background:var(--navy3);border-color:var(--line)}
+.ep img,.ep .ph{width:54px;height:96px;object-fit:cover;border-radius:7px;background:var(--navy3);flex:none}
+.ep .t{font-weight:700;line-height:1.25}.ep .w{color:var(--dim);font-size:12px;margin:3px 0 6px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;background:#22364c;color:var(--dim)}
+.chip.done{background:rgba(120,211,196,.16);color:var(--mint)}.chip.failed{background:rgba(229,72,77,.16);color:#ff8f93}.chip.run{background:rgba(255,181,71,.16);color:var(--amber)}
+#detail{overflow:auto;padding:20px 26px}
+.empty{color:var(--dim);display:grid;place-items:center;height:100%;text-align:center}
+.top{display:grid;grid-template-columns:auto 1fr;gap:24px}
+.media{display:flex;gap:12px}
+.media video,.media img{width:190px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;border:1px solid var(--line)}
+.slot{border:1.5px dashed var(--line);border-radius:12px;width:190px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:12px;padding:10px;cursor:pointer}
+.slot:hover,.slot.drag{border-color:var(--mint);color:var(--mint)}
+.mcap{text-align:center;color:var(--dim);font-size:11px;margin-top:4px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.quick button{padding:5px 10px;font-size:12px}
+.tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tabs button{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;color:var(--dim);padding:8px 14px}
+.tabs button.on{color:var(--txt);border-bottom-color:var(--mint)}
+.pane{display:none}.pane.on{display:block}
+.cnt{float:right;font-weight:400;text-transform:none;letter-spacing:0}
+.plat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.pc{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.pc .n{font-family:'Big Shoulders Display',system-ui,sans-serif;font-weight:800;font-size:20px}
+.pc .s{font-weight:700;margin:2px 0}.pc .s.done{color:var(--mint)}.pc .s.failed{color:#ff8f93}.pc .s.pending{color:var(--dim)}
+.pc .note{color:var(--dim);font-size:12px;min-height:18px;word-break:break-word}
+.pc button{margin-top:8px;padding:4px 10px;font-size:12px}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);background:#081322;max-height:28vh;display:flex;flex-direction:column}
+footer .h{display:flex;align-items:center;padding:6px 20px;color:var(--dim);font-size:12px;cursor:pointer}
+footer pre{margin:0;padding:0 20px 10px;overflow:auto;font:12px/1.45 ui-monospace,Consolas,monospace;color:#b8c7d4}
+footer.min pre{display:none}
+.ok{color:var(--mint)}.bad{color:#ff8f93}
+#toast{position:fixed;right:20px;bottom:20px;background:var(--mint);color:var(--navy);font-weight:700;padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+dialog{background:var(--navy2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:22px;width:420px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+</style></head><body>
+<header>
+  <div><div class="logo disp">RAKIT <b>SAINS</b> STUDIO</div><div class="sub" id="nextUp">memuat antrean…</div></div>
+  <div class="sp"></div>
+  <button onclick="openFolder('')">Buka folder</button>
+  <button onclick="api('/api/login',{}).then(()=>toast('Browser login terbuka'))">Login ulang</button>
+  <button class="pri" onclick="newDlg.showModal()">+ Episode baru</button>
+</header>
+<main>
+  <div id="list"></div>
+  <div id="detail"><div class="empty"><div><h2 style="font-size:34px">Pilih episode</h2><p>atau bikin episode baru di kanan atas</p></div></div></div>
+</main>
+<footer class="min" id="logBox"><div class="h" onclick="logBox.classList.toggle('min')">▸ Log uploader <span class="sp" style="flex:1"></span><span id="logLast"></span></div><pre id="log"></pre></footer>
+<div id="toast"></div>
+<dialog id="newDlg"><form method="dialog" onsubmit="createEp(event)">
+  <h2 style="font-size:26px">Episode baru</h2>
+  <label>Nama folder</label><input id="nName" placeholder="03 Fischer vs Carlsen" required>
+  <label>Jadwal tayang</label><input id="nAt" type="datetime-local" required>
+  <div class="row" style="margin-top:18px;justify-content:flex-end"><button type="button" onclick="newDlg.close()">Batal</button><button class="pri">Buat</button></div>
+</form></dialog>
+<script>
+const P={tiktok:'TikTok',youtube:'YouTube',meta_reel:'Reel FB + IG',ig_story:'Story IG'};
+const STL={done:'tayang',failed:'gagal',pending:'menunggu'};
+let EPS=[],SEL=null,DIRTY=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(u,b){const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function toast(t,bad){const e=$('#toast');e.textContent=t;e.style.background=bad?'#ff8f93':'';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+const fmt=iso=>{try{return new Date(iso).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch{return iso}};
+const toLocal=iso=>{const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const fromLocal=v=>v+':00+07:00';
+const media=(ep,f)=>`/media?ep=${encodeURIComponent(ep.name)}&f=${encodeURIComponent(f)}`;
+
+async function load(keep){
+  try{EPS=await api('/api/episodes')}catch(e){$('#list').innerHTML='<p class=bad>'+esc(e.message)+'</p>';return}
+  EPS.sort((a,b)=>a.publish_at<b.publish_at?-1:1);
+  const up=EPS.filter(e=>Object.values(e.status).some(s=>s.state!=='done'));
+  $('#nextUp').textContent=up.length?`Berikutnya: ${up[0].name} · ${fmt(up[0].publish_at)} · ${up.length} episode di antrean`:'Antrean kosong';
+  $('#list').innerHTML=EPS.map(e=>{
+    const ch=Object.keys(P).map(p=>{const s=(e.status[p]||{}).state||'pending';const cls=e.running&&s!=='done'?'run':s;return `<span class="chip ${cls}">${P[p].split(' ')[0]}</span>`}).join('');
+    const img=e.cover&&e.files.includes(e.cover)?`<img src="${media(e,e.cover)}">`:'<div class="ph"></div>';
+    return `<div class="ep ${e.name===SEL?'sel':''}" onclick="pick('${esc(e.name).replace(/'/g,"\\'")}')">${img}<div><div class="t">${esc(e.name)}</div><div class="w">${fmt(e.publish_at)}${e.running?' · <span style="color:var(--amber)">sedang upload…</span>':''}</div><div class="chips">${ch}</div></div></div>`}).join('')||'<p style="color:var(--dim);padding:10px">Belum ada episode di antrean.</p>';
+  if(SEL){if(keep)refreshLive();else render()}
+}
+function pick(n){if(DIRTY&&!confirm('Perubahan belum disimpan. Tinggalkan?'))return;SEL=n;DIRTY=false;load()}
+function cur(){return EPS.find(e=>e.name===SEL)}
+
+function slot(ep,role,label,accept){
+  const f=ep[role];const has=f&&ep.files.includes(f);
+  let inner;
+  if(has&&role!=='cover')inner=`<video src="${media(ep,f)}" controls preload="metadata"></video>`;
+  else if(has)inner=`<img src="${media(ep,f)}">`;
+  else inner=`<div class="slot" onclick="pickFile('${role}','${accept}')" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'${role}')">Seret ${label} ke sini<br>atau klik untuk pilih</div>`;
+  return `<div>${inner}<div class="mcap">${has?esc(f)+` · <a href="#" style="color:var(--mint)" onclick="pickFile('${role}','${accept}');return false">ganti</a>`:label}</div></div>`;
+}
+function platHTML(e){return Object.keys(P).map(p=>{const s=e.status[p]||{state:'pending'};const st=e.running&&s.state!=='done'?'proses…':STL[s.state]||s.state;
+        return `<div class="pc"><div class="n">${P[p]}</div><div class="s ${s.state}">${st}${s.attempts?` <span style="color:var(--dim);font-weight:400">(${s.attempts}x)</span>`:''}</div><div class="note">${esc(s.note||'')}${s.at?`<br>${fmt(s.at)}`:''}</div>${s.state!=='pending'?`<button onclick="resetP('${p}')">Set ulang</button>`:''}</div>`}).join('')}
+function refreshLive(){const e=cur();if(!e)return;const pl=document.querySelector('.plat');if(pl)pl.innerHTML=platHTML(e);document.querySelectorAll('.actions button').forEach((b,i)=>{if(i>0&&i<4)b.disabled=!!e.running})}
+function render(){
+  const e=cur();if(!e){$('#detail').innerHTML='';return}
+  const t=e.tiktok||{},y=e.youtube||{},m=e.meta||{};
+  $('#detail').innerHTML=`
+  <div class="top">
+    <div class="media">${slot(e,'video','video utama','video/mp4')}${slot(e,'cover','cover','image/*')}${slot(e,'story','teaser story','video/mp4')}</div>
+    <div>
+      <h1 style="font-size:40px;line-height:1">${esc(e.name)}</h1>
+      <label>Jadwal tayang (WIB)</label>
+      <div class="row"><input id="fAt" type="datetime-local" style="max-width:240px" value="${toLocal(e.publish_at)}" oninput="DIRTY=true">
+        <span class="quick row">${['08:00','12:00','18:30'].map(h=>`<button onclick="setSlot('${h}',0)">${h}</button>`).join('')}<button onclick="setSlot('12:00',1)">besok 12:00</button><button onclick="setSlot('18:30',1)">besok 18:30</button></span></div>
+      <div class="actions">
+        <button class="pri" onclick="save()">Simpan</button>
+        <button onclick="run(false,true)" ${e.running?'disabled':''}>▶ Upload sekarang</button>
+        <button onclick="run(true,false)" ${e.running?'disabled':''}>Uji (dry run)</button>
+        <button class="warn" onclick="retry()" ${e.running?'disabled':''}>Ulang yang gagal</button>
+        <button onclick="openFolder('${esc(e.name).replace(/'/g,"\\'")}')">Buka folder</button>
+      </div>
+      <div class="plat">${platHTML(e)}</div>
+    </div>
+  </div>
+  <div class="tabs">${['TikTok','YouTube','FB + IG'].map((x,i)=>`<button class="${i?'':'on'}" onclick="tab(${i})">${x}</button>`).join('')}</div>
+  <div class="pane on"><label>Caption TikTok <span class="cnt" id="cT"></span></label><textarea id="fT" rows="4" oninput="DIRTY=true;cnt()">${esc(t.caption)}</textarea></div>
+  <div class="pane"><label>Judul YouTube <span class="cnt" id="cYt"></span></label><input id="fYt" value="${esc(y.title)}" oninput="DIRTY=true;cnt()">
+    <label>Deskripsi</label><textarea id="fYd" rows="10" oninput="DIRTY=true">${esc(y.description)}</textarea></div>
+  <div class="pane"><label>Caption Reel FB + IG <span class="cnt" id="cM"></span></label><textarea id="fM" rows="12" oninput="DIRTY=true;cnt()">${esc(m.caption)}</textarea>
+    <div class="row" style="margin-top:10px"><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;color:var(--txt)"><input type="checkbox" id="fFs" style="width:auto" ${m.fb_story!==false?'checked':''} onchange="DIRTY=true"> Bagikan juga ke Cerita Facebook</label>
+    <span style="color:var(--dim);margin-left:14px">Gambar mini saran ke-</span><input id="fTh" type="number" min="1" max="15" style="width:70px" value="${m.thumb_index||2}" oninput="DIRTY=true"></div></div>`;
+  cnt();
+}
+function cnt(){const c=(id,el,max)=>{const v=$(el)?.value||'';const n=[...v].length;$(id)&&($(id).innerHTML=`<span class="${n>max?'bad':''}">${n}/${max}</span>`)};c('#cT','#fT',2200);c('#cYt','#fYt',100);c('#cM','#fM',2200)}
+function tab(i){document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.pane').forEach((p,j)=>p.classList.toggle('on',i===j))}
+function setSlot(h,plus){const d=new Date();d.setDate(d.getDate()+plus);const [H,M]=h.split(':');d.setHours(+H,+M,0,0);$('#fAt').value=toLocal(d.toISOString());DIRTY=true}
+function collect(){return{name:SEL,publish_at:fromLocal($('#fAt').value),tiktok:{caption:$('#fT').value},youtube:{title:$('#fYt').value,description:$('#fYd').value},meta:{caption:$('#fM').value,fb_story:$('#fFs').checked,thumb_index:+$('#fTh').value||2}}}
+async function save(quiet){try{await api('/api/save',collect());DIRTY=false;if(!quiet)toast('Tersimpan');await load()}catch(e){toast(e.message,1)}}
+async function run(dry,now){
+  if(!dry&&!confirm('Upload sekarang ke semua platform yang belum tayang? Video akan langsung publik.'))return;
+  if(DIRTY)await save(true);
+  try{const r=await api('/api/run',{name:SEL,dry,now});toast(r.started?(dry?'Uji jalan, cek log':'Upload dimulai'):'Masih ada proses jalan');logBox.classList.remove('min');load()}catch(e){toast(e.message,1)}}
+async function retry(){if(DIRTY)await save(true);const r=await api('/api/retry',{name:SEL});toast(r.started?'Mengulang yang gagal':'Masih ada proses jalan');load()}
+async function resetP(p){if(!confirm(`Set ulang status ${P[p]}? Platform ini akan diupload lagi di putaran berikutnya.`))return;await api('/api/reset',{name:SEL,platform:p});load()}
+function openFolder(n){api('/api/open',{name:n})}
+function pickFile(role,accept){const i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=()=>i.files[0]&&upload(role,i.files[0]);i.click()}
+function dropFile(ev,role){ev.preventDefault();const f=ev.dataTransfer.files[0];if(f)upload(role,f)}
+async function upload(role,f){
+  toast(`Menyalin ${f.name}…`);
+  const r=await fetch(`/api/file?ep=${encodeURIComponent(SEL)}&f=${encodeURIComponent(f.name)}&role=${role}`,{method:'PUT',body:f});
+  if(!r.ok){toast('Gagal menyalin file',1);return}toast('File tersimpan');load()}
+async function createEp(ev){ev.preventDefault();try{const n=$('#nName').value.trim();await api('/api/new',{name:n,publish_at:fromLocal($('#nAt').value)});newDlg.close();SEL=n;DIRTY=false;load()}catch(e){toast(e.message,1)}}
+async function logTick(){try{const j=await api('/api/log');const pre=$('#log');const at=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;pre.textContent=j.lines.join('\n');if(at)pre.scrollTop=pre.scrollHeight;$('#logLast').textContent=(j.lines.at(-1)||'').slice(0,110)}catch{}}
+setInterval(()=>load(true),5000);setInterval(logTick,3000);
+(()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(12,0,0,0);$('#nAt').value=toLocal(d.toISOString())})();
+load();logTick();
+</script></body></html>

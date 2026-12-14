@@ -22,9 +22,20 @@ Videos\Rakit Sains\
 
 Saat `publish_at` lewat, uploader memposting ke TikTok → YouTube → Reel FB+IG (+Cerita FB) → Cerita IG, lalu menulis hasilnya ke bagian `status` di `upload.json`. Platform yang gagal dicoba lagi di putaran berikutnya (maksimal 3 kali) dan screenshot `_gagal_<platform>_<jam>.png` disimpan di folder episode. Log ada di `Videos\Rakit Sains\_uploader.log`.
 
+## Rakit Sains Studio (UI)
+Klik dua kali `ui.bat`, lalu browser membuka `http://127.0.0.1:8765`. Di situ kamu bisa:
+- lihat antrean dan status tiap platform (tayang / gagal / menunggu),
+- bikin episode baru, seret video, cover, dan teaser story ke kotaknya,
+- ubah jadwal (tombol cepat 08:00, 12:00, 18:30, besok), caption TikTok, judul + deskripsi YouTube, caption FB + IG,
+- **Upload sekarang**, **Uji (dry run)**, **Ulang yang gagal**, set ulang status per platform,
+- pantau log uploader secara langsung di bawah.
+
+UI hanya bisa diakses dari laptop ini (127.0.0.1). Task Scheduler tetap jalan walau UI ditutup.
+
 ## Perintah
 | File | Fungsi |
 |---|---|
+| `ui.bat` | buka Rakit Sains Studio (UI) |
 | `status.bat` | lihat antrean dan status tiap platform |
 | `run-now.bat` | jalankan antrean sekarang (`run-now.bat --dry-run` = berhenti tepat sebelum tombol publish, untuk uji) |
 | `login.bat` | login ulang |
