@@ -103,10 +103,18 @@ async function load(keep){
 function pick(n){if(DIRTY&&!confirm('Perubahan belum disimpan. Tinggalkan?'))return;SEL=n;DIRTY=false;load()}
 function cur(){return EPS.find(e=>e.name===SEL)}
 
+function voStatus(ep){const has=!!ep.vo,vid=ep.video&&ep.files.includes(ep.video);
+  const vs=ep.vstat;let st='';
+  if(has&&vid)st='<span style="color:var(--mint)">&#10003; video sudah jadi</span>';
+  else if(has&&vs&&vs.state==='gagal')st=`<span style="color:var(--red)">gagal: ${esc(vs.step||'')}</span>`;
+  else if(has&&vs&&vs.state==='proses')st=`<span style="color:var(--amber)">&#9203; sedang dibuat</span><br>${esc(vs.step||'')}${vs.at?`<br><span style="color:var(--dim)">update ${fmt(vs.at)}</span>`:''}`;
+  else if(has){const n=new Date();const nx=new Date(n);nx.setMinutes(42,0,0);if(nx<=n)nx.setHours(nx.getHours()+1);
+    st=`menunggu diproses<br>mulai ±${String(nx.getHours()).padStart(2,'0')}:42`;}
+  return st;}
 function voSlot(ep){
   const f=ep.vo,has=!!f,vid=ep.video&&ep.files.includes(ep.video);
-  const st=!has?'':vid?'<span style="color:var(--mint)">video sudah jadi</span>':'video dibuat otomatis, dicek tiap jam (menit :42)';
-  const inner=has?`<div class="slot" style="cursor:default;align-content:center;gap:10px"><div style="font-size:42px">&#127908;</div><audio src="${media(ep,f)}" controls style="width:146px"></audio><div>${st}</div></div>`
+  const st=voStatus(ep);
+  const inner=has?`<div class="slot" style="cursor:default;align-content:center;gap:10px"><div style="font-size:42px">&#127908;</div><audio src="${media(ep,f)}" controls style="width:146px"></audio><div id="voSt">${st}</div></div>`
     :`<div class="slot" onclick="pickFile('vo','audio/mpeg,.mp3')" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'vo')">Seret MP3 VO ke sini<br>atau klik untuk pilih<br><br>video dibuat otomatis</div>`;
   return `<div>${inner}<div class="mcap">${has?esc(f)+` · <a href="#" style="color:var(--mint)" onclick="pickFile('vo','audio/mpeg,.mp3');return false">ganti</a>`:'VO (MP3)'}</div></div>`;
 }
@@ -120,7 +128,7 @@ function slot(ep,role,label,accept){
 }
 function platHTML(e){return Object.keys(P).map(p=>{const s=e.status[p]||{state:'pending'};const st=e.running&&s.state!=='done'?'proses…':STL[s.state]||s.state;
         return `<div class="pc"><div class="n">${P[p]}</div><div class="s ${s.state}">${st}${s.attempts?` <span style="color:var(--dim);font-weight:400">(${s.attempts}x)</span>`:''}</div><div class="note">${esc(s.note||'')}${s.at?`<br>${fmt(s.at)}`:''}</div>${s.state!=='pending'?`<button onclick="resetP('${p}')">Set ulang</button>`:''}</div>`}).join('')}
-function refreshLive(){const e=cur();if(!e)return;const pl=document.querySelector('.plat');if(pl)pl.innerHTML=platHTML(e);document.querySelectorAll('.actions button').forEach((b,i)=>{if(i>0&&i<4)b.disabled=!!e.running})}
+function refreshLive(){const e=cur();if(!e)return;const vt=$('#voSt');if(vt)vt.innerHTML=voStatus(e);if(e.video&&e.files.includes(e.video)&&!document.querySelector('.media video')&&!DIRTY){render();return}const pl=document.querySelector('.plat');if(pl)pl.innerHTML=platHTML(e);document.querySelectorAll('.actions button').forEach((b,i)=>{if(i>0&&i<4)b.disabled=!!e.running})}
 function render(){
   const e=cur();if(!e){$('#detail').innerHTML='';return}
   const t=e.tiktok||{},y=e.youtube||{},m=e.meta||{};
@@ -168,7 +176,7 @@ function dropFile(ev,role){ev.preventDefault();const f=ev.dataTransfer.files[0];
 async function upload(role,f){
   toast(`Menyalin ${f.name}…`);
   const r=await fetch(`/api/file?ep=${encodeURIComponent(SEL)}&f=${encodeURIComponent(f.name)}&role=${role}`,{method:'PUT',body:f});
-  if(!r.ok){toast('Gagal menyalin file',1);return}toast('File tersimpan');load()}
+  if(!r.ok){toast('Gagal menyalin file',1);return}toast(role==='vo'?'MP3 tersimpan, video dibuat otomatis':'File tersimpan');load()}
 async function createEp(ev){ev.preventDefault();try{const n=$('#nName').value.trim();await api('/api/new',{name:n,publish_at:fromLocal($('#nAt').value)});newDlg.close();SEL=n;DIRTY=false;load()}catch(e){toast(e.message,1)}}
 async function logTick(){try{const j=await api('/api/log');const pre=$('#log');const at=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;pre.textContent=j.lines.join('\n');if(at)pre.scrollTop=pre.scrollHeight;$('#logLast').textContent=(j.lines.at(-1)||'').slice(0,110)}catch{}}
 setInterval(()=>load(true),5000);setInterval(logTick,3000);

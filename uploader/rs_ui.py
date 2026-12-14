@@ -43,6 +43,10 @@ def ep_json(ep: Episode):
     d["files"] = sorted(f.name for f in ep.folder.iterdir() if f.is_file())
     mp3 = sorted(ep.folder.glob("*.mp3"), key=lambda f: f.stat().st_mtime)
     d["vo"] = mp3[-1].name if mp3 else ""
+    try:  # progres pembuatan video, ditulis oleh Claude ke _video.json
+        d["vstat"] = json.loads((ep.folder / "_video.json").read_text(encoding="utf-8"))
+    except Exception:
+        d["vstat"] = None
     for p in PLATFORMS:
         ep.st(p)
     d["status"] = ep.data["status"]
