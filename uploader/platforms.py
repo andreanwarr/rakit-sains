@@ -77,6 +77,8 @@ def _tiktok_dismiss(page):
 # ======================================================================
 def youtube(page, ep, cfg):
     d = ep.data["youtube"]
+    if not cfg["dry_run"] and _youtube_already(page, cfg, d["title"]):
+        return "sudah ada di channel (tidak diupload ulang)"
     page.goto(f"https://studio.youtube.com/channel/{cfg['youtube_channel_id']}/videos/upload?d=ud", wait_until="domcontentloaded")
     if "accounts.google" in page.url:
         raise RuntimeError("YouTube ke-logout, jalankan: rs_upload.py login")
@@ -109,9 +111,30 @@ def youtube(page, ep, cfg):
     if cfg["dry_run"]:
         raise DryRun("youtube siap publikasi")
     done.first.click()
-    page.locator("ytcp-video-share-dialog, #close-button").first.wait_for(timeout=180000)
-    click_if(page, page.locator("ytcp-video-share-dialog #close-button"), 5000)
+    # sukses = dialog "Video dipublikasikan" muncul (jangan pakai #close-button: ada yang tersembunyi di halaman)
+    try:
+        page.locator("ytcp-video-share-dialog").first.wait_for(state="visible", timeout=180000)
+        click_if(page, page.locator("ytcp-video-share-dialog #close-button"), 5000)
+    except Exception:
+        # dialog nggak kelihatan: cek langsung di daftar konten sebelum menyatakan gagal
+        if not _youtube_already(page, cfg, d["title"]):
+            raise
     return "tayang"
+
+
+def _youtube_already(page, cfg, title):
+    """True kalau video dengan judul ini sudah Publik/Dijadwalkan di channel (cegah upload dobel)."""
+    page.goto(f"https://studio.youtube.com/channel/{cfg['youtube_channel_id']}/videos/short", wait_until="domcontentloaded")
+    try:
+        page.wait_for_selector("ytcp-video-row", timeout=45000)
+    except Exception:
+        return False
+    time.sleep(1.5)
+    rows = page.evaluate("""() => [...document.querySelectorAll('ytcp-video-row')].slice(0, 15).map(r => [
+        ((r.querySelector('#video-title')||{}).innerText||'').trim(),
+        ((r.querySelector('.tablecell-visibility')||{}).innerText||'').trim()])""")
+    t = title.strip().lower()
+    return any(r[0].strip().lower() == t and not r[1].lower().startswith(("draf", "draft")) for r in rows)
 
 
 # ======================================================================
