@@ -41,7 +41,7 @@ def tiktok(page, ep, cfg):
     # label tombol: Post/Posting, atau saat dijadwal: Schedule/Jadwal/Jadwalkan (beda versi, beda bahasa)
     post = page.locator('button[data-e2e="post_video_button"]')
     if not post.count():
-        post = page.get_by_role("button", name=re.compile(r"^\s*(Post|Posting|Schedule|Jadwal)", re.I))
+        post = page.get_by_role("button", name=re.compile(r"^\s*(Post|Posting|Schedule|Jadwal|Jadwalkan)\s*$", re.I))
     post.last.scroll_into_view_if_needed()
     if cfg["dry_run"]:
         raise DryRun(f"tiktok siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'posting'}")
