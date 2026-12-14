@@ -14,6 +14,8 @@ ap = argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('mp3'); a
 ap.add_argument('--jobs', type=int, default=2)
 a = ap.parse_args()
 ep = pathlib.Path(a.ep).resolve(); py = sys.executable
+if not (ep / 'beats.txt').exists() or 'B.' not in (ep / 'scenes.js').read_text():
+    sys.exit('Adegan episode ini belum dibuat (belum ada beats.txt / scenes.js masih template). Video tidak dirender.')
 run = lambda *c: subprocess.run([str(x) for x in c], check=True, cwd=ROOT)
 
 shutil.copy(a.mp3, ep / 'vo.mp3')

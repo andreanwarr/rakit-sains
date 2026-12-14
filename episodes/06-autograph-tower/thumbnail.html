@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 55%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:330px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+.side{position:absolute;top:1440px;width:460px;text-align:center;font-family:'Big Shoulders Display';font-weight:800;color:#f3f7f9}
+.side .n{font-size:92px;line-height:1}
+.side .r{font-size:64px;margin-top:8px}
+.side .y{font-family:'Plus Jakarta Sans';font-weight:700;font-size:40px;color:#9fb3c6;margin-top:6px}
+</style></head><body><div id="c"><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag">AUTOGRAPH <b>TOWER</b></div>
+<div class="disp" style="top:450px;font-size:150px">gedung tertinggi</div>
+<div class="disp" style="top:640px;font-size:190px;color:#ffb547">Indonesia</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:14},f);
+
+S('rect',{x:-20,y:1700,width:1120,height:260,fill:'#0b1622'});
+[[60,1380,120],[200,1250,110],[820,1300,130],[960,1420,110]].forEach(([x,y,w])=>{S('rect',{x,y,width:w,height:1700-y,fill:'#16324d'});});
+const g=S('g',{});S('path',{d:'M470 1700 L470 930 L500 880 L560 860 L600 900 L610 1700 Z',fill:'#e9eff3'},g);
+S('path',{d:'M535 860 L540 760 L545 860 Z',fill:'#e9eff3'},g);
+for(let y=960;y<1700;y+=34)S('line',{x1:470,x2:610,y1:y,y2:y,stroke:'#9fb1c2','stroke-width':2},g);
+[1080,1380].forEach(y=>S('rect',{x:466,y,width:148,height:20,fill:'#78d3c4',filter:'url(#gl)'},g));
+S('rect',{x:500,y:1700,width:14,height:210,fill:'#ffb547'});S('rect',{x:566,y:1700,width:14,height:210,fill:'#ffb547'});
+const lab=(x,y,t,c,s)=>{const e=S('text',{x,y,'text-anchor':'middle','font-family':'Big Shoulders Display','font-weight':800,'font-size':s,fill:c});e.textContent=t;};
+lab(800,1060,'382,9 m','#78d3c4',90);lab(300,1840,'tiang 85 m','#ffb547',64);
+
+</script></body></html>
