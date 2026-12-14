@@ -31,6 +31,7 @@ def browser(cfg, pw, headless=None, hidden=False):
         locale="id-ID",
         timezone_id="Asia/Jakarta",
         args=["--disable-blink-features=AutomationControlled", *extra],
+        ignore_default_args=["--enable-automation"],  # Meta suka menolak browser bertanda "dikendalikan otomatis"
     )
 
 
@@ -39,7 +40,7 @@ def cmd_login(cfg):
     with sync_playwright() as pw:
         ctx = browser(cfg, pw, headless=False)
         urls = ["https://studio.youtube.com", "https://www.tiktok.com/tiktokstudio",
-                "https://business.facebook.com/latest/home", "https://www.instagram.com"]
+                "https://www.facebook.com/login", "https://business.facebook.com/latest/home", "https://www.instagram.com"]
         for i, u in enumerate(urls):
             page = ctx.pages[0] if (i == 0 and ctx.pages) else ctx.new_page()
             try:
