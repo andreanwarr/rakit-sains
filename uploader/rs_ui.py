@@ -94,6 +94,11 @@ class H(BaseHTTPRequestHandler):
                 p = root() / "_uploader.log"
                 lines = p.read_text(encoding="utf-8", errors="replace").splitlines()[-200:] if p.exists() else []
                 return self._send(200, {"lines": lines})
+            if u.path == "/api/stats":
+                f = root() / "_stats.json"
+                d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+                d["running"] = "__stats" in RUNNING and RUNNING["__stats"].poll() is None
+                return self._send(200, d)
             if u.path == "/api/config":
                 return self._send(200, load_cfg())
             if u.path == "/media":
@@ -172,6 +177,8 @@ class H(BaseHTTPRequestHandler):
                 ep.data["status"][data["platform"]] = {"state": "pending", "attempts": 0}
                 ep.save()
                 return self._send(200, ep_json(ep))
+            if u.path == "/api/stats":
+                return self._send(200, {"started": start_run("__stats", ["stats"])})
             if u.path == "/api/login":
                 flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
                 subprocess.Popen([PY, str(HERE / "rs_upload.py"), "login"], cwd=HERE, creationflags=flags)

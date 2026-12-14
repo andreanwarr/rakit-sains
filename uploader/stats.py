@@ -1,0 +1,119 @@
+"""Ambil angka views/likes/komentar dari YouTube Studio, TikTok Studio dan Meta Business Suite
+pakai browser uploader yang sudah login. Hasil: <root>/_stats.json (dibaca dashboard di Studio UI).
+Cuma membaca, tidak mengubah apa pun di akun."""
+import json
+import re
+
+from common import log, now
+
+YT = "https://studio.youtube.com/channel/{cid}/videos/short"
+TT = "https://www.tiktok.com/tiktokstudio/content"
+MBS = "https://business.facebook.com/latest/insights/content?asset_id={aid}&business_id={bid}"
+
+
+def num(s):
+    """'1.619' / '1,2K' / '1.2K' / '‑‑' / '973' -> int"""
+    if s is None:
+        return None
+    s = str(s).strip().replace("‑", "-").replace("​", "")
+    if not s or s.startswith("-"):
+        return None
+    m = re.match(r"^([\d.,]+)\s*([KkMmRrJjTtBb]{0,3})", s)
+    if not m:
+        return None
+    v, suf = m.group(1), m.group(2).lower()
+    if suf:
+        v = float(v.replace(",", "."))
+        mult = {"k": 1e3, "rb": 1e3, "m": 1e6, "jt": 1e6, "b": 1e9}.get(suf, 1)
+        return int(round(v * mult))
+    return int(re.sub(r"[.,]", "", v))
+
+
+def _login_wall(page, host_ok):
+    return host_ok not in page.url
+
+
+def youtube(page, cfg):
+    page.goto(YT.format(cid=cfg["youtube_channel_id"]), wait_until="domcontentloaded")
+    if _login_wall(page, "studio.youtube.com"):
+        raise RuntimeError("belum login")
+    page.wait_for_selector("ytcp-video-row", timeout=45000)
+    page.wait_for_timeout(1500)
+    rows = page.evaluate("""() => [...document.querySelectorAll('ytcp-video-row')].map(r => ({
+        title: (r.querySelector('#video-title')||{}).innerText || '',
+        vis: ((r.querySelector('.tablecell-visibility')||{}).innerText||'').trim(),
+        date: ((r.querySelector('.tablecell-date')||{}).innerText||'').split('\\n')[0],
+        views: ((r.querySelector('.tablecell-views')||{}).innerText||'').trim(),
+        likes: ((r.querySelector('.tablecell-likes')||{}).innerText||'').trim(),
+        comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim()}))""")
+    out = []
+    for r in rows:
+        if r["vis"].lower().startswith(("draf", "draft")):
+            continue
+        out.append({"title": r["title"].strip(), "date": r["date"], "views": num(r["views"]),
+                    "likes": num(r["likes"]), "comments": num(r["comments"])})
+    return out
+
+
+def tiktok(page, cfg):
+    page.goto(TT, wait_until="domcontentloaded")
+    if _login_wall(page, "tiktokstudio"):
+        raise RuntimeError("belum login")
+    sel = '[data-tt="components_PostTable_Container"] [data-tt="components_RowLayout_FlexRow"]'
+    page.wait_for_selector(sel, timeout=45000)
+    page.wait_for_timeout(2500)
+    rows = page.evaluate(f"""() => [...document.querySelectorAll('{sel}')].map(r => r.innerText.split('\\n').filter(Boolean))""")
+    out = []
+    for c in rows:
+        # [durasi, caption, tanggal, privasi, views, likes, komentar]
+        if len(c) < 7 or not re.match(r"^\d+:\d\d$", c[0]):
+            continue
+        out.append({"title": c[1].strip(), "date": c[2], "views": num(c[-3]), "likes": num(c[-2]), "comments": num(c[-1])})
+    return out
+
+
+def meta(page, cfg):
+    page.goto(MBS.format(aid=cfg["meta_asset_id"], bid=cfg["meta_business_id"]), wait_until="domcontentloaded")
+    if _login_wall(page, "business.facebook.com"):
+        raise RuntimeError("belum login")
+    page.wait_for_selector('[role="row"]', timeout=60000)
+    page.wait_for_timeout(4000)
+    rows = page.evaluate("""() => [...document.querySelectorAll('[role="row"]')].map(r => r.innerText.split('\\n').filter(s => s && s !== '\\u200b'))""")
+    out = []
+    date_re = re.compile(r"^\d{1,2} \w+( \d{4})? \d{1,2}:\d\d$")
+    for c in rows[1:]:
+        di = next((i for i, x in enumerate(c) if date_re.match(x)), None)
+        if di is None or len(c) < 3 or c[1].lower().startswith("cerita"):
+            continue  # story tidak dihitung
+        acct = " ".join(c[2:di])
+        v = c[di + 1:]
+        # kolom: tayangan, jangkauan, pemirsa, interaksi, suka, komentar, berbagi, ...
+        g = lambda i: num(v[i]) if len(v) > i else None
+        where = "FB+IG" if "Dicrossposting" in acct else ("IG" if "rakit.sains" in acct and "Rakit Sains" not in acct else "FB")
+        out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(0), "likes": g(4), "comments": g(5), "shares": g(6)})
+    return out
+
+
+def collect(ctx, cfg, root):
+    path = root / "_stats.json"
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+    res = {"updated_at": now().isoformat(timespec="seconds"), "platforms": {}, "errors": {}}
+    page = ctx.pages[0] if ctx.pages else ctx.new_page()
+    page.set_default_timeout(60000)
+    for name, fn in [("youtube", youtube), ("tiktok", tiktok), ("meta", meta)]:
+        try:
+            r = fn(page, cfg)
+            res["platforms"][name] = r
+            log(f"statistik {name}: OK")
+        except Exception as e:
+            msg = str(e).splitlines()[0][:160]
+            res["errors"][name] = msg
+            log(f"statistik {name}: gagal ({msg})")
+            # pakai angka lama kalau ada, biar dashboard nggak kosong
+            if name in old.get("platforms", {}):
+                res["platforms"][name] = old["platforms"][name]
+    path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    return res

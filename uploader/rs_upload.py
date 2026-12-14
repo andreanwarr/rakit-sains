@@ -20,8 +20,9 @@ import platforms  # noqa: E402
 KEEP_SUFFIX = (".png", ".jpg", ".md", ".json")
 
 
-def browser(cfg, pw, headless=None):
+def browser(cfg, pw, headless=None, hidden=False):
     pathlib.Path(cfg["profile_dir"]).mkdir(parents=True, exist_ok=True)
+    extra = ["--window-position=-2400,-2400"] if hidden else []
     return pw.chromium.launch_persistent_context(
         cfg["profile_dir"],
         channel=cfg.get("browser_channel") or None,
@@ -29,7 +30,7 @@ def browser(cfg, pw, headless=None):
         viewport={"width": 1440, "height": 900},
         locale="id-ID",
         timezone_id="Asia/Jakarta",
-        args=["--disable-blink-features=AutomationControlled"],
+        args=["--disable-blink-features=AutomationControlled", *extra],
     )
 
 
@@ -141,9 +142,33 @@ def cmd_status(cfg):
             print(f"   {p:10} {s['state']:8} {s.get('at', '')} {s.get('note', '')}")
 
 
+def stats_due(cfg, hours=3):
+    f = pathlib.Path(cfg["root"]) / "_stats.json"
+    return not f.exists() or time.time() - f.stat().st_mtime > hours * 3600
+
+
+def cmd_stats(cfg):
+    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+        log("uploader lain masih jalan, statistik ditunda")
+        return
+    lock.write_text(str(os.getpid()))
+    try:
+        import stats
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            ctx = browser(cfg, pw, headless=False, hidden=True)
+            try:
+                stats.collect(ctx, cfg, pathlib.Path(cfg["root"]))
+            finally:
+                ctx.close()
+    finally:
+        lock.unlink(missing_ok=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["login", "run", "status", "retry"])
+    ap.add_argument("cmd", choices=["login", "run", "status", "retry", "stats"])
     ap.add_argument("episode", nargs="?")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -154,6 +179,8 @@ def main():
         cmd_login(cfg)
     elif a.cmd == "status":
         cmd_status(cfg)
+    elif a.cmd == "stats":
+        cmd_stats(cfg)
     elif a.cmd == "retry":
         for ep in episodes(cfg["root"]):
             if ep.name == a.episode:
@@ -164,6 +191,8 @@ def main():
         cmd_run(cfg, only=a.episode)
     else:
         cmd_run(cfg, only=a.episode)
+        if a.episode is None and not cfg.get("dry_run") and stats_due(cfg):
+            cmd_stats(cfg)  # dashboard diperbarui tiap ±3 jam lewat Task Scheduler
 
 
 if __name__ == "__main__":
