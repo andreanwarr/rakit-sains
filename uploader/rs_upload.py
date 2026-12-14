@@ -1,0 +1,156 @@
+"""Rakit Sains uploader: upload otomatis ke TikTok, YouTube Shorts, Reel FB+IG, dan Cerita IG.
+
+  python rs_upload.py login              buka browser uploader, login sekali ke 4 platform
+  python rs_upload.py run                upload semua episode yang sudah jatuh tempo (dipanggil Task Scheduler)
+  python rs_upload.py run --dry-run      jalankan sampai tepat sebelum tombol publish
+  python rs_upload.py status             lihat antrean dan status tiap platform
+  python rs_upload.py retry "<folder>"   ulang platform yang gagal untuk satu episode
+"""
+import argparse
+import os
+import pathlib
+import sys
+import time
+import traceback
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from common import DryRun, episodes, load_cfg, log, now  # noqa: E402
+import platforms  # noqa: E402
+
+KEEP_SUFFIX = (".png", ".jpg", ".md", ".json")
+
+
+def browser(cfg, pw, headless=None):
+    pathlib.Path(cfg["profile_dir"]).mkdir(parents=True, exist_ok=True)
+    return pw.chromium.launch_persistent_context(
+        cfg["profile_dir"],
+        channel=cfg.get("browser_channel") or None,
+        headless=cfg["headless"] if headless is None else headless,
+        viewport={"width": 1440, "height": 900},
+        locale="id-ID",
+        timezone_id="Asia/Jakarta",
+        args=["--disable-blink-features=AutomationControlled"],
+    )
+
+
+def cmd_login(cfg):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        ctx = browser(cfg, pw, headless=False)
+        urls = ["https://studio.youtube.com", "https://www.tiktok.com/tiktokstudio",
+                "https://business.facebook.com/latest/home", "https://www.instagram.com"]
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.goto(urls[0])
+        for u in urls[1:]:
+            ctx.new_page().goto(u)
+        print("\nLogin di keempat tab (YouTube Rakit Sains, TikTok, Meta Business Suite, Instagram).")
+        print("Kalau sudah, TUTUP jendela browsernya. Sesi login tersimpan untuk upload berikutnya.\n")
+        try:
+            while ctx.pages:
+                time.sleep(1)
+        except Exception:
+            pass
+        try:
+            ctx.close()
+        except Exception:
+            pass
+
+
+def cleanup(ep):
+    for f in ep.folder.iterdir():
+        if f.is_file() and f.suffix.lower() == ".mp4":
+            try:
+                f.unlink()
+                log(f"  hapus {f.name}")
+            except OSError as e:
+                log(f"  gagal hapus {f.name}: {e}")
+
+
+def cmd_run(cfg, only=None):
+    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
+    if lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+        log("uploader lain masih jalan, keluar")
+        return
+    lock.write_text(str(os.getpid()))
+    try:
+        todo = [e for e in episodes(cfg["root"]) if (only is None or e.name == only) and e.due()]
+        todo = [e for e in todo if any(_needs(e, p, cfg) for p in cfg["platforms"])]
+        if not todo:
+            return
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            ctx = browser(cfg, pw)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.set_default_timeout(60000)
+            for ep in todo:
+                log(f"== {ep.name} (jadwal {ep.publish_at():%d %b %H:%M})")
+                for p in cfg["platforms"]:
+                    if not _needs(ep, p, cfg) or p not in ep.data and p not in ("meta_reel", "ig_story"):
+                        continue
+                    if p == "ig_story" and ep.st("meta_reel")["state"] != "done":
+                        continue  # story setelah reel tayang
+                    try:
+                        note = platforms.ALL[p](page, ep, cfg)
+                        ep.mark(p, "done", note)
+                        log(f"  {p}: OK ({note})")
+                    except DryRun as e:
+                        log(f"  {p}: DRY RUN berhenti sebelum publish ({e})")
+                    except Exception as e:
+                        ep.mark(p, "failed", str(e))
+                        log(f"  {p}: GAGAL {e}")
+                        _shot(page, ep, p)
+                        log(traceback.format_exc(limit=2))
+                if cfg["cleanup_after_publish"] and all(ep.st(p)["state"] == "done" for p in cfg["platforms"]):
+                    cleanup(ep)
+            ctx.close()
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _needs(ep, p, cfg):
+    s = ep.st(p)
+    return s["state"] != "done" and s.get("attempts", 0) < cfg["max_attempts"]
+
+
+def _shot(page, ep, p):
+    try:
+        page.screenshot(path=str(ep.folder / f"_gagal_{p}_{now():%H%M}.png"))
+    except Exception:
+        pass
+
+
+def cmd_status(cfg):
+    for ep in episodes(cfg["root"]):
+        print(f"{ep.name}  jadwal {ep.publish_at():%a %d %b %H:%M}")
+        for p in cfg["platforms"]:
+            s = ep.st(p)
+            print(f"   {p:10} {s['state']:8} {s.get('at', '')} {s.get('note', '')}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["login", "run", "status", "retry"])
+    ap.add_argument("episode", nargs="?")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    cfg = load_cfg()
+    if a.dry_run:
+        cfg["dry_run"] = True
+    if a.cmd == "login":
+        cmd_login(cfg)
+    elif a.cmd == "status":
+        cmd_status(cfg)
+    elif a.cmd == "retry":
+        for ep in episodes(cfg["root"]):
+            if ep.name == a.episode:
+                for p in cfg["platforms"]:
+                    if ep.st(p)["state"] == "failed":
+                        ep.data["status"][p] = {"state": "pending", "attempts": 0}
+                ep.save()
+        cmd_run(cfg, only=a.episode)
+    else:
+        cmd_run(cfg, only=a.episode)
+
+
+if __name__ == "__main__":
+    main()
