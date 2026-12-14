@@ -81,14 +81,15 @@ def cmd_run(cfg, only=None):
     try:
         todo = []
         for e in episodes(cfg["root"]):
-            if (only is None or e.name == only) and e.due():
+            # dry run untuk satu episode boleh jalan kapan saja, nggak nunggu jadwal
+            if (only is None or e.name == only) and (e.due() or (cfg.get("dry_run") and only)):
                 kurang = e.missing()
                 if kurang and not all(e.st(p)["state"] == "done" for p in cfg["platforms"]):
                     log(f"{e.name}: sudah jadwalnya tapi belum lengkap ({', '.join(kurang)}), dilewati")
                     continue
                 todo.append(e)
         # episode yang sudah tayang semua tapi MP4-nya masih ada: bersihkan
-        if cfg["cleanup_after_publish"]:
+        if cfg["cleanup_after_publish"] and not cfg.get("dry_run"):
             for e in todo:
                 if all(e.st(p)["state"] == "done" for p in cfg["platforms"]) and any(e.folder.glob("*.mp4")):
                     cleanup(e)
@@ -105,7 +106,7 @@ def cmd_run(cfg, only=None):
                 for p in cfg["platforms"]:
                     if not _needs(ep, p, cfg) or p not in ep.data and p not in ("meta_reel", "ig_story"):
                         continue
-                    if p == "ig_story" and ep.st("meta_reel")["state"] != "done":
+                    if p == "ig_story" and ep.st("meta_reel")["state"] != "done" and not cfg.get("dry_run"):
                         continue  # story setelah reel tayang
                     try:
                         note = platforms.ALL[p](page, ep, cfg)
@@ -114,8 +115,11 @@ def cmd_run(cfg, only=None):
                     except DryRun as e:
                         log(f"  {p}: DRY RUN berhenti sebelum publish ({e})")
                     except Exception as e:
-                        ep.mark(p, "failed", str(e))
-                        log(f"  {p}: GAGAL {e}")
+                        if cfg.get("dry_run"):  # uji coba: jangan ubah status / jatah percobaan
+                            log(f"  {p}: GAGAL (dry run) {e}")
+                        else:
+                            ep.mark(p, "failed", str(e))
+                            log(f"  {p}: GAGAL {e}")
                         _shot(page, ep, p)
                         log(traceback.format_exc(limit=2))
                 if cfg["cleanup_after_publish"] and all(ep.st(p)["state"] == "done" for p in cfg["platforms"]):
