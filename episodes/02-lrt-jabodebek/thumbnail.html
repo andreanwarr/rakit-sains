@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 52%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+#grid{position:absolute;inset:0;opacity:.09;background-image:linear-gradient(#78d3c4 1.5px,transparent 1.5px),linear-gradient(90deg,#78d3c4 1.5px,transparent 1.5px);background-size:90px 90px;-webkit-mask-image:radial-gradient(60% 45% at 50% 50%,#000,transparent)}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:330px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+</style></head><body><div id="c"><div id="grid"></div><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag">LRT <b>JABODEBEK</b></div>
+<div class="disp" style="top:450px;font-size:200px">siapa yang</div>
+<div class="disp" style="top:640px;font-size:210px;color:#ffb547">nyetir?</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});
+const g0=S('linearGradient',{id:'gb',x1:0,y1:0,x2:0,y2:1},defs);[[0,'#fff'],[.55,'#e9eff3'],[1,'#b9c7d3']].forEach(([o,c])=>S('stop',{offset:o,'stop-color':c},g0));
+const g1=S('linearGradient',{id:'gw',x1:0,y1:0,x2:0,y2:1},defs);[[0,'#1a3550'],[1,'#07121f']].forEach(([o,c])=>S('stop',{offset:o,'stop-color':c},g1));
+const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:8},f);
+/* wajah LRT */
+const g=S('g',{transform:'translate(0 120)'});
+S('path',{d:'M220 1560 L220 1010 C220 900 310 830 420 830 L660 830 C770 830 860 900 860 1010 L860 1560 Z',fill:'url(#gb)'},g);
+S('path',{d:'M268 1210 L268 1040 C268 940 340 885 430 885 L650 885 C740 885 812 940 812 1040 L812 1210 Z',fill:'url(#gw)',stroke:'#0b1622','stroke-width':14},g);
+S('rect',{x:320,y:1130,width:440,height:70,rx:10,fill:'#26405b'},g);
+S('rect',{x:478,y:1000,width:124,height:132,rx:22,fill:'#3a5674'},g);
+S('rect',{x:466,y:988,width:148,height:156,rx:28,fill:'none',stroke:'#ffb547','stroke-width':7,filter:'url(#gl)'},g);
+S('rect',{x:220,y:1290,width:640,height:28,fill:'#e5484d'},g);
+[320,760].forEach(x=>{S('rect',{x:x-62,y:1350,width:124,height:46,rx:18,fill:'#0f2337'},g);S('ellipse',{cx:x,cy:1373,rx:46,ry:15,fill:'#fffbe6',filter:'url(#gl)'},g);});
+S('rect',{x:240,y:1440,width:600,height:120,rx:12,fill:'#2b3b4e'},g);
+S('rect',{x:-50,y:1680,width:1180,height:30,fill:'#8ea0b2'},svg);S('rect',{x:-50,y:1710,width:1180,height:220,fill:'#4b6178'},svg);
+</script></body></html>

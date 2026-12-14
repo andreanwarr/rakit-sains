@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 55%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:330px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+.side{position:absolute;top:1440px;width:460px;text-align:center;font-family:'Big Shoulders Display';font-weight:800;color:#f3f7f9}
+.side .n{font-size:92px;line-height:1}
+.side .r{font-size:64px;margin-top:8px}
+.side .y{font-family:'Plus Jakarta Sans';font-weight:700;font-size:40px;color:#9fb3c6;margin-top:6px}
+</style></head><body><div id="c"><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag">FISCHER <b>VS</b> CARLSEN</div>
+<div class="disp" style="top:450px;font-size:200px">siapa yang</div>
+<div class="disp" style="top:640px;font-size:210px;color:#ffb547">menang?</div>
+<div class="side" style="left:40px"><div class="n" style="color:#ffb547">FISCHER</div><div class="r">2785</div><div class="y">rating 1972</div></div>
+<div class="side" style="right:40px"><div class="n" style="color:#78d3c4">CARLSEN</div><div class="r">2882</div><div class="y">rating 2014</div></div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});
+const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:18},f);
+/* papan catur miring di bawah */
+const b=S('g',{transform:'translate(540 1700) scale(1 .42)'});
+for(let i=0;i<8;i++)for(let j=0;j<8;j++)S('rect',{x:-560+j*140,y:-560+i*140,width:140,height:140,fill:(i+j)%2?'#13283f':'#24476b'},b);
+S('rect',{x:-560,y:-560,width:1120,height:1120,fill:'none',stroke:'#78d3c4','stroke-width':6,opacity:.5},b);
+/* raja: siluet generik */
+function king(cx,base,sc,fill,stroke,glow){
+  const g=S('g',{transform:`translate(${cx} ${base}) scale(${sc})`});
+  S('ellipse',{cx:0,cy:-240,rx:200,ry:260,fill:glow,opacity:.35,filter:'url(#gl)'},g);
+  const p='M-120 0 L120 0 L105 -40 L-105 -40 Z M-80 -40 L80 -40 L55 -250 L-55 -250 Z M-95 -250 L95 -250 L80 -285 L-80 -285 Z M-70 -285 C-110 -330 -100 -400 -40 -410 C-10 -415 0 -395 0 -395 C0 -395 10 -415 40 -410 C100 -400 110 -330 70 -285 Z M-14 -410 L14 -410 L14 -445 L40 -445 L40 -470 L14 -470 L14 -500 L-14 -500 L-14 -470 L-40 -470 L-40 -445 L-14 -445 Z';
+  S('path',{d:p,fill,stroke,'stroke-width':8,'stroke-linejoin':'round'},g);
+}
+king(290,1400,.92,'#f3f7f9','#ffb547','#ffb547');
+king(790,1400,.92,'#0b1622','#78d3c4','#78d3c4');
+S('text',{x:540,y:1220,'text-anchor':'middle','font-family':'Big Shoulders Display','font-weight':800,'font-size':150,fill:'#f3f7f9'},svg).textContent='VS';
+</script></body></html>
