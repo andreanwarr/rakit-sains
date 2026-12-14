@@ -41,6 +41,8 @@ def ep_json(ep: Episode):
     d["name"] = ep.name
     d["running"] = ep.name in RUNNING and RUNNING[ep.name].poll() is None
     d["files"] = sorted(f.name for f in ep.folder.iterdir() if f.is_file())
+    mp3 = sorted(ep.folder.glob("*.mp3"), key=lambda f: f.stat().st_mtime)
+    d["vo"] = mp3[-1].name if mp3 else ""
     for p in PLATFORMS:
         ep.st(p)
     d["status"] = ep.data["status"]
@@ -180,7 +182,7 @@ class H(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_PUT(self):
-        # upload file mentah: PUT /api/file?ep=<folder>&f=<nama file>&role=video|cover|story
+        # upload file mentah: PUT /api/file?ep=<folder>&f=<nama file>&role=video|cover|story|vo (vo: MP3, video dibuat otomatis)
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:

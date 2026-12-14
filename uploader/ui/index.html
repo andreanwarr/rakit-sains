@@ -29,8 +29,8 @@ main{display:grid;grid-template-columns:330px 1fr;min-height:0}
 .empty{color:var(--dim);display:grid;place-items:center;height:100%;text-align:center}
 .top{display:grid;grid-template-columns:auto 1fr;gap:24px}
 .media{display:flex;gap:12px}
-.media video,.media img{width:190px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;border:1px solid var(--line)}
-.slot{border:1.5px dashed var(--line);border-radius:12px;width:190px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:12px;padding:10px;cursor:pointer}
+.media video,.media img{width:170px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;border:1px solid var(--line)}
+.slot{border:1.5px dashed var(--line);border-radius:12px;width:170px;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:12px;padding:10px;cursor:pointer}
 .slot:hover,.slot.drag{border-color:var(--mint);color:var(--mint)}
 .mcap{text-align:center;color:var(--dim);font-size:11px;margin-top:4px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -103,6 +103,13 @@ async function load(keep){
 function pick(n){if(DIRTY&&!confirm('Perubahan belum disimpan. Tinggalkan?'))return;SEL=n;DIRTY=false;load()}
 function cur(){return EPS.find(e=>e.name===SEL)}
 
+function voSlot(ep){
+  const f=ep.vo,has=!!f,vid=ep.video&&ep.files.includes(ep.video);
+  const st=!has?'':vid?'<span style="color:var(--mint)">video sudah jadi</span>':'video dibuat otomatis, dicek tiap jam (menit :42)';
+  const inner=has?`<div class="slot" style="cursor:default;align-content:center;gap:10px"><div style="font-size:42px">&#127908;</div><audio src="${media(ep,f)}" controls style="width:146px"></audio><div>${st}</div></div>`
+    :`<div class="slot" onclick="pickFile('vo','audio/mpeg,.mp3')" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'vo')">Seret MP3 VO ke sini<br>atau klik untuk pilih<br><br>video dibuat otomatis</div>`;
+  return `<div>${inner}<div class="mcap">${has?esc(f)+` · <a href="#" style="color:var(--mint)" onclick="pickFile('vo','audio/mpeg,.mp3');return false">ganti</a>`:'VO (MP3)'}</div></div>`;
+}
 function slot(ep,role,label,accept){
   const f=ep[role];const has=f&&ep.files.includes(f);
   let inner;
@@ -119,7 +126,7 @@ function render(){
   const t=e.tiktok||{},y=e.youtube||{},m=e.meta||{};
   $('#detail').innerHTML=`
   <div class="top">
-    <div class="media">${slot(e,'video','video utama','video/mp4')}${slot(e,'cover','cover','image/*')}${slot(e,'story','teaser story','video/mp4')}</div>
+    <div class="media">${voSlot(e)}${slot(e,'video','video utama','video/mp4')}${slot(e,'cover','cover','image/*')}${slot(e,'story','teaser story','video/mp4')}</div>
     <div>
       <h1 style="font-size:40px;line-height:1">${esc(e.name)}</h1>
       <label>Jadwal tayang (WIB)</label>
