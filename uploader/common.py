@@ -98,6 +98,21 @@ class Episode:
     def due(self):
         return now() >= self.publish_at()
 
+    def missing(self):
+        """Apa yang belum lengkap. Episode yang belum lengkap tidak diupload."""
+        m = []
+        v = self.file("video")
+        if not v or not v.exists():
+            m.append("video")
+        d = self.data
+        if not d.get("tiktok", {}).get("caption", "").strip():
+            m.append("caption TikTok")
+        if not d.get("youtube", {}).get("title", "").strip():
+            m.append("judul YouTube")
+        if not d.get("meta", {}).get("caption", "").strip():
+            m.append("caption FB+IG")
+        return m
+
 
 def episodes(root):
     root = pathlib.Path(root)

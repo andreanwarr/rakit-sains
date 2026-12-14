@@ -75,7 +75,19 @@ def cmd_run(cfg, only=None):
         return
     lock.write_text(str(os.getpid()))
     try:
-        todo = [e for e in episodes(cfg["root"]) if (only is None or e.name == only) and e.due()]
+        todo = []
+        for e in episodes(cfg["root"]):
+            if (only is None or e.name == only) and e.due():
+                kurang = e.missing()
+                if kurang and not all(e.st(p)["state"] == "done" for p in cfg["platforms"]):
+                    log(f"{e.name}: sudah jadwalnya tapi belum lengkap ({', '.join(kurang)}), dilewati")
+                    continue
+                todo.append(e)
+        # episode yang sudah tayang semua tapi MP4-nya masih ada: bersihkan
+        if cfg["cleanup_after_publish"]:
+            for e in todo:
+                if all(e.st(p)["state"] == "done" for p in cfg["platforms"]) and any(e.folder.glob("*.mp4")):
+                    cleanup(e)
         todo = [e for e in todo if any(_needs(e, p, cfg) for p in cfg["platforms"])]
         if not todo:
             return
