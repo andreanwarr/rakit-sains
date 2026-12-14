@@ -18,6 +18,8 @@ def tiktok(page, ep, cfg):
     page.get_by_text(re.compile(r"Uploaded|Diunggah")).first.wait_for(timeout=600000)
     _tiktok_dismiss(page)
 
+    time.sleep(2)
+    _tiktok_dismiss(page)  # tur fitur baru sering muncul agak telat
     editor = page.locator('[contenteditable="true"]').first
     type_into(page, editor, d["caption"] + " ")
     page.keyboard.press("Escape")  # tutup saran hashtag
@@ -32,6 +34,7 @@ def tiktok(page, ep, cfg):
         time.sleep(1)
     _tiktok_dismiss(page)
 
+    _tiktok_dismiss(page)
     post = page.get_by_role("button", name=rx("Post", "Posting"))
     if cfg["dry_run"]:
         raise DryRun("tiktok siap posting")
@@ -41,14 +44,32 @@ def tiktok(page, ep, cfg):
 
 
 def _tiktok_dismiss(page):
-    # pop-up "Turn on automatic content checks?" -> Cancel (tidak ubah pengaturan), "Got it"
-    for name in [rx("Cancel", "Batal"), rx("Got it", "Mengerti", "Oke")]:
+    """Tutup semua pop-up/tur TikTok Studio yang menutupi halaman.
+    - "Turn on automatic content checks?" -> Batal (tidak mengubah pengaturan)
+    - tur fitur baru (react-joyride, mis. "Fitur pengeditan baru ditambahkan") -> Mengerti/Lewati
+    """
+    for _ in range(6):
+        hit = False
         dlg = page.locator('[role="dialog"]')
         try:
-            if dlg.count():
-                click_if(page, dlg.get_by_role("button", name=name), 800)
+            if dlg.count() and click_if(page, dlg.get_by_role("button", name=rx("Cancel", "Batal")), 500):
+                hit = True
         except Exception:
             pass
+        for name in [rx("Got it", "Mengerti", "Oke", "OK", "Skip", "Lewati", "Tutup", "Close")]:
+            try:
+                if click_if(page, page.get_by_role("button", name=name), 500):
+                    hit = True
+            except Exception:
+                pass
+        if not hit:
+            break
+        time.sleep(0.6)
+    # tur yang masih nyangkut: buang lapisannya supaya klik nggak ketahan
+    try:
+        page.evaluate("""() => { document.querySelectorAll('#react-joyride-portal, .react-joyride__overlay, .__floater').forEach(e => e.remove()); }""")
+    except Exception:
+        pass
 
 
 # ======================================================================
