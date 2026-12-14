@@ -39,10 +39,12 @@ def cmd_login(cfg):
         ctx = browser(cfg, pw, headless=False)
         urls = ["https://studio.youtube.com", "https://www.tiktok.com/tiktokstudio",
                 "https://business.facebook.com/latest/home", "https://www.instagram.com"]
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto(urls[0])
-        for u in urls[1:]:
-            ctx.new_page().goto(u)
+        for i, u in enumerate(urls):
+            page = ctx.pages[0] if (i == 0 and ctx.pages) else ctx.new_page()
+            try:
+                page.goto(u, wait_until="commit", timeout=30000)
+            except Exception as e:  # situs error/gangguan: tab tetap terbuka, tinggal reload manual
+                print(f"  {u} belum kebuka ({str(e).splitlines()[0]}). Reload tab itu nanti.")
         print("\nLogin di keempat tab (YouTube Rakit Sains, TikTok, Meta Business Suite, Instagram).")
         print("Kalau sudah, TUTUP jendela browsernya. Sesi login tersimpan untuk upload berikutnya.\n")
         try:
