@@ -96,6 +96,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <div><div class="logo disp">RAKIT <b>SAINS</b> STUDIO</div><div class="sub" id="nextUp">memuat antrean…</div></div>
   <div class="nav"><button id="navQ" class="on" onclick="setView('queue')">Antrean</button><button id="navD" onclick="setView('dash')">Dashboard</button></div>
   <div class="sp"></div>
+  <div id="acct" class="conn" style="margin:0 6px 0 0" title="Status login akun di browser uploader"></div>
   <button onclick="openFolder('')">Buka folder</button>
   <button onclick="api('/api/login',{}).then(()=>toast('Browser login terbuka'))">Login ulang</button>
   <button class="pri" onclick="newDlg.showModal()">+ Episode baru</button>
@@ -229,7 +230,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,28);
 function setView(v){VIEW=v;document.body.classList.toggle('dash',v==='dash');$('#navQ').classList.toggle('on',v==='queue');$('#navD').classList.toggle('on',v==='dash');if(v==='dash')loadStats()}
 async function loadStats(){try{ST=await api('/api/stats')}catch{ST={}}
   if(ST_WAIT&&!ST.running&&ST.updated_at!==ST_WAIT){ST_WAIT=null;toast('Data diperbarui')}
-  if(VIEW==='dash')renderDash()}
+  renderAcct();if(VIEW==='dash')renderDash()}
 async function refreshStats(){try{const r=await api('/api/stats',{});ST_WAIT=(ST&&ST.updated_at)||'-';toast(r.started?'Mengambil data dari 3 platform… (±1–2 menit)':'Masih mengambil data');loadStats()}catch(e){toast(e.message,1)}}
 function epMatch(e,pk,item){const key=pk==='tiktok'?(e.tiktok||{}).caption:pk==='youtube'?(e.youtube||{}).title:(e.meta||{}).caption;const k=norm(key),t=norm(item.title);return k.length>8&&t.length>8&&(k.startsWith(t.slice(0,20))||t.startsWith(k.slice(0,20)))}
 function renderDash(){
@@ -257,8 +258,12 @@ function renderDash(){
       <div class="mt"><span>${esc(x.date||'')}${x.where?' · '+x.where:''}</span>${x.likes!=null?`<span>♥ ${nf(x.likes)}</span>`:''}<span>💬 ${nf(x.comments)}</span><span class="vv">${nf(x.views)}</span></div></div>`).join('')||`<div class="sm" style="color:var(--dim)">${E[k]?esc(E[k]):'Belum ada data'}</div>`}</div>`}).join('')}</div></div>`;
   $('#dash').innerHTML=head+kpis+table+cols;
 }
-setInterval(()=>{if(VIEW==='dash')loadStats()},5000);
+function renderAcct(){const d=ST||{},E=d.errors||{},P2=d.platforms||{};const el=$('#acct');if(!el)return;
+  if(d.running){el.innerHTML='<span class="cn"><i class="spin" style="border-radius:50%;background:none"></i> cek akun…</span>';return}
+  if(!d.updated_at){el.innerHTML=`<span class="cn" style="cursor:pointer" onclick="refreshStats()"><i style="background:var(--dim)"></i>Cek login akun</span>`;return}
+  el.innerHTML=PL.map(([k,n])=>E[k]?`<span class="cn bad" title="${esc(E[k])}"><i></i>${n}</span>`:P2[k]?`<span class="cn" title="Terhubung · dicek ${fmt(d.updated_at)}"><i></i>${n}</span>`:'').join('')+`<span class="cn" style="cursor:pointer" title="Cek ulang login + ambil angka terbaru" onclick="refreshStats()">↻</span>`}
+setInterval(loadStats,5000);
 setInterval(()=>load(true),5000);setInterval(logTick,3000);
 (()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(12,0,0,0);$('#nAt').value=toLocal(d.toISOString())})();
-load();logTick();
+load();logTick();loadStats();
 </script></body></html>
