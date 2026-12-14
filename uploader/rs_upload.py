@@ -22,7 +22,9 @@ KEEP_SUFFIX = (".png", ".jpg", ".md", ".json")
 
 def browser(cfg, pw, headless=None, hidden=False):
     pathlib.Path(cfg["profile_dir"]).mkdir(parents=True, exist_ok=True)
-    extra = ["--window-position=-2400,-2400"] if hidden else []
+    # Chrome menyimpan posisi jendela terakhir di profil; setelah statistik jalan di luar layar,
+    # jendela login/upload bisa ikut nyangkut di pinggir. Selalu set posisinya sendiri.
+    extra = ["--window-position=-2400,-2400"] if hidden else ["--window-position=60,40", "--window-size=1440,920", "--start-maximized"]
     return pw.chromium.launch_persistent_context(
         cfg["profile_dir"],
         channel=cfg.get("browser_channel") or None,
