@@ -240,10 +240,22 @@ def yt_collect(page, cfg):
     return [r for r in rows if r["author"] and r["text"] and r["replies"] == 0]
 
 
+def _exact(name):
+    return re.compile(r"^\s*" + re.escape(name.strip()) + r"\s*$")
+
+
 def yt_send(page, it, reply):
-    th = page.locator("ytcp-comment-thread").filter(has_text=it["text"][:60]).first
+    # cari thread berdasarkan NAMA PENONTON + ISI KOMENTAR di elemen masing-masing
+    # (jangan has_text di seluruh thread: judul video ikut kebaca, bisa nyasar ke komen lain)
+    th = (page.locator("ytcp-comment-thread")
+          .filter(has=page.locator("#author-text, #name").filter(has_text=_exact(it["author"])))
+          .filter(has=page.locator("#content-text").filter(has_text=it["text"][:40])))
+    if th.count() != 1:
+        raise RuntimeError(f"komentar {it['author']} tidak ketemu pasti ({th.count()} cocok)")
+    th = th.first
     th.scroll_into_view_if_needed()
-    th.get_by_role("button", name="Balas").first.click()
+    top = th.locator("ytcp-comment").first
+    top.get_by_role("button", name="Balas").first.click()
     page.wait_for_timeout(1200)
     box = th.locator("ytcp-commentbox textarea").first
     box.fill(reply)
@@ -282,7 +294,13 @@ def tt_collect(page, cfg):
 
 
 def tt_send(page, it, reply):
-    cell = page.locator(TT_CELL).filter(has_text=it["text"][:60]).filter(has_text=it["author"]).first
+    cells = page.locator(TT_CELL).filter(has_text=it["text"][:60]).filter(has_text=it["author"])
+    # pilih sel yang baris pertamanya persis nama penonton & baris ke-4 persis komentarnya
+    idx = cells.evaluate_all("""(els, a) => els.map((c, i) => [i, c.innerText.split('\\n').map(s => s.trim()).filter(Boolean)])
+        .filter(([i, l]) => l[0] === a[0] && l[3] === a[1]).map(([i]) => i)""", [it["author"], it["text"]])
+    if len(idx) != 1:
+        raise RuntimeError(f"komentar {it['author']} tidak ketemu pasti ({len(idx)} cocok)")
+    cell = cells.nth(idx[0])
     cell.scroll_into_view_if_needed()
     cell.get_by_text("Reply", exact=True).first.click()
     page.wait_for_timeout(1000)
