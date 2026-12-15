@@ -39,6 +39,7 @@ main{display:grid;grid-template-columns:330px 1fr;min-height:0}
 .media{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .media video,.media img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;border:1px solid var(--line);display:block}
 .slot{border:1.5px dashed var(--line);border-radius:12px;width:100%;aspect-ratio:9/16;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:12px;padding:10px;cursor:pointer}
+.filled.drag{outline:2px dashed var(--mint);outline-offset:3px;border-radius:12px}
 .slot:hover,.slot.drag{border-color:var(--mint);color:var(--mint)}
 .mcap{text-align:center;color:var(--dim);font-size:11px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -153,15 +154,16 @@ function voStatus(ep){const has=!!voOf(ep),vid=ep.video&&ep.files.includes(ep.vi
 function voSlot(ep){
   const f=voOf(ep),has=!!f,vid=ep.video&&ep.files.includes(ep.video);
   const st=voStatus(ep);
-  const inner=has?`<div class="slot" style="cursor:default;align-content:center;gap:10px"><div style="font-size:42px">&#127908;</div><audio src="${media(ep,f)}" controls style="width:100%;max-width:150px"></audio><div id="voSt">${st}</div></div>`
+  const inner=has?`<div class="slot" style="cursor:default;align-content:center;gap:10px" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'vo')"><div style="font-size:42px">&#127908;</div><audio src="${media(ep,f)}" controls style="width:100%;max-width:150px"></audio><div id="voSt">${st}</div><button onclick="pickFile('vo','audio/mpeg,.mp3')">Ganti MP3</button><div style="font-size:11px">atau seret MP3 baru ke sini</div></div>`
     :`<div class="slot" onclick="pickFile('vo','audio/mpeg,.mp3')" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'vo')">Seret MP3 VO ke sini<br>atau klik untuk pilih<br><br>video dibuat otomatis</div>`;
   return `<div>${inner}<div class="mcap">${has?esc(f)+` · <a href="#" style="color:var(--mint)" onclick="pickFile('vo','audio/mpeg,.mp3');return false">ganti</a>`:'VO (MP3)'}</div></div>`;
 }
 function slot(ep,role,label,accept){
   const f=ep[role];const has=f&&ep.files.includes(f);
   let inner;
-  if(has&&role!=='cover')inner=`<video src="${media(ep,f)}" controls preload="metadata"></video>`;
-  else if(has)inner=`<img src="${media(ep,f)}">`;
+  const dz=`ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'${role}')"`;
+  if(has&&role!=='cover')inner=`<div class="filled" ${dz}><video src="${media(ep,f)}" controls preload="metadata"></video></div>`;
+  else if(has)inner=`<div class="filled" ${dz}><img src="${media(ep,f)}"></div>`;
   else inner=`<div class="slot" onclick="pickFile('${role}','${accept}')" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="dropFile(event,'${role}')">Seret ${label} ke sini<br>atau klik untuk pilih</div>`;
   return `<div>${inner}<div class="mcap">${has?esc(f)+` · <a href="#" style="color:var(--mint)" onclick="pickFile('${role}','${accept}');return false">ganti</a>`:label}</div></div>`;
 }
@@ -218,7 +220,9 @@ function dropFile(ev,role){ev.preventDefault();const f=ev.dataTransfer.files[0];
 async function upload(role,f){
   toast(`Menyalin ${f.name}…`);
   const r=await fetch(`/api/file?ep=${encodeURIComponent(SEL)}&f=${encodeURIComponent(f.name)}&role=${role}`,{method:'PUT',body:f});
-  if(!r.ok){toast('Gagal menyalin file',1);return}toast(role==='vo'?'MP3 tersimpan, video dibuat otomatis':'File tersimpan');load()}
+  if(!r.ok){toast('Gagal menyalin file',1);return}toast(role==='vo'?'MP3 tersimpan (yang lama dipindah ke folder _lama), video dibuat otomatis':'File tersimpan');load()}
+/* file yang dijatuhkan di luar kotak jangan sampai membuka file di tab */
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
 async function createEp(ev){ev.preventDefault();try{const n=$('#nName').value.trim();await api('/api/new',{name:n,publish_at:fromLocal($('#nAt').value)});newDlg.close();SEL=n;DIRTY=false;load()}catch(e){toast(e.message,1)}}
 async function logTick(){try{const j=await api('/api/log');const pre=$('#log');const at=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;pre.textContent=j.lines.join('\n');if(at)pre.scrollTop=pre.scrollHeight;$('#logLast').textContent=(j.lines.at(-1)||'').slice(0,110)}catch{}}
 

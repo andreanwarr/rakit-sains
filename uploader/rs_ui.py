@@ -4,7 +4,7 @@
 
 Tanpa dependensi tambahan (cuma standard library). Hanya mendengarkan di 127.0.0.1.
 """
-import json
+import json, time
 import mimetypes
 import pathlib
 import re
@@ -51,6 +51,26 @@ def ep_json(ep: Episode):
         ep.st(p)
     d["status"] = ep.data["status"]
     return d
+
+
+def replace_vo(d, fname):
+    """MP3 baru menggantikan yang lama: file lama dipindah ke _lama/ (tidak dihapus), status video diulang.
+    Kalau videonya sudah jadi tapi belum ada platform yang tayang, video & teaser lama ikut dipindah supaya dibuat ulang."""
+    old = [f for f in d.glob("*.mp3") if f.name != fname]
+    if not old:
+        return
+    lama = d / "_lama"
+    lama.mkdir(exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    for f in old:
+        f.rename(lama / f"{stamp} {f.name}")
+    ep = Episode(d)
+    if not any(s.get("state") == "done" for s in ep.data.get("status", {}).values()):
+        for role in ("video", "story"):
+            v = ep.data.get(role)
+            if v and (d / v).exists():
+                (d / v).rename(lama / f"{stamp} {v}")
+    (d / "_video.json").write_text(json.dumps({"state": "menunggu", "step": "VO diganti, video dibuat ulang", "at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}), encoding="utf-8")
 
 
 def start_run(name, extra):
@@ -200,6 +220,9 @@ class H(BaseHTTPRequestHandler):
             d = safe_dir(q["ep"][0])
             fname = pathlib.Path(q["f"][0]).name
             n = int(self.headers.get("Content-Length") or 0)
+            role = q.get("role", [None])[0]
+            if role == "vo":
+                replace_vo(d, fname)
             with open(d / fname, "wb") as fh:
                 left = n
                 while left > 0:
@@ -209,7 +232,6 @@ class H(BaseHTTPRequestHandler):
                     fh.write(chunk)
                     left -= len(chunk)
             ep = Episode(d)
-            role = q.get("role", [None])[0]
             if role in ("video", "cover", "story"):
                 ep.data[role] = fname
                 ep.save()
