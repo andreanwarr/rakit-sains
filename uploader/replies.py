@@ -39,6 +39,8 @@ Aturan:
 - Video perbandingan (A vs B): tanggapi pilihan penonton dengan seru, jangan bilang siapa yang benar.
 - Kalau penonton koreksi fakta, terima kasih dan bilang akan dicek, jangan berdebat.
 - Jangan sebut kamu AI. Jangan pakai tanda kutip di awal/akhir.
+- Jangan menerjemahkan atau mengulang komentar. Selalu tanggapi penontonnya, walau komentarnya bahasa Inggris (balas tetap bahasa Indonesia).
+- Jangan memihak: jangan bilang siapa yang seharusnya menang atau siapa yang benar.
 - Kalau komentarnya kasar, spam, promosi, politik, SARA, minta data pribadi, atau kamu nggak yakin cara membalasnya, jawab persis: SKIP"""
 
 LINK = re.compile(r"(https?://|www\.|\.com\b|\.id\b|\.ly\b|wa\.me|t\.me|@\w+\.\w)", re.I)
@@ -78,6 +80,13 @@ def save_store(cfg, st):
 
 def cid(platform, author, text):
     return hashlib.sha1(f"{platform}|{author.strip().lower()}|{text.strip()}".encode()).hexdigest()[:16]
+
+
+UI_NOISE = re.compile(r"\s*(Terjemahkan ke bahasa \w+|Lihat terjemahan|Translate to \w+|See translation|Tampilkan versi asli|Show original)\s*$", re.I)
+
+
+def clean(text):
+    return UI_NOISE.sub("", (text or "").strip()).strip()
 
 
 def screen(text):
@@ -162,7 +171,7 @@ def ask_ai(rc, platform, video, author, text, limit):
     user = (f"Platform: {platform}\nKeterangan video: {video[:600]}\nNama penonton: {author}\n"
             f"Komentar: {text}\n\nTulis balasannya saja (maksimal {limit} karakter).")
     body = {"messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
-            "max_tokens": 160, "temperature": 0.8, "stream": False}
+            "max_tokens": 1000, "temperature": 0.8, "stream": False}
     if rc.get("model"):
         body["model"] = rc["model"]
     req = urllib.request.Request(api_url(rc["url"]), data=json.dumps(body).encode(), method="POST",
@@ -176,6 +185,11 @@ def ask_ai(rc, platform, video, author, text, limit):
     except urllib.error.URLError as e:
         raise RuntimeError(f"nggak bisa nyambung ke {api_url(rc['url'])}: {e.reason}")
     d = parse_body(raw)
+    try:
+        if d["choices"][0].get("finish_reason") == "length":
+            raise RuntimeError("balasan kepotong (finish_reason=length), tidak dikirim")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        pass
     out = None
     if isinstance(d, dict):
         try:
@@ -194,6 +208,8 @@ def ask_ai(rc, platform, video, author, text, limit):
     out = re.sub(r"\s*\n+\s*", " ", out.strip()).strip('"').strip("“”").strip()
     if out.upper().startswith("SKIP"):
         return None
+    if len(out) < 12 or out.lower() == text.strip().lower():
+        raise RuntimeError(f"balasan terlalu pendek/aneh, tidak dikirim: {out[:40]}")
     if len(out) > limit:
         cut = out[:limit]
         out = cut[:max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "), limit // 2) + 1].strip()
@@ -380,6 +396,7 @@ def run(ctx, cfg, only_send_approved=False):
         for it in items:
             if sent >= rc["max_per_run"]:
                 break
+            it["text"] = clean(it["text"])
             k = cid(plat, it["author"], it["text"])
             prev = seen.get(k)
             if prev and prev["state"] in ("sent", "ignored", "held"):
