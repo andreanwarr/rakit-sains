@@ -112,9 +112,7 @@ def screen(text):
         return "promosi/spam"
     if SENSITIF.search(t):
         return "topik sensitif"
-    if len(t) > 400:
-        return "terlalu panjang"
-    return None
+    return None   # komentar panjang tetap dibalas; yang dikirim ke AI dipotong 1500 karakter
 
 
 def api_url(u):
@@ -179,7 +177,9 @@ def ask_ai(rc, platform, video, author, text, limit):
     """Minta balasan ke endpoint user. Format OpenAI chat/completions; juga terima {"reply": "..."}."""
     sys_prompt = SYSTEM + (f"\nGaya tambahan dari pemilik akun: {rc['style']}" if rc.get("style") else "")
     user = (f"Platform: {platform}\nKeterangan video: {video[:600]}\nNama penonton: {author}\n"
-            f"Komentar: {text}\n\nTulis balasannya saja (maksimal {limit} karakter).")
+            f"Komentar: {text[:1500]}{' …(dipotong)' if len(text) > 1500 else ''}\n\n"
+            + ("Komentarnya panjang: tanggapi satu poin utamanya saja, hargai pendapatnya, tetap singkat.\n" if len(text) > 300 else "")
+            + f"Tulis balasannya saja (maksimal {limit} karakter).")
     body = {"messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
             "max_tokens": 1000, "temperature": 0.8, "stream": False}
     if rc.get("model"):
@@ -427,7 +427,7 @@ def run(ctx, cfg, only_send_approved=False):
             it["text"] = clean(it["text"])
             k = cid(plat, it["author"], it["text"])
             prev = seen.get(k)
-            if prev and prev["state"] in ("sent", "ignored", "held"):
+            if prev and prev["state"] in ("sent", "ignored", "held") and prev.get("reason") != "terlalu panjang":
                 continue
             if prev and prev["state"] == "failed" and prev.get("tries", 0) >= 2:
                 continue
