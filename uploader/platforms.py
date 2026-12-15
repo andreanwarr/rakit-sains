@@ -171,11 +171,15 @@ def youtube(page, ep, cfg):
     done.first.click()
     # sukses = dialog "Video dipublikasikan" muncul (jangan pakai #close-button: ada yang tersembunyi di halaman)
     try:
-        page.locator("ytcp-video-share-dialog").first.wait_for(state="visible", timeout=180000)
+        page.locator("ytcp-video-share-dialog").first.wait_for(state="visible", timeout=90000)
         click_if(page, page.locator("ytcp-video-share-dialog #close-button"), 5000)
     except Exception:
-        # dialog nggak kelihatan: cek langsung di daftar konten sebelum menyatakan gagal
-        if not _youtube_already(page, cfg, d["title"]):
+        # dialog nggak kelihatan: cek di daftar konten (beberapa kali, daftar kadang telat update)
+        for i in range(4):
+            if _youtube_already(page, cfg, d["title"]):
+                break
+            time.sleep(20)
+        else:
             raise
     return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
 
