@@ -13,6 +13,7 @@ import json
 import random
 import re
 import time
+import urllib.error
 import urllib.request
 
 from common import HERE, log, now
@@ -97,6 +98,16 @@ def screen(text):
     return None
 
 
+def api_url(u):
+    """Terima base URL (…/v1) atau URL lengkap; kalau belum ada path endpoint, tambahkan /chat/completions."""
+    u = (u or "").strip().rstrip("/")
+    if u.endswith("/chat/completions") or u.endswith("/completions") or u.endswith("/generate") or u.endswith("/reply"):
+        return u
+    if u.endswith("/v1") or u.count("/") <= 2:
+        return u + "/chat/completions"
+    return u
+
+
 def ask_ai(rc, platform, video, author, text, limit):
     """Minta balasan ke endpoint user. Format OpenAI chat/completions; juga terima {"reply": "..."}."""
     sys_prompt = SYSTEM + (f"\nGaya tambahan dari pemilik akun: {rc['style']}" if rc.get("style") else "")
@@ -106,11 +117,20 @@ def ask_ai(rc, platform, video, author, text, limit):
             "max_tokens": 160, "temperature": 0.8}
     if rc.get("model"):
         body["model"] = rc["model"]
-    req = urllib.request.Request(rc["url"], data=json.dumps(body).encode(), method="POST",
+    req = urllib.request.Request(api_url(rc["url"]), data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json",
                                           "Authorization": f"Bearer {rc.get('key', '')}"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        d = json.loads(r.read().decode("utf-8", "replace"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code} dari {api_url(rc['url'])}: {e.read().decode('utf-8','replace')[:200]}")
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"nggak bisa nyambung ke {api_url(rc['url'])}: {e.reason}")
+    try:
+        d = json.loads(raw)
+    except Exception:
+        d = raw
     out = None
     if isinstance(d, dict):
         try:

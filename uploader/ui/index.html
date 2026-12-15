@@ -234,19 +234,24 @@ async function logTick(){try{const j=await api('/api/log');const pre=$('#log');c
 let KM=null,KM_EDIT=false;
 const KPL=[['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram'],['facebook','Facebook']];
 const KST={sent:['terkirim','var(--mint)'],held:['ditahan','var(--amber)'],failed:['gagal','var(--red)'],approved:['antre kirim','var(--mint)'],ignored:['diabaikan','var(--dim)']};
-async function loadKom(){try{KM=await api('/api/replies')}catch(e){KM={cfg:{},items:[]}}if(VIEW==='kom'&&!KM_EDIT)renderKom()}
-function renderKom(){const c=KM.cfg||{},it=KM.items||[];
+async function loadKom(full){try{KM=await api('/api/replies')}catch(e){KM={cfg:{},items:[]}}if(VIEW==='kom')renderKom(full)}
+function renderKom(full){const c=KM.cfg||{},it=KM.items||[];
   const held=it.filter(x=>x.state==='held'),rest=it.filter(x=>x.state!=='held');
   const card=x=>`<div class="kit ${x.state}"><div class="m">${esc(KPL.find(p=>p[0]===x.platform)?.[1]||x.platform)} · <b>${esc(x.author)}</b> · ${fmt(x.at)} · <span style="color:${(KST[x.state]||[])[1]}">${(KST[x.state]||[x.state])[0]}</span>${x.reason?' · '+esc(x.reason):''}</div>
     <div class="c">“${esc(x.comment)}”</div>${x.video?`<div class="m">${esc(x.video.slice(0,90))}</div>`:''}
     ${x.state==='held'?`<textarea id="r_${x.id}" rows="2" placeholder="Tulis balasan…" onfocus="KM_EDIT=true" onblur="KM_EDIT=false">${esc(x.reply||'')}</textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="pri" onclick="kAct('${x.id}','approve')">Kirim</button><button onclick="kAct('${x.id}','ignore')">Abaikan</button></div>`
       :x.reply?`<div class="r">↳ ${esc(x.reply)}</div>`:''}</div>`;
+  const stat=KM.running?'<i class="spin"></i> lagi ngecek & membalas komentar…':c.enabled?'Aktif · dicek tiap ±15 menit'+(KM.last_run?' · terakhir '+fmt(KM.last_run):''):'Belum aktif';
+  if(!full&&$('#kForm')){ /* refresh berkala: jangan sentuh form setelan */
+    $('#kStat').innerHTML=stat;$('#kRunBtn').disabled=!!(KM.running||!c.enabled);
+    if(!KM_EDIT){const tmp=document.createElement('div');tmp.innerHTML=`<div>${kLists(held,rest,card)}</div>`;$('#kLists').innerHTML=tmp.firstElementChild.innerHTML}
+    return}
   $('#kom').innerHTML=`<div class="dhead"><div><h1 style="font-size:44px;line-height:1">Balas komentar</h1>
-    <div style="color:var(--dim);margin-top:6px">${KM.running?'<i class="spin"></i> lagi ngecek & membalas komentar…':c.enabled?'Aktif · dicek tiap ±15 menit'+(KM.last_run?' · terakhir '+fmt(KM.last_run):''):'Belum aktif'}</div></div><div class="sp"></div>
-    <button class="pri" onclick="kRun()" ${KM.running||!c.enabled?'disabled':''}>↻ Cek komentar sekarang</button></div>
-  <div class="kgrid"><div class="card"><h3>Setelan API</h3>
+    <div id="kStat" style="color:var(--dim);margin-top:6px">${KM.running?'<i class="spin"></i> lagi ngecek & membalas komentar…':c.enabled?'Aktif · dicek tiap ±15 menit'+(KM.last_run?' · terakhir '+fmt(KM.last_run):''):'Belum aktif'}</div></div><div class="sp"></div>
+    <button class="pri" id="kRunBtn" onclick="kRun()" ${KM.running||!c.enabled?'disabled':''}>↻ Cek komentar sekarang</button></div>
+  <div class="kgrid"><div class="card" id="kForm"><h3>Setelan API</h3>
     <label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px"><input type="checkbox" id="kEn" ${c.enabled?"checked":""}> Balas otomatis aktif</label>
-    <label>URL endpoint (format OpenAI chat/completions)</label><input type="text" id="kUrl" value="${esc(c.url||'')}" placeholder="https://…/v1/chat/completions">
+    <label>URL endpoint (boleh base URL …/v1, nanti otomatis ditambah /chat/completions)</label><input type="text" id="kUrl" value="${esc(c.url||'')}" placeholder="http://server:port/v1">
     <label>API key ${c.key?'<span style="color:var(--mint)">(tersimpan '+esc(c.key)+', kosongkan kalau nggak diganti)</span>':''}</label><input type="password" id="kKey" placeholder="${c.key?'••••':'sk-…'}">
     <label>Model (opsional)</label><input type="text" id="kModel" value="${esc(c.model||'')}">
     <label>Gaya tambahan (opsional)</label><textarea id="kStyle" rows="2" placeholder="mis. panggil penonton 'kak', sering pakai kata 'mantap'">${esc(c.style||'')}</textarea>
@@ -255,10 +260,11 @@ function renderKom(){const c=KM.cfg||{},it=KM.items||[];
     <div style="display:flex;gap:8px;margin-top:14px"><button class="pri" onclick="kSave()">Simpan</button><button onclick="kTest()">Tes API</button></div>
     <div id="kTestOut" class="m" style="margin-top:10px;color:var(--dim)"></div>
     <div class="m" style="margin-top:12px;color:var(--dim);font-size:12px;line-height:1.5">Komentar berisi link, kata kasar, promosi, atau topik sensitif (politik/SARA) nggak dibalas otomatis, tapi muncul di "Perlu dicek". Balasan TikTok maks. 150 karakter.</div></div>
-  <div><div class="card"><h3>Perlu dicek (${held.length})</h3>${held.map(card).join('')||'<p style="color:var(--dim)">Nggak ada.</p>'}</div>
-    <div class="card" style="margin-top:14px"><h3>Riwayat</h3>${rest.slice(0,60).map(card).join('')||'<p style="color:var(--dim)">Belum ada balasan.</p>'}</div></div></div>`;}
+  <div id="kLists">${kLists(held,rest,card)}</div></div>`;}
+function kLists(held,rest,card){return `<div class="card"><h3>Perlu dicek (${held.length})</h3>${held.map(card).join('')||'<p style="color:var(--dim)">Nggak ada.</p>'}</div>
+    <div class="card" style="margin-top:14px"><h3>Riwayat</h3>${rest.slice(0,60).map(card).join('')||'<p style="color:var(--dim)">Belum ada balasan.</p>'}</div>`}
 function kForm(){return{enabled:$('#kEn').checked,url:$('#kUrl').value.trim(),key:$('#kKey').value.trim(),model:$('#kModel').value.trim(),style:$('#kStyle').value.trim(),max_per_run:+$('#kMax').value||6,platforms:[...document.querySelectorAll('.kPl:checked')].map(e=>e.value)}}
-async function kSave(){try{await api('/api/replies/cfg',kForm());toast('Setelan tersimpan');loadKom()}catch(e){toast(e.message,1)}}
+async function kSave(){try{await api('/api/replies/cfg',kForm());toast('Setelan tersimpan');loadKom(true)}catch(e){toast(e.message,1)}}
 async function kTest(){await api('/api/replies/cfg',kForm());$('#kTestOut').textContent='Menghubungi API…';const r=await api('/api/replies/test',{});$('#kTestOut').innerHTML=r.error?`<span style="color:var(--red)">Gagal: ${esc(r.error)}</span>`:r.reply?`Contoh balasan: <span style="color:var(--mint)">${esc(r.reply)}</span>`:'API membalas SKIP (komentar contoh dianggap nggak perlu dibalas)'}
 async function kRun(){const r=await api('/api/replies/run',{});toast(r.started?'Ngecek komentar… (bisa beberapa menit)':'Masih jalan');loadKom()}
 async function kAct(id,action){const t=$('#r_'+id);if(action==='approve'&&!(t&&t.value.trim())){toast('Tulis balasannya dulu',1);return}
@@ -270,7 +276,7 @@ const PL=[['tiktok','TikTok','#78d3c4'],['youtube','YouTube','#ffb547'],['meta',
 let VIEW='queue',ST=null,ST_WAIT=null;
 const nf=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e4?(n/1e3).toFixed(1).replace('.',',')+' rb':n.toLocaleString('id-ID');
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,28);
-function setView(v){VIEW=v;document.body.classList.toggle('dash',v==='dash');document.body.classList.toggle('kom',v==='kom');$('#navQ').classList.toggle('on',v==='queue');$('#navD').classList.toggle('on',v==='dash');$('#navK').classList.toggle('on',v==='kom');if(v==='kom')loadKom();if(v==='dash'){loadStats().then(()=>{const u=ST&&ST.updated_at?new Date(ST.updated_at):0;if(!ST.running&&(!u||Date.now()-u>30*60e3))refreshStats()})}}
+function setView(v){VIEW=v;document.body.classList.toggle('dash',v==='dash');document.body.classList.toggle('kom',v==='kom');$('#navQ').classList.toggle('on',v==='queue');$('#navD').classList.toggle('on',v==='dash');$('#navK').classList.toggle('on',v==='kom');if(v==='kom')loadKom(true);if(v==='dash'){loadStats().then(()=>{const u=ST&&ST.updated_at?new Date(ST.updated_at):0;if(!ST.running&&(!u||Date.now()-u>30*60e3))refreshStats()})}}
 async function loadStats(){try{ST=await api('/api/stats')}catch{ST={}}
   if(ST_WAIT&&!ST.running&&ST.updated_at!==ST_WAIT){ST_WAIT=null;toast('Data diperbarui')}
   renderAcct();if(VIEW==='dash')renderDash()}
