@@ -140,8 +140,10 @@ def youtube(page, ep, cfg):
     title = page.locator("#title-textarea #textbox").first
     title.wait_for(timeout=180000)
     time.sleep(2)
-    type_into(page, title, d["title"])
-    type_into(page, page.locator("#description-textarea #textbox").first, d["description"])
+    # YouTube menolak tanda < dan > di judul/deskripsi (tombol Berikutnya mati), ganti dengan ‹ ›
+    yt_safe = lambda x: (x or "").replace("<", "‹").replace(">", "›")
+    type_into(page, title, yt_safe(d["title"]))
+    type_into(page, page.locator("#description-textarea #textbox").first, yt_safe(d["description"]))
 
     cover = ep.file("cover")
     if cover and cover.exists():

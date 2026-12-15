@@ -24,7 +24,7 @@ Sekarang kamu tahu cara rakitnya.
 Pintu Air Manggarai adalah pintu air terakhir sebelum Ciliwung terpecah ke arah Istiqlal (pusat kota) dan Banjir Kanal Barat. Ini 3 masalah yang dia atasi:
 
 1. Pusat kota terancam banjir → aliran utama dibelokkan ke Banjir Kanal Barat; pintu ke arah kota dibuka sebagian.
-2. Menentukan tingkat bahaya → status dari tinggi muka air: normal < 750 cm, Siaga 3 750–850, Siaga 2 850–950, Siaga 1 > 950 cm.
+2. Menentukan tingkat bahaya → status dari tinggi muka air: normal di bawah 750 cm, Siaga 3 750–850, Siaga 2 850–950, Siaga 1 di atas 950 cm.
 3. Banjir kiriman → laporan tinggi air dari Bendung Katulampa (Bogor) jadi peringatan dini.
 
 Mau dibahas apa lagi soal banjir Jakarta? Request di komentar.
