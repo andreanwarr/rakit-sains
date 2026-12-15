@@ -188,6 +188,8 @@ function render(){
       <button onclick="openFolder('${esc(e.name).replace(/'/g,"\\'")}')">Buka folder</button>
     </div>
   </div>
+  ${e.naskah?`<div class="card nk"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">Naskah VO</h3><span style="color:var(--dim);font-size:12px">${e.vo?'VO sudah masuk':'tinggal tempel ke ElevenLabs (suara Angga)'} · ±${Math.round(e.naskah.replace(/<[^>]+>/g,'').split(/\s+/).length/2.3)} dtk</span><div class="sp" style="flex:1"></div><button class="pri" onclick="copyNaskah(this)">Salin naskah</button></div>
+    <pre id="nkText" style="white-space:pre-wrap;max-height:180px;overflow:auto;margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--txt);background:var(--navy);border:1px solid var(--line);border-radius:10px;padding:12px">${esc(e.naskah)}</pre></div>`:''}
   <div class="top">
     <div class="card"><h3>Bahan video</h3><div class="media">${voSlot(e)}${slot(e,'video','video utama','video/mp4')}${slot(e,'cover','cover','image/*')}${slot(e,'story','teaser story','video/mp4')}</div></div>
     <div style="display:flex;flex-direction:column;gap:16px">
@@ -230,6 +232,7 @@ async function createEp(ev){ev.preventDefault();try{const n=$('#nName').value.tr
 async function logTick(){try{const j=await api('/api/log');const pre=$('#log');const at=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;pre.textContent=j.lines.join('\n');if(at)pre.scrollTop=pre.scrollHeight;$('#logLast').textContent=(j.lines.at(-1)||'').slice(0,110)}catch{}}
 
 
+async function copyNaskah(b){const t=$('#nkText').textContent;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}b.textContent='✓ Tersalin';toast('Naskah disalin, tinggal tempel di ElevenLabs');setTimeout(()=>b.textContent='Salin naskah',2000)}
 /* ================= KOMENTAR ================= */
 let KM=null,KM_EDIT=false;
 const KPL=[['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram'],['facebook','Facebook']];

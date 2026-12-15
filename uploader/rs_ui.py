@@ -43,6 +43,11 @@ def ep_json(ep: Episode):
     d["files"] = sorted(f.name for f in ep.folder.iterdir() if f.is_file())
     mp3 = sorted(ep.folder.glob("*.mp3"), key=lambda f: f.stat().st_mtime)
     d["vo"] = mp3[-1].name if mp3 else ""
+    d["naskah"] = ""
+    nk = ep.folder / "naskah.md"
+    if nk.exists():  # teks VO = isi code block pertama di naskah.md (siap tempel ke ElevenLabs)
+        m = re.search(r"```[a-z]*\n(.*?)\n```", nk.read_text(encoding="utf-8"), re.S)
+        d["naskah"] = m.group(1).strip() if m else ""
     try:  # progres pembuatan video, ditulis oleh Claude ke _video.json
         d["vstat"] = json.loads((ep.folder / "_video.json").read_text(encoding="utf-8"))
     except Exception:
