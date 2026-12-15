@@ -80,3 +80,15 @@ pip install -r requirements.txt
 - **Latar.** `BGK` berisi titik pergantian latar: `warm` saat "Masalah", `navy` saat "Solusi". Pergantiannya berupa gelombang dari titik `x,y`.
 - **Ending.** `endcard({at, makeHero})` membuat logo dirakit, slogan muncul, lalu handle, kemudian fade. `makeHero` bisa diisi objek episode yang lewat di rel bawah slogan, misalnya kereta di episode Whoosh.
 - **Env opsional untuk script Node:** `PW` (path ke modul playwright) dan `CHROME` (path ke Chrome).
+
+## Pola jadwal harian (mulai 18 Des 2026)
+
+Berdasarkan data views 17 Nov–15 Des: video adu/perbandingan jauh di atas topik lain (Fischer vs Carlsen 12 rb YT, Messi vs Magnus 18 rb TikTok), sedangkan infrastruktur stabil di ±1–2 rb.
+
+| Jam   | Jenis | Aturan |
+|-------|-------|--------|
+| 07:00 | Infrastruktur / teknik | Judul dibikin pertanyaan atau pilihan ("X atau Y?"), bukan "Rahasia X" |
+| 12:00 | Adu "siapa yang menang?" | Tokoh/hal yang sering diributin: atlet, catur, hewan, kendaraan. Tanpa vonis |
+| 19:00 | Fisika sehari-hari "A atau B?" | Format seperti "kehujanan: lari atau jalan?" |
+
+Semua ditutup ajakan komentar + "Sekarang kamu tahu cara rakitnya."
