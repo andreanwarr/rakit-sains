@@ -1,10 +1,8 @@
-/* ===== Episode baru: konfigurasi waktu =====
-   Desain adegan langsung di waktu VO (pakai timing per kata dari transcript.json),
-   jadi ANCH cukup identitas. DUR = durasi VO + ±2,5 dtk untuk ending. */
-const TITLE='Rakit Sains — Judul Episode';
-const DUR=40;
-const ENDCARD_AT=36;            /* = detik kata "Sekarang" di slogan, minus ±0,25 */
-const SUB_HIDE_AFTER=36;
+/* 08 Komodo vs Buaya — semua waktu dari B (beats.json) */
+const TITLE='Rakit Sains — Komodo vs Buaya';
+const ENDCARD_AT=B.slogan-.25;
+const DUR=Math.max(B._end+2.6,ENDCARD_AT+4.2);
+const SUB_HIDE_AFTER=ENDCARD_AT;
 const ANCH=[[0,0],[DUR,DUR]];
-const SCN=[['intro',0],['logo',ENDCARD_AT]];
-const BGK=[[0,'navy',540,960]];   /* tambah [detik,'warm',x,y] tiap "Masalah", [detik,'navy',x,y] tiap "Solusi" */
+const SCN=[['duel',0],['size',B.r1],['bite',B.r2],['land',B.r3],['duel',B.q],['logo',ENDCARD_AT]];
+const BGK=[[0,'navy',540,960],[B.r1,'navy',540,1000],[B.enam,'warm',540,1100],[B.r2,'navy',540,1000],[B.kuat,'warm',540,1300],[B.r3,'navy',540,1000],[B.tempat,'warm',540,1100],[B.q,'navy',540,960]];

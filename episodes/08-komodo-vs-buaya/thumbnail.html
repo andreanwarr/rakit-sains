@@ -22,8 +22,25 @@ function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setA
 const defs=S('defs',{});const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:16},f);
 const lab=(x,y,t,c,s)=>{const e=S('text',{x,y,'text-anchor':'middle','font-family':'Big Shoulders Display','font-weight':800,'font-size':s,fill:c});e.textContent=t;};
 
-S('rect',{x:-20,y:1500,width:1120,height:460,fill:'#0f3a52'});
-S('path',{d:'M80 1380 q60 -40 160 -30 q90 8 140 40 l-20 26 q-60 -20 -120 -16 l-20 40 l-26 -40 q-50 6 -90 0 l-24 40 l-20 -46 z',fill:'#8a9a5b'});
-S('path',{d:'M600 1520 q120 -30 300 -20 q90 6 160 40 l-30 14 q-110 -24 -200 -10 l-20 26 l-30 -30 q-90 10 -170 0 z',fill:'#4f6b4a'});
-lab(250,1640,'KOMODO','#f3f7f9',72);lab(800,1660,'BUAYA','#ffb547',72);lab(540,1300,'VS','#78d3c4',140);
+const KOM='#8c8a5a',KOMd='#5f5d3a',CRC='#4f7a4a',CRCd='#33532f',INK='#f3f7f9';
+function komodo(g){
+  [240,420].forEach(x=>{S('path',{d:`M${x-22} -60 L${x-30} -8 L${x+18} -2 L${x+22} -58 Z`,fill:KOMd},g);S('path',{d:`M${x-34} 0 h56`,stroke:KOMd,'stroke-width':12,'stroke-linecap':'round'},g);});
+  S('path',{d:'M0 -28 C80 -40 160 -95 250 -100 C330 -104 400 -102 450 -96 C490 -92 515 -104 548 -102 C580 -100 600 -86 604 -72 C596 -60 560 -58 530 -56 C500 -54 470 -52 440 -46 C380 -38 300 -38 240 -42 C160 -40 80 -26 0 -24 Z',fill:KOM},g);
+  S('circle',{cx:560,cy:-88,r:6,fill:'#111'},g);S('path',{d:'M602 -72 l34 0 l12 -9 M636 -72 l12 9',fill:'none',stroke:'#e86a6a','stroke-width':5,'stroke-linecap':'round'},g);}
+function croc(g){
+  [230,400].forEach(x=>S('path',{d:`M${x-16} -30 L${x-34} -4 L${x+8} 0 L${x+18} -28 Z`,fill:CRCd},g));
+  S('path',{d:'M0 -12 C90 -22 170 -58 250 -64 C330 -68 400 -66 440 -58 C470 -54 480 -60 500 -62 C540 -60 580 -44 610 -36 L612 -24 C570 -20 520 -18 470 -16 C420 -12 340 -10 240 -14 C160 -12 80 -8 0 -8 Z',fill:CRC},g);
+  for(let x=40;x<440;x+=24){const y=x<250?-16-x*.19:-64+(x-250)*.03;S('path',{d:`M${x-9} ${y+2} L${x} ${y-14} L${x+9} ${y+2}Z`,fill:CRCd},g);}
+  S('circle',{cx:500,cy:-64,r:9,fill:CRCd},g);S('circle',{cx:502,cy:-66,r:4,fill:'#e3d36a'},g);
+  for(let x=520;x<605;x+=14)S('path',{d:`M${x} -26 l4 8 l4 -8`,fill:INK},g);}
+/* daratan kiri, air kanan */
+S('rect',{x:-20,y:1200,width:560,height:760,fill:'#4a3b28'});S('rect',{x:-20,y:1200,width:560,height:14,fill:'#6b8f4e'});
+S('rect',{x:540,y:1222,width:560,height:760,fill:'#1d5f8a'});
+let w='M540 1222';for(let x=540;x<=1100;x+=30)w+=` L${x} ${1222+Math.sin(x*.05)*7}`;S('path',{d:w,fill:'none',stroke:'#8fd0ff','stroke-width':5,opacity:.7});
+/* hewan besar, saling hadap */
+const k=S('g',{transform:'translate(-400 1200) scale(1.5)',filter:'drop-shadow(0 0 30px rgba(255,181,71,.35))'});komodo(k);
+const c=S('g',{transform:'translate(1470 1262) scale(-1.5 1.5)',filter:'drop-shadow(0 0 30px rgba(120,211,196,.35))'});croc(c);
+lab(540,1020,'VS','#78d3c4',190);
+lab(270,1420,'KOMODO','#e6df9f',96);lab(810,1420,'BUAYA','#a7d79a',96);
+lab(270,1510,'3 m · 166 kg','#f3f7f9',62);lab(810,1510,'6 m · 1 ton','#f3f7f9',62);
 </script></body></html>

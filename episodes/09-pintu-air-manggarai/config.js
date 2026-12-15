@@ -1,10 +1,8 @@
-/* ===== Episode baru: konfigurasi waktu =====
-   Desain adegan langsung di waktu VO (pakai timing per kata dari transcript.json),
-   jadi ANCH cukup identitas. DUR = durasi VO + ±2,5 dtk untuk ending. */
-const TITLE='Rakit Sains — Judul Episode';
-const DUR=40;
-const ENDCARD_AT=36;            /* = detik kata "Sekarang" di slogan, minus ±0,25 */
-const SUB_HIDE_AFTER=36;
+/* 09 Pintu Air Manggarai — semua waktu dari B (beats.json) */
+const TITLE='Rakit Sains — Pintu Air Manggarai';
+const ENDCARD_AT=B.slogan-.25;
+const DUR=Math.max(B._end+2.6,ENDCARD_AT+4.2);
+const SUB_HIDE_AFTER=ENDCARD_AT;
 const ANCH=[[0,0],[DUR,DUR]];
-const SCN=[['intro',0],['logo',ENDCARD_AT]];
-const BGK=[[0,'navy',540,960]];   /* tambah [detik,'warm',x,y] tiap "Masalah", [detik,'navy',x,y] tiap "Solusi" */
+const SCN=[['gauge',0],['map',B.gerbang],['gauge',B.m2],['map',B.m3],['logo',ENDCARD_AT]];
+const BGK=[[0,'warm',540,1000],[B.gerbang,'navy',540,960],[B.m1,'warm',600,900],[B.s1,'navy',540,1000],[B.m2,'warm',540,1100],[B.s2,'navy',540,1000],[B.m3,'warm',540,1300],[B.s3,'navy',540,1000],[B.recap,'navy',540,960]];

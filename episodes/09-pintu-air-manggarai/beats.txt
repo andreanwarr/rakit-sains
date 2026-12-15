@@ -1,0 +1,32 @@
+open | Tiap musim hujan
+angka | tinggi air di
+siaga0 | Lewat 950
+gerbang | Pintu Air Manggarai itu
+gimana | Terus gimana
+m1 | Masalah pertama
+semua | Kalau semua air
+menteng | Menteng sampai
+s1 | Solusinya
+belok | airnya dibelokkan
+bkb | Di Manggarai sebagian
+laut | sungai buatan
+sebagian | Pintu ke arah kota
+m2 | Masalah kedua
+kapan | Petugas harus tahu
+s2 | Solusinya
+ukur | tinggi air diukur
+normal | Di bawah 750
+s3a | Lewat 750 Siaga
+s2a | Lewat 850
+s1a | Lewat 950 Siaga
+gub | dan komandonya
+m3 | Masalah ketiga
+bogor | Banjir Jakarta sering
+s3 | Solusinya
+hulu | alarm dari hulu
+katu | Bendung Katulampa
+jam | jadi petugas punya
+recap | Dibelokkan diukur
+req | Mau dibahas
+kom | Request di
+slogan | Sekarang kamu tahu
