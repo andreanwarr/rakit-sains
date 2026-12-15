@@ -1,0 +1,27 @@
+open | Jembatan Ampera di Palembang
+naik | Bagian tengahnya naik
+kenapa | Kenapa harus begitu
+m1 | Masalah pertama
+musi | Sungai Musi itu
+rendah | Kalau jembatannya rendah
+s1 | Solusinya
+bentang | bentang tengah sepanjang
+lewat | Begitu naik
+m2 | Masalah kedua
+berat | Bentang tengahnya berat
+mesin | Ngangkat langsung
+s2 | Solusinya
+bandul | dua bandul pemberat
+lift | Prinsipnya kayak lift
+imbang | Beratnya saling
+m3 | Masalah ketiga
+lambat | Jembatannya naik cuma
+macet | Sekali angkat penuh
+s3 | Solusinya ternyata
+stop | berhenti ngangkat
+sejak | Sejak 1970
+dibongkar | dan tahun 1990
+recap | Diangkat buat kapal
+req | Mau dibahas
+kom | Request di
+slogan | Sekarang kamu tahu
