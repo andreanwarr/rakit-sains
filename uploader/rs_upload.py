@@ -185,9 +185,35 @@ def cmd_stats(cfg, wait_min=0):
         lock.unlink(missing_ok=True)
 
 
+def cmd_replies(cfg, wait_min=0):
+    """Balas komentar baru di 4 platform pakai endpoint AI dari setelan Studio."""
+    import replies
+    rc = replies.load_rcfg()
+    if not rc.get("enabled") or not rc.get("url"):
+        return
+    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
+    end = time.time() + wait_min * 60
+    while lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+        if time.time() >= end:
+            log("uploader lain masih jalan, balas komentar ditunda")
+            return
+        time.sleep(20)
+    lock.write_text(str(os.getpid()))
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            ctx = browser(cfg, pw, headless=False, hidden=True)
+            try:
+                replies.run(ctx, cfg)
+            finally:
+                ctx.close()
+    finally:
+        lock.unlink(missing_ok=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["login", "run", "status", "retry", "stats"])
+    ap.add_argument("cmd", choices=["login", "run", "status", "retry", "stats", "replies"])
     ap.add_argument("episode", nargs="?")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -200,6 +226,8 @@ def main():
         cmd_status(cfg)
     elif a.cmd == "stats":
         cmd_stats(cfg, wait_min=25)
+    elif a.cmd == "replies":
+        cmd_replies(cfg, wait_min=25)
     elif a.cmd == "retry":
         for ep in episodes(cfg["root"]):
             if ep.name == a.episode:
@@ -212,6 +240,8 @@ def main():
         cmd_run(cfg, only=a.episode)
         if a.episode is None and not cfg.get("dry_run") and stats_due(cfg):
             cmd_stats(cfg)  # dashboard diperbarui tiap ±1 jam lewat Task Scheduler
+        if a.episode is None and not cfg.get("dry_run"):
+            cmd_replies(cfg)  # komentar baru dibalas tiap putaran (±15 menit)
 
 
 if __name__ == "__main__":

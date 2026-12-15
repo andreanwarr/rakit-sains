@@ -121,6 +121,14 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, d)
             if u.path == "/api/config":
                 return self._send(200, load_cfg())
+            if u.path == "/api/replies":
+                import replies
+                rc = replies.load_rcfg()
+                rc["key"] = ("••••" + rc["key"][-4:]) if rc.get("key") else ""
+                st = replies.load_store(load_cfg())
+                items = sorted(st.get("items", []), key=lambda x: x.get("at", ""), reverse=True)[:150]
+                return self._send(200, {"cfg": rc, "items": items, "last_run": st.get("last_run"),
+                                        "running": "__replies" in RUNNING and RUNNING["__replies"].poll() is None})
             if u.path == "/media":
                 f = safe_dir(q["ep"][0]) / pathlib.Path(q["f"][0]).name
                 if not f.exists():
@@ -199,6 +207,37 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, ep_json(ep))
             if u.path == "/api/stats":
                 return self._send(200, {"started": start_run("__stats", ["stats"])})
+            if u.path == "/api/replies/cfg":
+                import replies
+                rc = replies.load_rcfg()
+                for k in ("enabled", "url", "model", "style", "max_per_run", "platforms"):
+                    if k in data:
+                        rc[k] = data[k]
+                if data.get("key"):  # kosong = pakai key lama
+                    rc["key"] = data["key"]
+                rc["max_per_run"] = max(1, min(20, int(rc.get("max_per_run") or 6)))
+                replies.save_rcfg(rc)
+                return self._send(200, {"ok": True})
+            if u.path == "/api/replies/test":
+                import replies
+                try:
+                    return self._send(200, {"reply": replies.test_api(data.get("text") or "Keren bang, bahas kereta api dong")})
+                except Exception as e:
+                    return self._send(200, {"error": str(e)[:300]})
+            if u.path == "/api/replies/run":
+                return self._send(200, {"started": start_run("__replies", ["replies"])})
+            if u.path == "/api/replies/item":
+                import replies
+                cfg = load_cfg()
+                st = replies.load_store(cfg)
+                for it in st["items"]:
+                    if it["id"] == data["id"]:
+                        if data["action"] == "approve":
+                            it.update(state="approved", reply=(data.get("reply") or "").strip())
+                        elif data["action"] == "ignore":
+                            it["state"] = "ignored"
+                replies.save_store(cfg, st)
+                return self._send(200, {"ok": True})
             if u.path == "/api/login":
                 flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
                 subprocess.Popen([PY, str(HERE / "rs_upload.py"), "login"], cwd=HERE, creationflags=flags)
