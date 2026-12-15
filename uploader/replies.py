@@ -220,23 +220,29 @@ def mbs_url(cfg, kind):
 
 
 MBS_PARSE = r"""(own) => {
-  const out = [];
+  const meta = /^(\d+\s*(dtk|detik|mnt|menit|jam|hari|mgg|minggu|bln|bulan|thn|tahun|[smhdw])|sekitar .*|\d+ suka|baru saja|kemarin)$/i;
+  const blocks = [];
   for (const b of [...document.querySelectorAll('a')].filter(e => e.innerText && e.innerText.trim() === 'Balas')) {
     const c1 = b.parentElement && b.parentElement.parentElement;   // blok satu komentar
     if (!c1) continue;
     const lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
     const bi = lines.indexOf('Balas');
-    if (bi < 3) continue;
-    const author = lines[0], text = lines.slice(1, bi - 1).join(' ');
-    if (own.some(o => author.toLowerCase() === o.toLowerCase())) continue;
-    let wrap = c1, replied = false;
-    for (let k = 0; k < 6 && wrap.parentElement; k++) {
-      const p = wrap.parentElement;
-      if ((p.innerText.match(/Kirim Pesan/g) || []).length > 1) break;
-      wrap = p;
-      if (/Lihat balasan|Sembunyikan balasan/.test(p.innerText)) { replied = true; break; }
-    }
-    out.push({author, text, replied});
+    if (bi < 2) continue;
+    const author = lines[0];
+    const body = [];
+    for (const l of lines.slice(1, bi)) { if (meta.test(l)) break; body.push(l); }
+    blocks.push({c1, author, text: body.join(' '), x: c1.getBoundingClientRect().x});
+  }
+  const minX = Math.min(...blocks.map(b => b.x));
+  const isOwn = n => own.some(o => n.toLowerCase() === o.toLowerCase());
+  const out = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const t = blocks[i];
+    if (t.x > minX + 15 || isOwn(t.author)) continue;   // balasan bertingkat / komentar kita sendiri
+    let replied = false;
+    for (let j = i + 1; j < blocks.length && blocks[j].x > minX + 15; j++)   // balasan di bawah komentar ini
+      if (isOwn(blocks[j].author)) replied = true;
+    out.push({author: t.author, text: t.text, replied});
   }
   return out;
 }"""
@@ -247,7 +253,7 @@ def mbs_collect(page, cfg, kind, rc):
     if "business.facebook.com" not in page.url:
         raise RuntimeError("Meta belum login")
     page.wait_for_timeout(7000)
-    threads = page.get_by_text(re.compile(r"\scommented$"))
+    threads = page.get_by_text(re.compile(r"(commented|mengomentari)$"))
     n = min(threads.count(), 12)
     found = []
     for i in range(n):
@@ -256,6 +262,9 @@ def mbs_collect(page, cfg, kind, rc):
             title = th.evaluate("e=>{let p=e;for(let k=0;k<4&&p.parentElement;k++){p=p.parentElement;if(p.innerText.split('\\n').length>1)break;}return p.innerText.split('\\n')[0]}")
             th.click()
             page.wait_for_timeout(3500)
+            # buka semua "Lihat balasan" supaya kelihatan siapa yang sudah membalas
+            page.evaluate("""() => [...document.querySelectorAll('a,div[role=button],span')].filter(e => /^Lihat balasan/.test((e.innerText||'').trim()) && e.children.length < 3).forEach(e => e.click())""")
+            page.wait_for_timeout(2500)
             for r in page.evaluate(MBS_PARSE, rc["own_names"]):
                 if not r["replied"] and r["text"]:
                     found.append({"author": r["author"], "text": r["text"], "video": title, "thread": i})
@@ -265,7 +274,7 @@ def mbs_collect(page, cfg, kind, rc):
 
 
 def mbs_send(page, cfg, kind, it, reply):
-    page.get_by_text(re.compile(r"\scommented$")).nth(it["thread"]).click()
+    page.get_by_text(re.compile(r"(commented|mengomentari)$")).nth(it["thread"]).click()
     page.wait_for_timeout(3500)
     blk = page.locator("div").filter(has_text=it["text"][:50]).filter(has=page.get_by_role("link", name="Balas", exact=True)).last
     blk.get_by_role("link", name="Balas", exact=True).first.click()
