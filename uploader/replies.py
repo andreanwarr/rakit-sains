@@ -68,9 +68,18 @@ def store_path(cfg):
 def load_store(cfg):
     p = store_path(cfg)
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        st = json.loads(p.read_text(encoding="utf-8"))
     except Exception:
         return {"items": []}
+    rank = {"sent": 5, "approved": 4, "ignored": 3, "held": 2, "failed": 1}
+    best = {}
+    for x in st.get("items", []):
+        k = cid(x["platform"], x["author"], x["comment"])
+        x["id"] = k
+        if k not in best or rank.get(x.get("state"), 0) > rank.get(best[k].get("state"), 0):
+            best[k] = x
+    st["items"] = list(best.values())
+    return st
 
 
 def save_store(cfg, st):
@@ -79,7 +88,8 @@ def save_store(cfg, st):
 
 
 def cid(platform, author, text):
-    return hashlib.sha1(f"{platform}|{author.strip().lower()}|{text.strip()}".encode()).hexdigest()[:16]
+    t = re.sub(r"\s+", " ", clean(text)).strip().lower()[:200]   # spasi/baris baru beda tipis = komen yang sama
+    return hashlib.sha1(f"{platform}|{author.strip().lower()}|{t}".encode()).hexdigest()[:16]
 
 
 UI_NOISE = re.compile(r"\s*(Terjemahkan ke bahasa \w+|Lihat terjemahan|Translate to \w+|See translation|Tampilkan versi asli|Show original)\s*$", re.I)
