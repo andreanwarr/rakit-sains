@@ -158,16 +158,19 @@ def cmd_status(cfg):
             print(f"   {p:10} {s['state']:8} {s.get('at', '')} {s.get('note', '')}")
 
 
-def stats_due(cfg, hours=3):
+def stats_due(cfg, hours=1):
     f = pathlib.Path(cfg["root"]) / "_stats.json"
     return not f.exists() or time.time() - f.stat().st_mtime > hours * 3600
 
 
-def cmd_stats(cfg):
+def cmd_stats(cfg, wait_min=0):
     lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
-    if lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
-        log("uploader lain masih jalan, statistik ditunda")
-        return
+    end = time.time() + wait_min * 60
+    while lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+        if time.time() >= end:
+            log("uploader lain masih jalan, statistik ditunda")
+            return
+        time.sleep(20)  # diminta dari dashboard: tunggu upload selesai dulu
     lock.write_text(str(os.getpid()))
     try:
         import stats
@@ -196,7 +199,7 @@ def main():
     elif a.cmd == "status":
         cmd_status(cfg)
     elif a.cmd == "stats":
-        cmd_stats(cfg)
+        cmd_stats(cfg, wait_min=25)
     elif a.cmd == "retry":
         for ep in episodes(cfg["root"]):
             if ep.name == a.episode:
@@ -208,7 +211,7 @@ def main():
     else:
         cmd_run(cfg, only=a.episode)
         if a.episode is None and not cfg.get("dry_run") and stats_due(cfg):
-            cmd_stats(cfg)  # dashboard diperbarui tiap ±3 jam lewat Task Scheduler
+            cmd_stats(cfg)  # dashboard diperbarui tiap ±1 jam lewat Task Scheduler
 
 
 if __name__ == "__main__":

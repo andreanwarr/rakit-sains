@@ -81,6 +81,16 @@ def meta(page, cfg):
     rows = page.evaluate("""() => [...document.querySelectorAll('[role="row"]')].map(r => r.innerText.split('\\n').filter(s => s && s !== '\\u200b'))""")
     out = []
     date_re = re.compile(r"^\d{1,2} \w+( \d{4})? \d{1,2}:\d\d$")
+    # kolom dibaca dari judul tabel (urutan kolom MBS bisa berubah)
+    head = rows[0] if rows else []
+    col = {h.strip().lower(): i - 2 for i, h in enumerate(head) if i >= 2}
+    def ci(*names, d=None):
+        for n in names:
+            for h, i in col.items():
+                if h.startswith(n):
+                    return i
+        return d
+    iv, il, ic, ish = ci("tayangan", d=0), ci("suka", d=4), ci("komentar", d=5), ci("berbagi", d=6)
     for c in rows[1:]:
         di = next((i for i, x in enumerate(c) if date_re.match(x)), None)
         if di is None or len(c) < 3 or c[1].lower().startswith("cerita"):
@@ -90,7 +100,7 @@ def meta(page, cfg):
         # kolom: tayangan, jangkauan, pemirsa, interaksi, suka, komentar, berbagi, ...
         g = lambda i: num(v[i]) if len(v) > i else None
         where = "FB+IG" if "Dicrossposting" in acct else ("IG" if "rakit.sains" in acct and "Rakit Sains" not in acct else "FB")
-        out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(0), "likes": g(4), "comments": g(5), "shares": g(6)})
+        out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(iv), "likes": g(il), "comments": g(ic), "shares": g(ish)})
     return out
 
 
