@@ -108,13 +108,61 @@ def api_url(u):
     return u
 
 
+def _content(o):
+    if not isinstance(o, dict):
+        return None
+    try:
+        ch = o["choices"][0]
+        m = ch.get("message") or ch.get("delta") or {}
+        return m.get("content") if isinstance(m, dict) else None or ch.get("text")
+    except Exception:
+        return o.get("reply") or o.get("text") or o.get("output") or None
+
+
+def parse_body(raw):
+    """Baca jawaban API: JSON biasa (boleh ada baris baru mentah), stream SSE (data: ...), atau beberapa JSON berurutan."""
+    raw = raw.strip()
+    if raw.startswith("data:") or "\ndata:" in raw:
+        parts = []
+        for ln in raw.splitlines():
+            ln = ln.strip()
+            if not ln.startswith("data:"):
+                continue
+            ln = ln[5:].strip()
+            if ln == "[DONE]":
+                break
+            try:
+                c = _content(json.loads(ln, strict=False))
+                if c:
+                    parts.append(c)
+            except Exception:
+                pass
+        return {"reply": "".join(parts)} if parts else raw
+    try:
+        return json.loads(raw, strict=False)
+    except Exception:
+        pass
+    dec, i, objs = json.JSONDecoder(strict=False), raw.find("{"), []
+    while 0 <= i < len(raw):
+        try:
+            o, j = dec.raw_decode(raw, i)
+        except Exception:
+            break
+        objs.append(o)
+        i = raw.find("{", j)
+    if objs:
+        texts = [c for c in (_content(o) for o in objs) if c]
+        return {"reply": "".join(texts)} if len(objs) > 1 and texts else objs[0]
+    return raw
+
+
 def ask_ai(rc, platform, video, author, text, limit):
     """Minta balasan ke endpoint user. Format OpenAI chat/completions; juga terima {"reply": "..."}."""
     sys_prompt = SYSTEM + (f"\nGaya tambahan dari pemilik akun: {rc['style']}" if rc.get("style") else "")
     user = (f"Platform: {platform}\nKeterangan video: {video[:600]}\nNama penonton: {author}\n"
             f"Komentar: {text}\n\nTulis balasannya saja (maksimal {limit} karakter).")
     body = {"messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
-            "max_tokens": 160, "temperature": 0.8}
+            "max_tokens": 160, "temperature": 0.8, "stream": False}
     if rc.get("model"):
         body["model"] = rc["model"]
     req = urllib.request.Request(api_url(rc["url"]), data=json.dumps(body).encode(), method="POST",
@@ -127,10 +175,7 @@ def ask_ai(rc, platform, video, author, text, limit):
         raise RuntimeError(f"HTTP {e.code} dari {api_url(rc['url'])}: {e.read().decode('utf-8','replace')[:200]}")
     except urllib.error.URLError as e:
         raise RuntimeError(f"nggak bisa nyambung ke {api_url(rc['url'])}: {e.reason}")
-    try:
-        d = json.loads(raw)
-    except Exception:
-        d = raw
+    d = parse_body(raw)
     out = None
     if isinstance(d, dict):
         try:
@@ -146,7 +191,7 @@ def ask_ai(rc, platform, video, author, text, limit):
         out = d
     if not out:
         raise RuntimeError("balasan API kosong / formatnya tidak dikenali")
-    out = out.strip().strip('"').strip("“”").strip()
+    out = re.sub(r"\s*\n+\s*", " ", out.strip()).strip('"').strip("“”").strip()
     if out.upper().startswith("SKIP"):
         return None
     if len(out) > limit:

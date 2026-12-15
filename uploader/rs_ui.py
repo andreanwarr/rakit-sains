@@ -122,7 +122,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/config":
                 return self._send(200, load_cfg())
             if u.path == "/api/replies":
-                import replies
+                import importlib, replies
+                importlib.reload(replies)  # pakai versi file terbaru tanpa restart Studio
                 rc = replies.load_rcfg()
                 rc["key"] = ("••••" + rc["key"][-4:]) if rc.get("key") else ""
                 st = replies.load_store(load_cfg())
@@ -208,7 +209,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/stats":
                 return self._send(200, {"started": start_run("__stats", ["stats"])})
             if u.path == "/api/replies/cfg":
-                import replies
+                import importlib, replies
+                importlib.reload(replies)  # pakai versi file terbaru tanpa restart Studio
                 rc = replies.load_rcfg()
                 for k in ("enabled", "url", "model", "style", "max_per_run", "platforms"):
                     if k in data:
@@ -219,7 +221,8 @@ class H(BaseHTTPRequestHandler):
                 replies.save_rcfg(rc)
                 return self._send(200, {"ok": True})
             if u.path == "/api/replies/test":
-                import replies
+                import importlib, replies
+                importlib.reload(replies)  # pakai versi file terbaru tanpa restart Studio
                 try:
                     return self._send(200, {"reply": replies.test_api(data.get("text") or "Keren bang, bahas kereta api dong")})
                 except Exception as e:
@@ -227,7 +230,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/replies/run":
                 return self._send(200, {"started": start_run("__replies", ["replies"])})
             if u.path == "/api/replies/item":
-                import replies
+                import importlib, replies
+                importlib.reload(replies)  # pakai versi file terbaru tanpa restart Studio
                 cfg = load_cfg()
                 st = replies.load_store(cfg)
                 for it in st["items"]:
