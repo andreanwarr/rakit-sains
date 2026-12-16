@@ -129,4 +129,4 @@ say('#tIndo',B.indo,B.q-.3);
 say('#tMenang',B.q,ENDCARD_AT-.3);pop('#tKomen',B.kom,ENDCARD_AT-.3);
 
 endcard({at:ENDCARD_AT,makeHero(layer){const a=glass(layer),b=cup(layer);a.halo.setAttribute('opacity',0);b.halo.setAttribute('opacity',0);
-  return{update(p){const x=lerp(-300,1350,p);a.g.setAttribute('transform',`translate(${x-220} 1396) scale(.32)`);b.g.setAttribute('transform',`translate(${x} 1396) scale(.32)`);}};}});
+  return{update(p){const x=lerp(-300,1350,p);a.g.setAttribute('transform',`translate(${x-170} 1396) scale(.25)`);b.g.setAttribute('transform',`translate(${x} 1396) scale(.25)`);}};}});

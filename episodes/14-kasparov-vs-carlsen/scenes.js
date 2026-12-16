@@ -40,7 +40,7 @@ function renderDuel(t){
   show(ghost,end?0:seg(t,.3,.8)*(1-seg(t,B.tapi,B.tapi+.6))*.5);ghost.setAttribute('transform',`translate(300 1330)`);
   show(vsT,seg(t,(end?B.q:B.garry)+.4,(end?B.q:B.garry)+.8));
   show(lK,end?1:seg(t,B.garry+.5,B.garry+.9));show(lC,end?1:seg(t,.6,1));
-  badge.forEach((b,i)=>{const u=end?0:bk(seg(t,B.umur+.3+i*.2,B.umur+.8+i*.2))*(1-seg(t,B.tiga,B.tiga+.4));show(b.g,u>0?1:0);b.g.setAttribute('transform',`translate(${b.x} 880) scale(${u})`);});
+  badge.forEach((b,i)=>{const u=end?0:bk(seg(t,B.umur+.3+i*.2,B.umur+.8+i*.2))*(1-seg(t,B.tiga,B.tiga+.4));show(b.g,u>0?1:0);b.g.setAttribute('transform',`translate(${b.x} 810) scale(${u})`);});
   const b=end?bk(seg(t,B.kom,B.kom+.5)):0;show(bub,b>0?1:0);bub.setAttribute('transform',`translate(540 820) scale(${b})`);
   cam(duelCam,540,1060,end?lerp(1.08,1,eo(seg(t,B.q,B.q+1.2))):lerp(1.12,1.02,sm(seg(t,0,B.r1))));}
 
