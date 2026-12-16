@@ -117,7 +117,20 @@ def meta(page, cfg):
         raise RuntimeError("belum login")
     page.wait_for_selector('[role="row"]', timeout=60000)
     page.wait_for_timeout(4000)
-    rows = page.evaluate("""() => [...document.querySelectorAll('[role="row"]')].map(r => r.innerText.split('\\n').filter(s => s && s !== '\\u200b'))""")
+    # Tabel MBS memuat baris tambahan tiap di-scroll ke bawah: scroll sampai jumlah baris berhenti bertambah.
+    rows = page.evaluate("""async () => {
+        const scroller = () => { let e = document.querySelector('[role="row"]');
+            while (e && e !== document.body) { const cs = getComputedStyle(e);
+                if (e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(cs.overflowY)) return e; e = e.parentElement; } return null; };
+        let last = -1, still = 0;
+        for (let i = 0; i < 80 && still < 4; i++) {
+            const b = scroller(); if (b) b.scrollTop = b.scrollHeight; else window.scrollTo(0, document.body.scrollHeight);
+            await new Promise(r => setTimeout(r, 1200));
+            const n = document.querySelectorAll('[role="row"]').length; still = n === last ? still + 1 : 0; last = n;
+        }
+        return [...document.querySelectorAll('[role="row"]')].map(r => r.innerText.split('\\n').filter(s => s && s !== '\\u200b'));
+    }""")
+    log(f"  meta: {max(0, len(rows) - 1)} baris dimuat")
     out = []
     date_re = re.compile(r"^\d{1,2} \w+( \d{4})? \d{1,2}:\d\d$")
     # kolom dibaca dari judul tabel (urutan kolom MBS bisa berubah)
@@ -134,13 +147,18 @@ def meta(page, cfg):
         di = next((i for i, x in enumerate(c) if date_re.match(x)), None)
         if di is None or len(c) < 3 or c[1].lower().startswith("cerita"):
             continue  # story tidak dihitung
+        if re.match(r"^(Cerita Anda|Postingan ini tidak memiliki teks|Rakit Sains (memperbarui|menambahkan))", c[0]):
+            continue  # bukan video (story, foto profil/sampul)
         acct = " ".join(c[2:di])
         v = c[di + 1:]
         # kolom: tayangan, jangkauan, pemirsa, interaksi, suka, komentar, berbagi, ...
         g = lambda i: num(v[i]) if len(v) > i else None
         where = "FB+IG" if "Dicrossposting" in acct else ("IG" if "rakit.sains" in acct and "Rakit Sains" not in acct else "FB")
         out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(iv), "likes": g(il), "comments": g(ic), "shares": g(ish)})
-    return out
+    uniq = {}
+    for x in out:  # baris yang sama bisa muncul dua kali saat tabel dimuat ulang
+        uniq.setdefault((x["title"], x["date"], x["where"]), x)
+    return list(uniq.values())
 
 
 def collect(ctx, cfg, root):
