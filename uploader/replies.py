@@ -46,7 +46,7 @@ Aturan:
 LINK = re.compile(r"(https?://|www\.|\.com\b|\.id\b|\.ly\b|wa\.me|t\.me|@\w+\.\w)", re.I)
 KASAR = re.compile(r"\b(anjing|anjg|anj|bangsat|bgst|goblok|goblog|tolol|kontol|kntl|memek|ngentot|babi|asu|jancok|jancuk|bajingan|kampret|tai|tahi|idiot|bego|setan)\b", re.I)
 SPAM = re.compile(r"\b(follow ?back|folback|cek (bio|profil)|promo|diskon|judi|slot|gacor|togel|pinjol|investasi|dm aku|wa 0|whatsapp|subscribe balik|sub balik|giveaway)\b", re.I)
-SENSITIF = re.compile(r"\b(kafir|agama|islam|kristen|katolik|hindu|buddha|yahudi|cina|china|aseng|pki|komunis|presiden|jokowi|prabowo|gibran|anies|ganjar|dpr|partai|pemilu|pilpres|bunuh diri|mati aja)\b", re.I)
+SENSITIF = re.compile(r"\b(kafir|agama|islam|kristen|katolik|hindu|buddha|yahudi|aseng|pki|komunis|presiden|jokowi|prabowo|gibran|anies|ganjar|dpr|partai|pemilu|pilpres|bunuh diri|mati aja)\b", re.I)
 
 
 def load_rcfg():
