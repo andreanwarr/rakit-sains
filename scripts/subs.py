@@ -59,5 +59,5 @@ for i, c in enumerate(merged):
     a = c[0][0]; b = c[-1][1] + 0.35
     if i + 1 < len(merged): b = min(b, merged[i + 1][0][0])
     out.append([round(a, 2), round(b, 2), [[round(x[0], 2), re.sub(r'[.,!]$', '', x[2])] for x in c]])
-json.dump(out, open(dst, 'w'), ensure_ascii=False)
+open(dst, 'w').write(json.dumps(out, ensure_ascii=False).replace('::', ':'))  # 'pertama:' + ':' dari naskah
 for r in out: print(f'{r[0]:7.2f}  ' + ' '.join(w[1] for w in r[2]))

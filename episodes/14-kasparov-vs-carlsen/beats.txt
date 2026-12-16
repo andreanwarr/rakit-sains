@@ -1,0 +1,35 @@
+open | Waktu itu kita
+tapi | Tapi kalau ngomongin
+nama | ada satu nama
+garry | Garry Kasparov
+adu | Jadi kita adu
+tahan | Tahan dulu
+umur | Mereka sama-sama
+tiga | Sekarang kita adu
+r1 | Ronde pertama
+y90 | Tahun 1990
+k2800 | Kasparov jadi orang pertama
+k2851 | Puncaknya 2851
+rekor | rekor dunia selama
+y14 | Tahun 2014
+c2882 | Carlsen naik sampai
+tertinggi | rating tertinggi
+r2 | Ronde kedua
+k255 | Kasparov jadi nomor
+tahun21 | Itu lebih dari
+belum | Carlsen belum nyampe
+putus | Tapi dia nomor satu tanpa
+beruntun | rekor beruntun
+r3 | Ronde ketiga
+y97 | Tahun 1997
+deep | Kasparov kalah dari
+pertama | Itu pertama kalinya
+era | Carlsen tumbuh di
+latihan | Semua pemain bisa
+susah | Jadi siapa yang lebih susah
+sebelum | jadi raja sebelum
+sesudah | atau sesudahnya
+q | Jadi menurut kamu
+kc | Kasparov atau Carlsen
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu
