@@ -8,8 +8,23 @@ from common import BULAN_ID, DryRun, click_if, log, rx, sched_time, type_into, w
 # ======================================================================
 # TikTok Studio
 # ======================================================================
+def _tiktok_already(page, ep):
+    """Cek di TikTok Studio > Posts: caption episode ini sudah ada (terjadwal/tayang)? Cegah posting dobel."""
+    key = re.sub(r"\s+", " ", ep.data["tiktok"]["caption"]).strip()[:30]
+    try:
+        page.goto("https://www.tiktok.com/tiktokstudio/content", wait_until="domcontentloaded")
+        page.get_by_text(re.compile(r"Posts|Postingan")).first.wait_for(timeout=30000)
+        time.sleep(4)
+        return key in re.sub(r"\s+", " ", page.locator("body").inner_text())
+    except Exception:
+        return False
+
+
 def tiktok(page, ep, cfg):
     d = ep.data["tiktok"]
+    if not cfg.get("dry_run") and _tiktok_already(page, ep):
+        log("  tiktok: sudah ada di TikTok Studio, nggak diupload ulang")
+        return "sudah terjadwal (dicek di Studio)"
     page.goto("https://www.tiktok.com/tiktokstudio/upload", wait_until="domcontentloaded")
     if "login" in page.url:
         raise RuntimeError("TikTok ke-logout, jalankan: rs_upload.py login")
@@ -45,8 +60,14 @@ def tiktok(page, ep, cfg):
     post.last.scroll_into_view_if_needed()
     if cfg["dry_run"]:
         raise DryRun(f"tiktok siap {'dijadwalkan ' + st.strftime('%d/%m %H:%M') if st else 'posting'}")
-    post.last.click()
-    page.wait_for_url(re.compile(r"/tiktokstudio/content"), timeout=180000)
+    try:
+        post.last.click()
+        page.wait_for_url(re.compile(r"/tiktokstudio/content"), timeout=180000)
+    except Exception:
+        time.sleep(10)
+        if not _tiktok_already(page, ep):  # klik nge-hang tapi bisa jadi sudah terkirim
+            raise
+        log("  tiktok: klik Posting nge-hang, tapi videonya sudah ada di Studio")
     return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
 
 
