@@ -71,7 +71,11 @@ const P={tiktok:'TikTok',youtube:'YouTube',meta_reel:'Reel FB + IG',ig_story:'St
 const PDOT={tiktok:'bg-ink',youtube:'bg-bad',meta_reel:'bg-primary',ig_story:'bg-run'};
 const PL=[['tiktok','TikTok','#16152B'],['youtube','YouTube','#E5484D'],['meta','FB + IG','#6C63E6']];
 const KPL=[['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram'],['facebook','Facebook']];
-const SLOTS=[['07:00','Infrastruktur','text-on-primary-soft'],['12:00','Adu "siapa yang menang?"','text-run-text'],['19:00','Fisika "A atau B?"','text-ok-text']];
+const SLOTS=[['12:00','Adu "siapa yang menang?"','text-run-text'],['17:00','Fisika "A atau B?"','text-ok-text'],['20:00','Infrastruktur','text-on-primary-soft']];
+const SLOTS_WE=[['09:00','Slot pagi akhir pekan','text-on-primary-soft'],['12:00','Adu "siapa yang menang?"','text-run-text'],['19:00','Slot malam akhir pekan','text-ok-text']];
+const isWE=k=>{const d=new Date(k+'T12:00:00+07:00').getUTCDay();return d===0||d===6};
+const slotsFor=k=>isWE(k)?SLOTS_WE:SLOTS;
+const slotsAt=plus=>slotsFor(dayKey(Date.now()+plus*864e5));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jsq=s=>esc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));
@@ -136,7 +140,7 @@ const allDone=e=>Object.keys(P).every(p=>stOf(e,p).state==='done');
 const inQueue=e=>Object.keys(P).some(p=>stOf(e,p).state!=='done');
 const failedPs=e=>Object.keys(P).filter(p=>stOf(e,p).state==='failed');
 const vidReady=e=>hasFile(e,e.video);
-const slotKind=iso=>{const h=hm(iso);const s=SLOTS.find(x=>x[0]===h);return s?s[1]:'Jadwal khusus'};
+const slotKind=iso=>{const h=hm(iso);const s=slotsFor(dayKey(iso)).find(x=>x[0]===h);return s?s[1]:'Jadwal khusus'};
 function newDraft(e){return{publish_at:e.publish_at,tiktok:{caption:(e.tiktok||{}).caption||''},youtube:{title:(e.youtube||{}).title||'',description:(e.youtube||{}).description||''},meta:Object.assign({fb_story:true,thumb_index:2},e.meta||{},{caption:(e.meta||{}).caption||''})}}
 function markDirty(){if(!DIRTY){DIRTY=true;const d=$('#dirtyDot');if(d)d.hidden=false}}
 
@@ -344,14 +348,14 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.
 function epStatusLine(e){if(e.running)return['sedang upload…','text-run-text'];const f=failedPs(e);if(f.length)return['Gagal di '+f.map(p=>P[p].replace('Reel ','')).join(', '),'text-pink-ink'];
   if(allDone(e))return[new Date(e.publish_at)>new Date()?'4/4 terjadwal':'Semua tayang','text-ok-text'];const v=vStatus(e);return[v.t,v.lc]}
 function renderJadwal(full){if(!full&&document.activeElement&&['jAt'].includes(document.activeElement.id))return;if(!full&&document.activeElement&&document.activeElement.tagName==='SELECT')return;const v=$('#view');const now=new Date();
-  const nextFor=h=>EPS.filter(e=>hm(e.publish_at)===h&&new Date(e.publish_at)>now).sort((a,b)=>a.publish_at<b.publish_at?-1:1)[0];
+  const nextFor=h=>EPS.filter(e=>!isWE(dayKey(e.publish_at))&&hm(e.publish_at)===h&&new Date(e.publish_at)>now).sort((a,b)=>a.publish_at<b.publish_at?-1:1)[0];
   const days=[0,1,2].map(i=>dayKey(Date.now()+(WEEK0+i)*864e5));
   const e=cur();
   const rules=SLOTS.map(([h,n,c])=>{const x=nextFor(h);return `<div class="card p-gutter-lg flex flex-col gap-1"><span class="font-mono text-mono-sm ${c}">${h.replace(':','.')} WIB</span><p class="text-title-sm font-semibold">${esc(n)}</p><p class="text-body-sm text-on-surface-muted truncate">${x?`${dayLabel(dayKey(x.publish_at))}: ${esc(x.name)}`:'Belum ada episode berikutnya'}</p></div>`}).join('');
-  const dayCol=k=>{const list=EPS.filter(x=>dayKey(x.publish_at)===k&&qOk(x.name));const times=[...new Set([...SLOTS.map(s=>s[0]),...list.map(x=>hm(x.publish_at))])].sort();
+  const dayCol=k=>{const list=EPS.filter(x=>dayKey(x.publish_at)===k&&qOk(x.name));const times=[...new Set([...slotsFor(k).map(s=>s[0]),...list.map(x=>hm(x.publish_at))])].sort();
     return `<div class="rounded-md ${k===dayKey(Date.now())?'bg-primary-soft/60':'bg-surface-low'} p-gutter-md flex flex-col gap-gutter-sm min-w-0">
       <div class="flex items-center justify-between"><span class="text-title-sm font-semibold">${DF({weekday:'short',day:'numeric',month:'short'}).format(new Date(k+'T12:00:00+07:00')).replace(',','')}</span><span class="text-label-sm font-semibold ${k===dayKey(Date.now())?'text-on-primary-soft':'text-muted'}">${k===dayKey(Date.now())?'Hari ini':k===dayKey(Date.now()+864e5)?'Besok':''}</span></div>
-      ${times.map(h=>{const eps=list.filter(x=>hm(x.publish_at)===h);const c=(SLOTS.find(s=>s[0]===h)||[0,0,'text-muted'])[2];
+      ${times.map(h=>{const eps=list.filter(x=>hm(x.publish_at)===h);const c=(slotsFor(k).find(s=>s[0]===h)||[0,0,'text-muted'])[2];
         if(!eps.length)return `<button type="button" onclick="openNew('${k}T${h}')" class="rounded border border-dashed border-primary/30 py-2 text-label-sm font-semibold text-on-primary-soft hover:bg-surface-container">+ isi slot ${h.replace(':','.')}</button>`;
         return eps.map(x=>{const s=epStatusLine(x);return `<button type="button" onclick="pick('${jsq(x.name)}')" class="text-left rounded bg-surface-container p-gutter-sm border-2 ${x.name===SEL?'border-primary float':'border-transparent'} hover:border-primary/40">
           <div class="flex items-center justify-between"><span class="font-mono text-mono-sm ${c}">${h.replace(':','.')}</span>${x.name===SEL?'<span class="px-2 rounded-full bg-primary-soft text-on-primary-soft text-label-sm font-semibold">Dipilih</span>':''}</div>
@@ -372,11 +376,11 @@ function renderJadwal(full){if(!full&&document.activeElement&&['jAt'].includes(d
         <p class="text-body-sm text-on-surface-muted">Meta butuh jadwal minimal ±20 menit dari sekarang; uploader mengaturnya sendiri.</p>
         ${allDone(e)?'<p class="text-body-sm text-run-text">Episode ini sudah terjadwal di semua platform. Ganti jam di sini cuma mengubah catatan Studio, bukan jadwal yang sudah ada di platform.</p>':''}</div>
       <button type="button" onclick="save()" class="w-full py-gutter-sm rounded-full bg-primary text-on-primary text-label-sm font-semibold">Simpan jadwal</button></section>`:'';
-  v.innerHTML=`<div class="col-span-12 xl:col-span-5 flex flex-col justify-center gap-gutter-xs"><h1 class="text-display-lg-mobile sm:text-display-lg font-bold">Jadwal tayang (WIB)</h1><p class="text-body-sm text-on-surface-muted">Pola harian: 07.00 infrastruktur · 12.00 adu "siapa yang menang?" · 19.00 fisika "A atau B?"</p></div>
+  v.innerHTML=`<div class="col-span-12 xl:col-span-5 flex flex-col justify-center gap-gutter-xs"><h1 class="text-display-lg-mobile sm:text-display-lg font-bold">Jadwal tayang (WIB)</h1><p class="text-body-sm text-on-surface-muted">Senin–Jumat: 12.00 adu "siapa yang menang?" · 17.00 fisika "A atau B?" · 20.00 infrastruktur. Sabtu–Minggu: 09.00 · 12.00 · 19.00</p></div>
     <div class="col-span-12 xl:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">${rules}</div>${left}${right}`;
   jMark()}
 function jMark(){const q=$('#jQuick');if(!q||!DRAFT)return;const curv=toLocal(DRAFT.publish_at);
-  q.innerHTML=[0,1].flatMap(d=>SLOTS.map(([h])=>{const val=atDay(d,h);return `<button type="button" onclick="DRAFT.publish_at=fromLocal('${val}');$('#jAt').value='${val}';markDirty();jMark()" class="px-3 py-1.5 rounded-full text-label-sm font-semibold ${curv===val?'bg-primary text-on-primary':'bg-surface-low text-on-surface'}">${d?'Besok ':''}${h}</button>`})).join('')}
+  q.innerHTML=[0,1].flatMap(d=>slotsAt(d).map(([h])=>{const val=atDay(d,h);return `<button type="button" onclick="DRAFT.publish_at=fromLocal('${val}');$('#jAt').value='${val}';markDirty();jMark()" class="px-3 py-1.5 rounded-full text-label-sm font-semibold ${curv===val?'bg-primary text-on-primary':'bg-surface-low text-on-surface'}">${d?'Besok ':''}${h}</button>`})).join('')}
 
 /* ======================= DASHBOARD ======================= */
 async function loadStats(){try{ST=await api('/api/stats')}catch{ST={}}
@@ -493,7 +497,7 @@ function openNew(at){const def=at||atDay(1,'12:00');
   openDlg(`<form class="p-gutter-xl flex flex-col gap-gutter-md" onsubmit="createEp(event)"><div class="flex items-center justify-between"><h2 class="text-headline-md font-bold">Episode baru</h2><button type="button" onclick="dlg.close()" class="text-[20px] text-muted">${ic('x')}</button></div>
     <label class="flex flex-col gap-1"><span class="text-label-sm font-semibold text-on-surface-muted">Nama folder</span><input id="nName" required placeholder="16 Kereta Cepat vs Pesawat" class="rounded bg-surface-low border-outline font-mono text-mono-sm focus:border-primary focus:ring-0"></label>
     <label class="flex flex-col gap-1"><span class="text-label-sm font-semibold text-on-surface-muted">Jadwal tayang (WIB)</span><input id="nAt" type="datetime-local" required value="${def}" class="rounded bg-surface-low border-outline font-mono text-mono-sm focus:border-primary focus:ring-0"></label>
-    <div class="flex flex-wrap gap-gutter-sm">${[0,1].flatMap(d=>SLOTS.map(([h])=>`<button type="button" onclick="$('#nAt').value='${atDay(d,h)}'" class="px-3 py-1 rounded-full bg-surface-low text-label-sm font-semibold">${d?'Besok ':''}${h}</button>`)).join('')}</div>
+    <div class="flex flex-wrap gap-gutter-sm">${[0,1].flatMap(d=>slotsAt(d).map(([h])=>`<button type="button" onclick="$('#nAt').value='${atDay(d,h)}'" class="px-3 py-1 rounded-full bg-surface-low text-label-sm font-semibold">${d?'Besok ':''}${h}</button>`)).join('')}</div>
     <div class="flex justify-end gap-gutter-sm pt-gutter-sm"><button type="button" onclick="dlg.close()" class="px-gutter-md py-1.5 rounded-full bg-surface-low text-label-sm font-semibold">Batal</button><button class="px-gutter-lg py-1.5 rounded-full bg-primary text-on-primary text-label-sm font-semibold">Buat</button></div></form>`);
   setTimeout(()=>$('#nName').focus(),50)}
 async function createEp(ev){ev.preventDefault();const n=$('#nName').value.trim();if(!n)return;

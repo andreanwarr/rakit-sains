@@ -87,8 +87,10 @@ Berdasarkan data views 17 Nov–15 Des: video adu/perbandingan jauh di atas topi
 
 | Jam   | Jenis | Aturan |
 |-------|-------|--------|
-| 07:00 | Infrastruktur / teknik | Judul dibikin pertanyaan atau pilihan ("X atau Y?"), bukan "Rahasia X" |
 | 12:00 | Adu "siapa yang menang?" | Tokoh/hal yang sering diributin: atlet, catur, hewan, kendaraan. Tanpa vonis |
-| 19:00 | Fisika sehari-hari "A atau B?" | Format seperti "kehujanan: lari atau jalan?" |
+| 17:00 | Fisika sehari-hari "A atau B?" | Format seperti "kehujanan: lari atau jalan?" |
+| 20:00 | Infrastruktur / teknik | Judul dibikin pertanyaan atau pilihan ("X atau Y?"), bukan "Rahasia X" |
+
+Jam di atas untuk Senin–Jumat (mulai 17 Des 2026, dari data jam aktif penonton YouTube & TikTok: puncak 17–22, pagi hari kerja sepi). Sabtu–Minggu pakai 09:00 · 12:00 · 19:00.
 
 Semua ditutup ajakan komentar + "Sekarang kamu tahu cara rakitnya."
