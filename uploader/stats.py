@@ -46,6 +46,25 @@ def youtube(page, cfg):
         views: ((r.querySelector('.tablecell-views')||{}).innerText||'').trim(),
         likes: ((r.querySelector('.tablecell-likes')||{}).innerText||'').trim(),
         comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim()}))""")
+    # YouTube Studio membagi per halaman (±30 video): klik "berikutnya" sampai habis.
+    for _ in range(20):
+        nxt = page.locator("#navigate-after")
+        if not nxt.count() or nxt.first.get_attribute("aria-disabled") == "true" or not nxt.first.is_visible():
+            break
+        first = rows[0]["title"] if rows else ""
+        nxt.first.click()
+        try:
+            page.wait_for_function("t => { const e = document.querySelector('ytcp-video-row #video-title'); return e && e.innerText !== t; }", arg=first, timeout=15000)
+        except Exception:
+            break
+        page.wait_for_timeout(1500)
+        rows += page.evaluate("""() => [...document.querySelectorAll('ytcp-video-row')].map(r => ({
+            title: (r.querySelector('#video-title')||{}).innerText || '',
+            vis: ((r.querySelector('.tablecell-visibility')||{}).innerText||'').trim(),
+            date: ((r.querySelector('.tablecell-date')||{}).innerText||'').split('\\n')[0],
+            views: ((r.querySelector('.tablecell-views')||{}).innerText||'').trim(),
+            likes: ((r.querySelector('.tablecell-likes')||{}).innerText||'').trim(),
+            comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim()}))""")
     out = []
     for r in rows:
         if r["vis"].lower().startswith(("draf", "draft")):
@@ -62,7 +81,22 @@ def tiktok(page, cfg):
     sel = '[data-tt="components_PostTable_Container"] [data-tt="components_RowLayout_FlexRow"]'
     page.wait_for_selector(sel, timeout=45000)
     page.wait_for_timeout(2500)
-    rows = page.evaluate(f"""() => [...document.querySelectorAll('{sel}')].map(r => r.innerText.split('\\n').filter(Boolean))""")
+    # Tabelnya virtual: cuma ±8 baris di DOM, sisanya muncul saat kotak tabel di-scroll. Scroll pelan & kumpulkan.
+    rows = page.evaluate(f"""async () => {{
+        const sel = '{sel}', seen = new Map();
+        const grab = () => {{ let n = 0; document.querySelectorAll(sel).forEach(r => {{
+            const c = r.innerText.split('\\n').filter(Boolean);
+            if (c.length >= 7 && /^\\d+:\\d\\d$/.test(c[0])) {{ const k = c[2] + '|' + c[1].slice(0, 40); if (!seen.has(k)) {{ seen.set(k, c); n++; }} }} }}); return n; }};
+        const box = document.querySelector('[data-tt="components_PostTable_Container"]');
+        grab(); let still = 0;
+        for (let i = 0; i < 200 && still < 5; i++) {{
+            const before = box ? box.scrollTop : 0;
+            if (box) box.scrollTop += 300; window.scrollBy(0, 300);
+            await new Promise(r => setTimeout(r, 600));
+            const n = grab(); still = (n === 0 && (!box || box.scrollTop === before)) ? still + 1 : 0;
+        }}
+        return [...seen.values()];
+    }}""")
     out = []
     for c in rows:
         # [durasi, caption, tanggal, privasi, views, likes, komentar]
