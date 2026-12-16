@@ -87,16 +87,21 @@ def tiktok(page, cfg):
         const grab = () => {{ let n = 0; document.querySelectorAll(sel).forEach(r => {{
             const c = r.innerText.split('\\n').filter(Boolean);
             if (c.length >= 7 && /^\\d+:\\d\\d$/.test(c[0])) {{ const k = c[2] + '|' + c[1].slice(0, 40); if (!seen.has(k)) {{ seen.set(k, c); n++; }} }} }}); return n; }};
-        const box = document.querySelector('[data-tt="components_PostTable_Container"]');
-        grab(); let still = 0;
-        for (let i = 0; i < 200 && still < 5; i++) {{
-            const before = box ? box.scrollTop : 0;
-            if (box) box.scrollTop += 300; window.scrollBy(0, 300);
-            await new Promise(r => setTimeout(r, 600));
-            const n = grab(); still = (n === 0 && (!box || box.scrollTop === before)) ? still + 1 : 0;
+        const scroller = () => {{ let e = document.querySelector(sel); while (e && e !== document.body) {{
+            const cs = getComputedStyle(e); if (e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(cs.overflowY)) return e; e = e.parentElement; }}
+            return null; }};
+        grab(); let still = 0, box = null;
+        for (let i = 0; i < 200 && still < 6; i++) {{
+            box = scroller();
+            if (box) box.scrollTop += 250;
+            else {{ const rs = document.querySelectorAll(sel); if (rs.length) rs[rs.length - 1].scrollIntoView({{block: 'center'}}); window.scrollBy(0, 250); }}
+            await new Promise(r => setTimeout(r, 700));
+            still = grab() === 0 ? still + 1 : 0;
         }}
-        return [...seen.values()];
+        return {{rows: [...seen.values()]}};
     }}""")
+    log(f"  tiktok: {len(rows['rows'])} video terbaca")
+    rows = rows["rows"]
     out = []
     for c in rows:
         # [durasi, caption, tanggal, privasi, views, likes, komentar]
