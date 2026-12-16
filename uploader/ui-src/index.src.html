@@ -183,7 +183,7 @@ function renderAntrean(full){const v=$('#view');
     <div id="aStat" class="col-span-12 md:col-span-7 xl:col-span-3 flex flex-col gap-gutter-md"></div>`;
     renderBahan(true)}
   renderGreet();renderPita();renderList();renderDetail();renderNaskah();renderStat();if(!full)renderBahan(false);
-  if(full){const L=$('#aList'),it=L&&L.querySelector('.float');if(it)L.scrollTop=it.offsetTop-L.offsetTop-80}
+  if(full){const L=$('#aList'),it=L&&L.querySelector('.float');if(it)L.scrollTop+=it.getBoundingClientRect().top-L.getBoundingClientRect().top-80}
   if(!cur()&&EPS.length===0)$('#aDetail').innerHTML=`<div class="flex flex-col items-center justify-center text-center gap-3 py-10"><span class="text-[40px] text-on-primary-soft">${ic('beaker')}</span><h2 class="text-headline-lg font-bold">Belum ada episode</h2><p class="text-body-md text-on-surface-muted">Bikin episode baru, atau tunggu Claude menyiapkan folder episodenya.</p><button onclick="openNew()" class="px-gutter-lg py-gutter-sm rounded-full bg-ink text-on-ink text-label-sm font-semibold">+ Episode baru</button></div>`}
 function renderGreet(){const up=EPS.filter(inQueue);const n=up[0];
   $('#aGreet').innerHTML=`<span class="text-title-md font-semibold text-on-surface-muted">Halo, Andre!</span>
