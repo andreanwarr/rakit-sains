@@ -1,0 +1,22 @@
+open | Keluar kamar cuma
+pilih | Lampunya dimatiin
+boros | Ada yang bilang
+tergantung | Jawabannya tergantung
+adu | Kita adu tiga
+r1 | Ronde pertama
+sepuluh | Cuma sekitar 10
+panas | Sisanya jadi panas
+m1 | Jadi selalu matiin
+r2 | Ronde kedua
+umur | Umur lampu ini
+doe | Departemen Energi
+lima | keluar lebih dari
+kurang | Kurang dari itu
+r3 | Ronde ketiga
+led | Umur LED
+alasan | Jadi nggak ada
+m3 | Keluar sebentar pun
+q | Jadi kamu tim
+rumah | Lampu di rumah
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu
