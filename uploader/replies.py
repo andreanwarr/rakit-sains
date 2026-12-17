@@ -418,7 +418,19 @@ def mbs_collect(page, cfg, kind, rc):
 
 
 def mbs_send(page, cfg, kind, it, reply):
-    page.get_by_text(re.compile(r"(commented|mengomentari)$")).nth(it["thread"]).click()
+    # buka ulang kotak masuk & cari thread lewat judul videonya (urutan thread bisa berubah)
+    page.goto(mbs_url(cfg, kind), wait_until="domcontentloaded")
+    page.wait_for_timeout(6000)
+    title = (it.get("video") or "").strip()[:30]
+    th = None
+    if title:
+        cand = page.get_by_text(title, exact=False)
+        if cand.count():
+            th = cand.first
+    if th is None:
+        th = page.get_by_text(re.compile(r"(commented|mengomentari)$")).nth(it["thread"])
+    th.scroll_into_view_if_needed(timeout=15000)
+    th.click(timeout=15000)
     page.wait_for_timeout(3500)
     for _ in range(4):
         if not page.evaluate(MBS_EXPAND):
