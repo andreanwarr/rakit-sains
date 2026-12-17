@@ -357,6 +357,33 @@ MBS_PARSE = r"""(own) => {
 }"""
 
 
+MBS_EXPAND = r"""() => {
+  const els = [...document.querySelectorAll('a,div[role=button],span')]
+    .filter(e => /^Lihat (\d+ )?balasan/.test((e.innerText||'').trim()))
+    .filter(e => ![...e.querySelectorAll('*')].some(c => /^Lihat (\d+ )?balasan/.test((c.innerText||'').trim())));
+  els.forEach(e => e.click());
+  return els.length;
+}"""
+
+MBS_CLICK_REPLY = r"""([author, text]) => {
+  const norm = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const cands = [];
+  for (const b of [...document.querySelectorAll('a')].filter(e => (e.innerText||'').trim() === 'Balas')) {
+    const c1 = b.parentElement && b.parentElement.parentElement;
+    if (!c1) continue;
+    const lines = c1.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    if (norm(lines[0]) !== norm(author)) continue;
+    cands.push({b, x: c1.getBoundingClientRect().x, hit: norm(c1.innerText).includes(norm(text).slice(0, 40))});
+  }
+  if (!cands.length) return false;
+  const minX = Math.min(...cands.map(c => c.x));
+  const pick = cands.find(c => c.hit && c.x <= minX + 15) || cands.find(c => c.x <= minX + 15);
+  pick.b.scrollIntoView({block: 'center'});
+  pick.b.click();
+  return true;
+}"""
+
+
 def mbs_collect(page, cfg, kind, rc):
     page.goto(mbs_url(cfg, kind), wait_until="domcontentloaded")
     if "business.facebook.com" not in page.url:
@@ -371,9 +398,17 @@ def mbs_collect(page, cfg, kind, rc):
             title = th.evaluate("e=>{let p=e;for(let k=0;k<4&&p.parentElement;k++){p=p.parentElement;if(p.innerText.split('\\n').length>1)break;}return p.innerText.split('\\n')[0]}")
             th.click()
             page.wait_for_timeout(3500)
-            # buka semua "Lihat balasan" supaya kelihatan siapa yang sudah membalas
-            page.evaluate("""() => [...document.querySelectorAll('a,div[role=button],span')].filter(e => /^Lihat balasan/.test((e.innerText||'').trim()) && e.children.length < 3).forEach(e => e.click())""")
-            page.wait_for_timeout(2500)
+            # buka semua "Lihat balasan" supaya kelihatan siapa yang sudah membalas.
+            # Klik cuma elemen terdalam (dulu elemen bertumpuk ikut diklik -> buka lalu tutup lagi).
+            left = 1
+            for _ in range(4):
+                left = page.evaluate(MBS_EXPAND)
+                if not left:
+                    break
+                page.wait_for_timeout(2000)
+            if left:
+                log(f"  balas {kind}: thread {i} dilewati (balasan tidak bisa dibuka, takut dobel)")
+                continue
             for r in page.evaluate(MBS_PARSE, rc["own_names"]):
                 if not r["replied"] and r["text"]:
                     found.append({"author": r["author"], "text": r["text"], "video": title, "thread": i})
@@ -385,8 +420,16 @@ def mbs_collect(page, cfg, kind, rc):
 def mbs_send(page, cfg, kind, it, reply):
     page.get_by_text(re.compile(r"(commented|mengomentari)$")).nth(it["thread"]).click()
     page.wait_for_timeout(3500)
-    blk = page.locator("div").filter(has_text=it["text"][:50]).filter(has=page.get_by_role("link", name="Balas", exact=True)).last
-    blk.get_by_role("link", name="Balas", exact=True).first.click()
+    for _ in range(4):
+        if not page.evaluate(MBS_EXPAND):
+            break
+        page.wait_for_timeout(2000)
+    # cek lagi tepat sebelum kirim: kalau ternyata sudah dibalas (mis. manual), jangan kirim
+    for r in page.evaluate(MBS_PARSE, load_rcfg()["own_names"]):
+        if r["author"].lower() == it["author"].lower() and r["replied"]:
+            raise RuntimeError("sudah dibalas (dicek ulang sebelum kirim)")
+    if not page.evaluate(MBS_CLICK_REPLY, [it["author"], it["text"]]):
+        raise RuntimeError("tombol Balas untuk komentar ini tidak ketemu")
     page.wait_for_timeout(800)
     box = page.get_by_role("textbox", name=re.compile("Tambahkan komentar|Add a comment", re.I)).first
     box.click()
@@ -463,6 +506,11 @@ def run(ctx, cfg, only_send_approved=False):
             except Exception as e:
                 ok = False
                 rec["reason"] = str(e).splitlines()[0][:120]
+                if rec["reason"].startswith("sudah dibalas"):
+                    rec.update(state="ignored", at=now().isoformat(timespec="seconds"))
+                    seen[k] = rec
+                    log(f"balas {plat}: {it['author']} ternyata sudah dibalas, dilewati")
+                    continue
             rec.update(reply=reply, at=now().isoformat(timespec="seconds"))
             if ok:
                 rec["state"] = "sent"
