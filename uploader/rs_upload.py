@@ -32,7 +32,7 @@ def browser(cfg, pw, headless=None, hidden=False):
         viewport={"width": 1440, "height": 900},
         locale="id-ID",
         timezone_id="Asia/Jakarta",
-        args=["--disable-blink-features=AutomationControlled", *extra],
+        args=["--disable-blink-features=AutomationControlled", "--mute-audio", *extra],
         ignore_default_args=["--enable-automation"],  # Meta suka menolak browser bertanda "dikendalikan otomatis"
     )
 

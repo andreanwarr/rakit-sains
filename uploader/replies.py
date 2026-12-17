@@ -443,10 +443,16 @@ def mbs_send(page, cfg, kind, it, reply):
     if not page.evaluate(MBS_CLICK_REPLY, [it["author"], it["text"]]):
         raise RuntimeError("tombol Balas untuk komentar ini tidak ketemu")
     page.wait_for_timeout(800)
-    box = page.get_by_role("textbox", name=re.compile("Tambahkan komentar|Add a comment", re.I)).first
-    box.click()
+    # kolom balasan cuma punya aria-placeholder (tanpa label), jadi cari lewat CSS
+    box = page.get_by_placeholder(re.compile(r"Tambahkan komentar|Add a comment", re.I)).first
+    box.click(timeout=15000)
     page.keyboard.press("End")
-    page.keyboard.type(" " + reply, delay=20)
+    try:
+        cur = (box.input_value() or "").strip()
+    except Exception:
+        cur = (box.inner_text() or "").strip()
+    mention = "@" + it["author"].lstrip("@")
+    page.keyboard.type((" " if cur else mention + " ") + reply if not cur.lower().startswith(mention.lower()) else " " + reply, delay=20)
     page.keyboard.press("Enter")
     page.wait_for_timeout(3500)
     return reply[:25] in page.inner_text("body")
