@@ -9,7 +9,7 @@ Stadion ini dibangun tahun 1962, dan atapnya melingkar penuh tanpa putus. <break
 
 <break time="0.6s" /> Masalah kedua: penonton kepanasan dan kehujanan. <break time="0.4s" /> Bung Karno mau atap yang melindungi penonton dari terik dan hujan, tapi tetap megah. <break time="0.4s" /> Solusinya atap berbentuk cincin raksasa yang mengelilingi seluruh tribun. <break time="0.4s" /> Bung Karno menamainya atap temu gelang. <break time="0.4s" /> Bentuk ini nggak lazim waktu itu, dan sempat ditolak arsiteknya, tapi Bung Karno tetap ngotot. <break time="1.0s" />
 
-<break time="0.6s" /> Masalah ketiga: zaman berubah. <break time="0.4s" /> Awalnya stadion ini muat 110 ribu orang. <break time="0.4s" /> Untuk Asian Games 2018, stadion direnovasi dan pakai kursi tunggal, jadi kapasitasnya sekitar 77 ribu. <break time="0.4s" /> Atapnya sekarang juga dipasangi lebih dari seribu panel surya. <break time="1.0s" />
+<break time="0.6s" /> Masalah ketiga: zaman berubah. <break time="0.4s" /> Awalnya stadion ini muat 110 ribu orang. <break time="0.4s" /> Setelah direnovasi untuk Asian Games 2018, kapasitasnya jadi sekitar 77 ribu. <break time="0.4s" /> Atapnya sekarang juga dipasangi lebih dari seribu panel surya. <break time="1.0s" />
 
 Mau dibahas stadion apa lagi? <break time="0.4s" /> Request di komentar. <break time="0.6s" /> Sekarang kamu tahu cara rakitnya.
 ```
