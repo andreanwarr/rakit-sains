@@ -3,7 +3,7 @@
 Suara: Angga. Masalah→solusi, ditutup request di komentar.
 
 ```
-Final Piala Dunia 2022 ditonton hampir 1,5 miliar orang. <break time="0.4s" /> Hampir seperlima penduduk bumi, nonton satu pertandingan yang sama. <break time="0.4s" /> Kenapa sepak bola bisa jadi olahraga nomor satu di dunia? <break time="1.0s" />
+Kenapa sepak bola bisa jadi olahraga favorit nomor satu di dunia? <break time="0.4s" /> Bayangin: final Piala Dunia 2022 ditonton hampir 1,5 miliar orang. <break time="0.4s" /> Hampir seperlima penduduk bumi, nonton satu pertandingan yang sama. <break time="1.0s" />
 
 Ini tiga alasannya. <break time="1.0s" />
 
