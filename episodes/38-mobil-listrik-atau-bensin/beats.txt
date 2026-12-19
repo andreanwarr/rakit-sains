@@ -1,0 +1,22 @@
+open | Isi bensin penuh
+buang | Sisanya kebuang
+ev | Mobil listrik juga
+adu | Kita adu tiga
+r1 | Ronde pertama
+bensin | Mobil bensin cuma
+panas | Sebagian besar hilang
+ev77 | Mobil listrik bisa lebih
+p1 | Poin buat listrik
+r2 | Ronde kedua
+rem | Waktu mobil bensin ngerem
+regen | Mobil listrik bisa ngebalikin
+nama | Namanya pengereman regeneratif
+p2 | Poin buat listrik lagi
+r3 | Ronde ketiga
+idle | Mobil bensin yang berhenti
+diam | Mobil listrik waktu diam
+ingat | Tapi ingat, listriknya
+q | Jadi kamu tim
+tim | Tim listrik, atau
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

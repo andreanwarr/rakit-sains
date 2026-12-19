@@ -1,0 +1,17 @@
+open | Kapal kayu sebesar
+nama | Namanya Pinisi, dari
+kok | Kok bisa tahan
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+lapuk | Kayu biasa gampang
+sol1 | Solusinya pilih kayu
+m2 | Masalah kedua
+karat | Paku besi lama-lama
+sol2 | Solusinya pasak kayu
+kunci | Papan-papannya dikunci
+m3 | Masalah ketiga
+ingatan | Pinisi dibangun dari
+unesco | Tahun 2017, UNESCO
+q | Mau dibahas kapal
+kom | Request di komentar
+slogan | Sekarang kamu tahu
