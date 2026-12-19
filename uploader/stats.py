@@ -161,6 +161,72 @@ def meta(page, cfg):
     return list(uniq.values())
 
 
+YT_OV = "https://studio.youtube.com/channel/{cid}/analytics/tab-overview/period-default"
+TT_FOL = "https://www.tiktok.com/tiktokstudio/analytics/followers"
+TT_OV = "https://www.tiktok.com/tiktokstudio/analytics"
+IG_PROF = "https://www.instagram.com/{ig}/"
+
+
+def _text(page, url, host, wait=6000):
+    page.goto(url, wait_until="domcontentloaded")
+    if _login_wall(page, host):
+        raise RuntimeError("belum login")
+    page.wait_for_timeout(wait)
+    return page.evaluate("() => document.body.innerText")
+
+
+def _after(txt, label, flags=re.I):
+    m = re.search(label + r"\s*\n+\s*([+\-]?[\d.,]+\s*(?:rb|jt|K|M)?)", txt, flags)
+    return num(m.group(1).lstrip("+")) if m else None
+
+
+def _hours(txt):
+    m = re.search(r"Waktu tonton \(jam\)\s*\n+\s*([\d.]*\d(?:,\d+)?)", txt)
+    return float(m.group(1).replace(".", "").replace(",", ".")) if m else None
+
+
+def accounts(page, cfg):
+    """Angka tingkat akun (follower/subscriber + ringkasan) buat pantau pertumbuhan. Cuma membaca."""
+    acc, err = {}, {}
+    try:
+        t = _text(page, YT_OV.format(cid=cfg["youtube_channel_id"]), "studio.youtube.com", 9000)
+        acc["youtube"] = {"followers": _after(t, r"Total subscriber"), "views_28d": _after(t, r"Penayangan"),
+                          "watch_hours_28d": _hours(t), "subs_28d": _after(t, r"\nSubscriber")}
+    except Exception as e:
+        err["youtube"] = str(e).splitlines()[0][:120]
+    try:
+        t = _text(page, TT_FOL, "tiktokstudio")
+        acc["tiktok"] = {"followers": _after(t, r"Total followers")}
+        t = _text(page, TT_OV, "tiktokstudio")
+        acc["tiktok"].update({"views_7d": _after(t, r"Video views"), "profile_views_7d": _after(t, r"Profile views")})
+    except Exception as e:
+        err["tiktok"] = str(e).splitlines()[0][:120]
+    ig = cfg.get("instagram_username", "rakit.sains")
+    try:
+        t = _text(page, IG_PROF.format(ig=ig), "instagram.com")
+        m = re.search(r"([\d.,]+\s*(?:rb|jt|K|M)?)\s*(?:followers|pengikut)", t, re.I)
+        acc["instagram"] = {"followers": num(m.group(1)) if m else None}
+    except Exception as e:
+        err["instagram"] = str(e).splitlines()[0][:120]
+    return acc, err
+
+
+def _growth(root, acc):
+    """Simpan 1 snapshot follower per hari ke _growth.json (riwayat 120 hari)."""
+    p = root / "_growth.json"
+    try:
+        h = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        h = []
+    day = now().strftime("%Y-%m-%d")
+    snap = {"date": day, **{k: v.get("followers") for k, v in acc.items() if v.get("followers") is not None}}
+    if len(snap) > 1:
+        h = [x for x in h if x.get("date") != day] + [snap]
+        h = sorted(h, key=lambda x: x["date"])[-120:]
+        p.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
+    return h
+
+
 def collect(ctx, cfg, root):
     path = root / "_stats.json"
     try:
@@ -182,5 +248,15 @@ def collect(ctx, cfg, root):
             # pakai angka lama kalau ada, biar dashboard nggak kosong
             if name in old.get("platforms", {}):
                 res["platforms"][name] = old["platforms"][name]
+    try:
+        acc, aerr = accounts(page, cfg)
+        res["accounts"] = acc or old.get("accounts", {})
+        if aerr:
+            res["accounts_errors"] = aerr
+        res["growth"] = _growth(root, acc)
+        log(f"statistik akun: {', '.join(f'{k} {v.get("followers")}' for k, v in acc.items())}")
+    except Exception as e:
+        log(f"statistik akun: gagal ({str(e).splitlines()[0][:120]})")
+        res["accounts"], res["growth"] = old.get("accounts", {}), old.get("growth", [])
     path.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
