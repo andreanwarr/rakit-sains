@@ -1,0 +1,24 @@
+open | Habis masak sop
+pilih | Langsung masukin kulkas
+rusak | Banyak yang bilang
+sesimpel | Ternyata nggak sesimpel
+adu | Kita adu tiga
+r1 | Ronde pertama
+fda | Menurut badan pengawas
+keras | Kulkas cuma kerja
+p1 | Poin buat tim
+r2 | Ronde kedua
+zona | Bakteri paling cepat
+ruang | Suhu ruang ada
+dua | Makanya aturannya
+satu | Kalau udaranya panas
+boleh | Nunggu dingin boleh
+r3 | Ronde ketiga
+tengah | Sepanci besar sop
+anget | Malah bisa ngangetin
+wadah | Solusinya: bagi
+luas | Permukaannya lebih luas
+q | Jadi kamu biasanya
+tim | Tim langsung masuk
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu
