@@ -43,7 +43,10 @@ for c in clauses:
         if acc >= target and len(part) >= 2 and w is not c[-1]:
             chunks.append(part); part, acc = [], 0
     if part:
-        if len(part) == 1 and chunks: chunks[-1] += part
+        if len(part) == 1 and chunks:
+            if len(chunks[-1]) >= 3 and len(' '.join(x[2] for x in chunks[-1] + part)) > 28:
+                part = [chunks[-1].pop()] + part; chunks.append(part)
+            else: chunks[-1] += part
         else: chunks.append(part)
 
 merged = []

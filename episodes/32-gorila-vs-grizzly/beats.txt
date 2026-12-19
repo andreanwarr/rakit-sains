@@ -1,0 +1,21 @@
+open | Gorila silverback, kuatnya
+lawan | Lawannya: beruang grizzly
+siapa | Kalau adu, siapa
+tahan | Tahan dulu jawabannya
+adu | Kita adu tiga
+r1 | Ronde pertama
+gor1 | Gorila jantan biasanya
+griz1 | Grizzly jantan dewasa
+pg | Poin buat grizzly
+r2 | Ronde kedua
+gig | Gigitan gorila diperkirakan
+gigz | Grizzly diperkirakan sekitar
+herb | Gorila memang pemakan
+pgo | Poin tipis buat
+r3 | Ronde ketiga
+cakar | Grizzly punya cakar
+pamer | Gorila lebih sering
+q | Jadi menurut kamu
+vs | Gorila atau grizzly
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

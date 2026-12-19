@@ -1,0 +1,21 @@
+open | Pernah lewat tol
+beton | Itu beton, bukan
+kenapa | Kenapa nggak aspal
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+gerbang | Di gerbang tol
+lentur | Aspal itu lentur
+sol1 | Solusinya beton, yang
+sebar | Pelat betonnya menyebarkan
+makanya | Makanya gerbang tol
+m2 | Masalah kedua
+lemah | Di tanah dasar
+cocok | Beton lebih cocok
+m3 | Masalah ketiga
+mahal | Beton lebih mahal
+rawat | Tapi perawatannya sedikit
+dug | Bunyi dug dug
+celah | Celah itu sengaja
+q | Kamu lebih suka
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu
