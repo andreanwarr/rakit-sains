@@ -3,7 +3,7 @@
 ## Instagram + Facebook (Reels)
 
 ```
-Michael Jordan vs LeBron James 🏀 Debat GOAT basket paling panas. Siapa yang menang?
+Duel Lintas Zaman 🏀 Michael Jordan vs LeBron James. Debat GOAT basket paling panas. Siapa yang menang?
 
 1️⃣ Cincin juara → Jordan 6 (6–0 di final), LeBron 4
 2️⃣ Poin → LeBron pencetak poin terbanyak sepanjang masa, >43 ribu
@@ -12,12 +12,12 @@ Michael Jordan vs LeBron James 🏀 Debat GOAT basket paling panas. Siapa yang m
 Menurut kamu siapa yang menang? Tulis di komentar 👇
 Sekarang kamu tahu cara rakitnya.
 
-#rakitsains #jordan #lebron #nba #sains
+#rakitsains #duellintaszaman #jordan #lebron #nba #sains
 ```
 
 ## YouTube Shorts
 
-**Judul:** Michael Jordan vs LeBron James, Siapa GOAT Basket? #Shorts
+**Judul:** Michael Jordan vs LeBron James, Siapa GOAT Basket? | Duel Lintas Zaman #Shorts
 
 **Deskripsi:**
 ```
@@ -33,12 +33,12 @@ Sekarang kamu tahu cara rakitnya.
 Rakit Sains — sains & teknik di balik benda sehari-hari, dijelaskan dari masalah ke solusi.
 Instagram: @rakit.sains
 
-#Shorts #Jordan #Lebron #Nba #RakitSains
+#Shorts #Duellintaszaman #Jordan #Lebron #Nba #RakitSains
 ```
 
 ## TikTok
 
 ```
-Michael Jordan vs LeBron James 🏀 Debat GOAT basket paling panas. Siapa yang menang? 🤔 Menurut kamu siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
-#rakitsains #jordan #lebron #nba #fyp
+Duel Lintas Zaman 🏀 Michael Jordan vs LeBron James. Debat GOAT basket paling panas. Siapa yang menang? 🤔 Menurut kamu siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+#rakitsains #duellintaszaman #jordan #lebron #nba #fyp
 ```

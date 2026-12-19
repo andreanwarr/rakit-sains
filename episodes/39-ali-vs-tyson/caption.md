@@ -3,7 +3,7 @@
 ## Instagram + Facebook (Reels)
 
 ```
-Muhammad Ali vs Mike Tyson 🥊 Beda zaman, dua-duanya juara kelas berat. Siapa yang menang?
+Duel Lintas Zaman 🥊 Muhammad Ali vs Mike Tyson. Beda zaman, dua-duanya juara kelas berat. Siapa yang menang?
 
 1️⃣ Jangkauan → Ali 198 cm vs Tyson ±180 cm
 2️⃣ Pukulan → Tyson juara kelas berat termuda (20 th), 44 kemenangan KO
@@ -12,12 +12,12 @@ Muhammad Ali vs Mike Tyson 🥊 Beda zaman, dua-duanya juara kelas berat. Siapa 
 Menurut kamu siapa yang menang? Tulis di komentar 👇
 Sekarang kamu tahu cara rakitnya.
 
-#rakitsains #ali #tyson #tinju #sains
+#rakitsains #duellintaszaman #ali #tyson #tinju #sains
 ```
 
 ## YouTube Shorts
 
-**Judul:** Muhammad Ali vs Mike Tyson, Siapa yang Menang? #Shorts
+**Judul:** Muhammad Ali vs Mike Tyson, Siapa yang Menang? | Duel Lintas Zaman #Shorts
 
 **Deskripsi:**
 ```
@@ -33,12 +33,12 @@ Sekarang kamu tahu cara rakitnya.
 Rakit Sains — sains & teknik di balik benda sehari-hari, dijelaskan dari masalah ke solusi.
 Instagram: @rakit.sains
 
-#Shorts #Ali #Tyson #Tinju #RakitSains
+#Shorts #Duellintaszaman #Ali #Tyson #Tinju #RakitSains
 ```
 
 ## TikTok
 
 ```
-Muhammad Ali vs Mike Tyson 🥊 Beda zaman, dua-duanya juara kelas berat. Siapa yang menang? 🤔 Menurut kamu siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
-#rakitsains #ali #tyson #tinju #fyp
+Duel Lintas Zaman 🥊 Muhammad Ali vs Mike Tyson. Beda zaman, dua-duanya juara kelas berat. Siapa yang menang? 🤔 Menurut kamu siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+#rakitsains #duellintaszaman #ali #tyson #tinju #fyp
 ```
