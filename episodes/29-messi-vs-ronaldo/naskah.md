@@ -1,4 +1,4 @@
-# 25 — Messi vs Ronaldo (adu "siapa yang menang?", tayang Sel 22 Des, 20:00)
+# 29 — Messi vs Ronaldo (adu "siapa yang menang?", tayang Kam 24 Des, 12:00)
 
 Suara: Angga. Perbandingan, ditutup ajakan komentar.
 
