@@ -3,7 +3,7 @@
 ## Instagram + Facebook (Reels)
 
 ```
-Kenapa Sepak Bola Nomor 1 — kenapa paling populer?
+Kenapa sepak bola jadi olahraga favorit nomor 1 di dunia? ⚽ Final Piala Dunia 2022 aja ditonton hampir 1,5 miliar orang
 
 1️⃣ Modal murah → cukup bola & lapangan, aturannya simpel
 2️⃣ Disebar ke dunia → aturan resmi London 1863, dibawa pelaut & insinyur Inggris; laga pertama di Brasil 1895
@@ -17,7 +17,7 @@ Sekarang kamu tahu cara rakitnya.
 
 ## YouTube Shorts
 
-**Judul:** Kenapa Sepak Bola Nomor 1: Kenapa paling populer? #Shorts
+**Judul:** Kenapa Sepak Bola Jadi Olahraga Favorit Nomor 1 di Dunia? #Shorts
 
 **Deskripsi:**
 ```
@@ -39,6 +39,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-Kenapa Sepak Bola Nomor 1 — kenapa paling populer? 🤔 Kamu suka sepak bola karena apa? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+Kenapa sepak bola jadi olahraga favorit nomor 1 di dunia? ⚽ Final Piala Dunia 2022 aja ditonton hampir 1,5 miliar orang 🤔 Kamu suka sepak bola karena apa? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
 #rakitsains #sepakbola #pialadunia #sains #fyp
 ```
