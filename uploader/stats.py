@@ -196,12 +196,14 @@ def accounts(page, cfg):
         err["youtube"] = str(e).splitlines()[0][:120]
     try:
         t = _text(page, TT_FOL, "tiktokstudio", 9000)
-        acc["tiktok"] = {"followers": _after(t, r"Total (?:followers|pengikut)")}
+        tf = t
+        acc["tiktok"] = {"followers": _after(t, r"(?:Total (?:followers|pengikut)|Pengikut total|Jumlah pengikut|Total pengikut)")}
         t = _text(page, TT_OV, "tiktokstudio", 9000)
         acc["tiktok"].update({"views_7d": _after(t, r"(?:Video views|Tayangan video|Penayangan video)"),
                               "profile_views_7d": _after(t, r"(?:Profile views|Tayangan profil|Kunjungan profil)")})
         if acc["tiktok"]["followers"] is None:
-            err["tiktok"] = "label follower tidak ketemu: " + re.sub(r"\s+", " ", t[:200])
+            i = max(0, tf.lower().find("ikut") - 120)
+            err["tiktok"] = "label follower tidak ketemu: " + re.sub(r"\s+", " ", tf[i:i + 300])
     except Exception as e:
         err["tiktok"] = str(e).splitlines()[0][:120]
     ig = cfg.get("instagram_username", "rakit.sains")
