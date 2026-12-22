@@ -280,7 +280,7 @@ TT_CELL = '[data-tt="components_CommentCell_FlexColumn"]'
 
 
 def tt_collect(page, cfg):
-    page.goto(TT_COMMENTS, wait_until="domcontentloaded")
+    page.goto(TT_COMMENTS, wait_until="commit", timeout=90000)
     if "tiktokstudio" not in page.url:
         raise RuntimeError("TikTok belum login")
     try:
@@ -331,15 +331,23 @@ def mbs_url(cfg, kind):
 MBS_PARSE = r"""(own) => {
   const meta = /^(\d+\s*(dtk|detik|mnt|menit|jam|hari|mgg|minggu|bln|bulan|thn|tahun|[smhdw])|sekitar .*|\d+ suka|baru saja|kemarin)$/i;
   const blocks = [];
-  for (const b of [...document.querySelectorAll('a')].filter(e => e.innerText && e.innerText.trim() === 'Balas')) {
-    const c1 = b.parentElement && b.parentElement.parentElement;   // blok satu komentar
-    if (!c1) continue;
-    const lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
-    const bi = lines.indexOf('Balas');
+  const dateRe = /^(senin|selasa|rabu|kamis|jumat|sabtu|minggu|monday|tuesday|wednesday|thursday|friday|saturday|sunday),? .*\d{4}/i;
+  for (const b of [...document.querySelectorAll('a,div[role=button]')].filter(e => e.innerText && e.innerText.trim() === 'Balas')) {
+    let c1 = b, lines = [], bi = -1;
+    for (let k = 0; k < 10 && c1.parentElement; k++) {   // naik sampai ketemu blok satu komentar
+      c1 = c1.parentElement;
+      lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
+      bi = lines.indexOf('Balas');
+      if (bi >= 2) break;
+    }
     if (bi < 2) continue;
     const author = lines[0];
     const body = [];
-    for (const l of lines.slice(1, bi)) { if (meta.test(l)) break; body.push(l); }
+    for (const l of lines.slice(1, bi)) {
+      if (l === '·' || dateRe.test(l)) continue;
+      if (meta.test(l)) { if (body.length) break; else continue; }
+      body.push(l);
+    }
     blocks.push({c1, author, text: body.join(' '), x: c1.getBoundingClientRect().x});
   }
   const minX = Math.min(...blocks.map(b => b.x));
@@ -368,10 +376,14 @@ MBS_EXPAND = r"""() => {
 MBS_CLICK_REPLY = r"""([author, text]) => {
   const norm = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
   const cands = [];
-  for (const b of [...document.querySelectorAll('a')].filter(e => (e.innerText||'').trim() === 'Balas')) {
-    const c1 = b.parentElement && b.parentElement.parentElement;
-    if (!c1) continue;
-    const lines = c1.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+  for (const b of [...document.querySelectorAll('a,div[role=button]')].filter(e => (e.innerText||'').trim() === 'Balas')) {
+    let c1 = b, lines = [];
+    for (let k = 0; k < 10 && c1.parentElement; k++) {
+      c1 = c1.parentElement;
+      lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
+      if (lines.indexOf('Balas') >= 2) break;
+    }
+    if (lines.indexOf('Balas') < 2) continue;
     if (norm(lines[0]) !== norm(author)) continue;
     cands.push({b, x: c1.getBoundingClientRect().x, hit: norm(c1.innerText).includes(norm(text).slice(0, 40))});
   }
@@ -384,18 +396,25 @@ MBS_CLICK_REPLY = r"""([author, text]) => {
 }"""
 
 
+THREAD_IG = re.compile(r"(commented|mengomentari)$")
+THREAD_FB = re.compile(r"^[^\n]{1,60} - \S")
+
+
 def mbs_collect(page, cfg, kind, rc):
     page.goto(mbs_url(cfg, kind), wait_until="domcontentloaded")
     if "business.facebook.com" not in page.url:
         raise RuntimeError("Meta belum login")
     page.wait_for_timeout(7000)
-    threads = page.get_by_text(re.compile(r"(commented|mengomentari)$"))
+    pat = THREAD_FB if kind == "facebook" else THREAD_IG
+    threads = page.get_by_text(pat)
     n = min(threads.count(), 12)
+    log(f"  balas {kind}: {threads.count()} thread komentar terbaca")
     found = []
     for i in range(n):
         try:
             th = threads.nth(i)
-            title = th.evaluate("e=>{let p=e;for(let k=0;k<4&&p.parentElement;k++){p=p.parentElement;if(p.innerText.split('\\n').length>1)break;}return p.innerText.split('\\n')[0]}")
+            find = (th.inner_text() or "").strip()[:40]
+            title = th.evaluate("e=>{let p=e;for(let k=0;k<8&&p.parentElement;k++){p=p.parentElement;if(p.innerText.split('\\n').length>=(%d))break;}return p.innerText.split('\\n')[0]}" % (4 if kind == "facebook" else 2))
             th.click()
             page.wait_for_timeout(3500)
             # buka semua "Lihat balasan" supaya kelihatan siapa yang sudah membalas.
@@ -411,7 +430,7 @@ def mbs_collect(page, cfg, kind, rc):
                 continue
             for r in page.evaluate(MBS_PARSE, rc["own_names"]):
                 if not r["replied"] and r["text"]:
-                    found.append({"author": r["author"], "text": r["text"], "video": title, "thread": i})
+                    found.append({"author": r["author"], "text": r["text"], "video": title, "thread": i, "find": find})
         except Exception as e:
             log(f"  balas {kind}: thread {i} dilewati ({str(e).splitlines()[0][:80]})")
     return found
@@ -421,14 +440,14 @@ def mbs_send(page, cfg, kind, it, reply):
     # buka ulang kotak masuk & cari thread lewat judul videonya (urutan thread bisa berubah)
     page.goto(mbs_url(cfg, kind), wait_until="domcontentloaded")
     page.wait_for_timeout(6000)
-    title = (it.get("video") or "").strip()[:30]
+    title = (it.get("find") or it.get("video") or "").strip()[:30]
     th = None
     if title:
         cand = page.get_by_text(title, exact=False)
         if cand.count():
             th = cand.first
     if th is None:
-        th = page.get_by_text(re.compile(r"(commented|mengomentari)$")).nth(it["thread"])
+        th = page.get_by_text(THREAD_FB if kind == "facebook" else THREAD_IG).nth(it["thread"])
     th.scroll_into_view_if_needed(timeout=15000)
     th.click(timeout=15000)
     page.wait_for_timeout(3500)
@@ -444,7 +463,9 @@ def mbs_send(page, cfg, kind, it, reply):
         raise RuntimeError("tombol Balas untuk komentar ini tidak ketemu")
     page.wait_for_timeout(800)
     # kolom balasan cuma punya aria-placeholder (tanpa label), jadi cari lewat CSS
-    box = page.get_by_placeholder(re.compile(r"Tambahkan komentar|Add a comment", re.I)).first
+    box = page.locator('[aria-placeholder^="Balas sebagai"], [aria-placeholder^="Reply as"], '
+                       '[aria-placeholder*="Tambahkan komentar"], [aria-placeholder*="Add a comment"], '
+                       '[placeholder*="Tambahkan komentar"], [placeholder*="Add a comment"]').first
     box.click(timeout=15000)
     page.keyboard.press("End")
     try:
@@ -536,8 +557,12 @@ def run(ctx, cfg, only_send_approved=False):
                 log(f"balas {plat}: {it['author']} ✓")
             else:
                 rec["state"] = "failed"
-                rec["tries"] = rec.get("tries", 0) + 1
-                log(f"balas {plat}: kirim ke {it['author']} gagal")
+                if not rec.get("reason") or rec.get("reason") == "terlalu panjang":
+                    rec["reason"] = "balasan sudah dikirim tapi tidak muncul saat dicek (cek manual, tidak dicoba ulang biar nggak dobel)"
+                    rec["tries"] = 2
+                else:
+                    rec["tries"] = rec.get("tries", 0) + 1
+                log(f"balas {plat}: kirim ke {it['author']} gagal ({rec['reason'][:90]})")
             seen[k] = rec
             st["items"] = list(seen.values())
             save_store(cfg, st)
