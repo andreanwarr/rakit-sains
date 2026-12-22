@@ -341,23 +341,22 @@ TT_COMMENTS = "https://www.tiktok.com/tiktokstudio/comment"
 TT_CELL = '[data-tt="components_CommentCell_FlexColumn"]'
 
 
-TT_REPLY = re.compile(r"^(Reply|Balas)$", re.I)
+TT_REPLY = re.compile(r"^(Reply|Balas|Jawab)$", re.I)
 TT_DEL = re.compile(r"^(Delete|Hapus)$", re.I)
-TT_HAS = re.compile(r"\d+\s*(repl(y|ies)|balasan)", re.I)
-TT_OLD = re.compile(r"\d+\s*(w|mo|y|mgg|minggu|bln|bulan|thn|tahun|weeks?|months?|years?)\b", re.I)
+# umur yang masih < 1 minggu. "5m" sengaja tidak masuk (bisa menit / minggu): dibalas setelah lewat 1 jam
+TT_BARU = re.compile(r"\d+\s*(d|h|hr|hrs|hari|j|jam|days?|hours?|mnt|menit|min|mins|dtk|detik|s)\b", re.I)
 
 
 def tt_parse(cells):
-    """[nama, ·, umur, komentar, likes, (View n replies), Reply, Delete, keterangan video] -> yang belum dibalas. Bahasa Inggris/Indonesia."""
+    """[nama, ·, umur, komentar, likes, (Lihat n jawaban), Jawab, Hapus, keterangan video] -> yang belum dibalas.
+    Baris tambahan di antara likes dan Jawab = sudah ada balasan."""
     out, aneh = [], []
     for c in cells:
-        ri = next((i for i, x in enumerate(c) if TT_REPLY.match(x)), None)
-        if len(c) < 6 or c[1] != "·" or ri is None or ri < 4:
+        ri = next((i for i, x in enumerate(c) if i >= 5 and TT_REPLY.match(x)), None)
+        if len(c) < 7 or c[1] != "·" or ri is None:
             aneh.append(c)
             continue
-        if any(TT_HAS.search(x) for x in c[4:ri + 1]) or any(x in ("Creator", "Kreator") for x in c[:3]):
-            continue
-        if TT_OLD.search(c[2]):  # lebih dari seminggu: lewati
+        if ri > 5 or any(x in ("Creator", "Kreator") for x in c[:3]) or not TT_BARU.search(c[2]):
             continue
         out.append({"author": c[0], "text": c[3], "video": c[-1] if not TT_DEL.match(c[-1]) else ""})
     return out, aneh
@@ -376,7 +375,7 @@ def tt_collect(page, cfg):
     cells = page.evaluate(f"""() => [...document.querySelectorAll('{TT_CELL}')].map(c => c.innerText.split('\\n').map(s=>s.trim()).filter(Boolean))""")
     cells = [c for c in cells if c]
     out, aneh = tt_parse(cells)
-    log(f"  balas tiktok: {len(cells)} komentar terbaca, {len(out)} belum dibalas")
+    log(f"  balas tiktok: {len(cells)} komentar terbaca, {len(out)} belum dibalas (umur: {', '.join(dict.fromkeys(c[2] for c in cells if len(c) > 2))[:90]})")
     if aneh:
         log(f"  balas tiktok: {len(aneh)} komentar formatnya nggak dikenal, mis. {' | '.join(aneh[0])[:150]}")
     return out
@@ -386,7 +385,8 @@ def tt_send(page, it, reply):
     cells = page.locator(TT_CELL).filter(has_text=it["text"][:60]).filter(has_text=it["author"])
     # pilih sel yang baris pertamanya persis nama penonton & baris ke-4 persis komentarnya
     idx = cells.evaluate_all("""(els, a) => els.map((c, i) => [i, c.innerText.split('\\n').map(s => s.trim()).filter(Boolean)])
-        .filter(([i, l]) => l[0] === a[0] && l[3] === a[1]).map(([i]) => i)""", [it["author"], it["text"]])
+        .filter(([i, l]) => l[0] === a[0] && l[3] === a[1] && (!a[2] || l.includes(a[2]))).map(([i]) => i)""",
+                             [it["author"], it["text"], it.get("video", "")])   # komentar sama di 2 video: bedakan lewat videonya
     if len(idx) != 1:
         raise RuntimeError(f"komentar {it['author']} tidak ketemu pasti ({len(idx)} cocok)")
     cell = cells.nth(idx[0])
@@ -401,7 +401,7 @@ def tt_send(page, it, reply):
     it["clicked"] = True
     for _ in range(8):   # terkirim = kotak ketiknya kosong lagi / tertutup
         page.wait_for_timeout(1000)
-        if page.get_by_text(re.compile(r"Comment posted|Komentar (diposting|dikirim|terkirim)", re.I)).count():
+        if page.get_by_text(re.compile(r"Comment posted|(Komentar|Jawaban|Balasan) (diposting|dikirim|terkirim)", re.I)).count():
             return True
         try:
             if not ta.count() or not (ta.input_value(timeout=3000) or "").strip():
