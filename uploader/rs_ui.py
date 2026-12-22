@@ -99,8 +99,23 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
         self.end_headers()
         self.wfile.write(body)
+
+    def _ok_origin(self):
+        """Cuma halaman Studio sendiri yang boleh: cegah situs lain mengirim perintah / membaca data lewat browser."""
+        hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+        if (self.headers.get("Host") or "").lower() not in hosts:
+            return False
+        o = self.headers.get("Origin")
+        if o is not None and o.lower() not in {"http://" + h for h in hosts}:
+            return False
+        return (self.headers.get("Sec-Fetch-Site") or "none") in ("none", "same-origin")
+
+    def _deny(self):
+        self.close_connection = True
+        self._send(403, {"error": "ditolak: bukan dari halaman Studio"})
 
     def _body(self):
         n = int(self.headers.get("Content-Length") or 0)
@@ -108,6 +123,10 @@ class H(BaseHTTPRequestHandler):
 
     # ---------- GET ----------
     def do_GET(self):
+        # buka Studio lewat link dari situs lain masih boleh, tapi data & media tidak
+        nav = self.headers.get("Sec-Fetch-Mode") == "navigate" and self.path.split("?")[0] in ("/", "/index.html")
+        if not self._ok_origin() and not (nav and (self.headers.get("Host") or "").lower() in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")):
+            return self._deny()
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
@@ -176,6 +195,8 @@ class H(BaseHTTPRequestHandler):
 
     # ---------- POST / PUT ----------
     def do_POST(self):
+        if not self._ok_origin():
+            return self._deny()
         u = urllib.parse.urlparse(self.path)
         try:
             data = json.loads(self._body() or b"{}")
@@ -200,6 +221,8 @@ class H(BaseHTTPRequestHandler):
                 extra = ["run"] + (["--dry-run"] if data.get("dry") else [])
                 if data.get("now"):  # majukan jadwal ke sekarang dulu
                     ep = Episode(safe_dir(name))
+                    if all(ep.st(p)["state"] == "done" for p in PLATFORMS):
+                        raise ValueError("episode ini sudah terjadwal/tayang di semua platform")
                     from common import now
                     ep.data["publish_at"] = now().isoformat(timespec="seconds")
                     ep.save()
@@ -238,14 +261,13 @@ class H(BaseHTTPRequestHandler):
                 import importlib, replies
                 importlib.reload(replies)  # pakai versi file terbaru tanpa restart Studio
                 cfg = load_cfg()
-                st = replies.load_store(cfg)
-                for it in st["items"]:
+                for it in replies.load_store(cfg)["items"]:
                     if it["id"] == data["id"]:
                         if data["action"] == "approve":
                             it.update(state="approved", reply=(data.get("reply") or "").strip())
                         elif data["action"] == "ignore":
                             it["state"] = "ignored"
-                replies.save_store(cfg, st)
+                        replies.put(cfg, it)
                 return self._send(200, {"ok": True})
             if u.path == "/api/login":
                 flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
@@ -261,6 +283,8 @@ class H(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_PUT(self):
+        if not self._ok_origin():
+            return self._deny()
         # upload file mentah: PUT /api/file?ep=<folder>&f=<nama file>&role=video|cover|story|vo (vo: MP3, video dibuat otomatis)
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)

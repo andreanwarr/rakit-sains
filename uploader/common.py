@@ -56,6 +56,67 @@ def log(msg):
         pass
 
 
+# ---------------- kunci (cuma 1 proses browser sekaligus) ----------------
+def pid_alive(pid):
+    if pid <= 0:
+        return False
+    if os.name == "nt":  # jangan os.kill(pid, 0) di Windows: itu mengirim Ctrl+C
+        try:
+            import ctypes
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.OpenProcess.restype = ctypes.c_void_p
+            h = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return ctypes.get_last_error() == 5  # akses ditolak = prosesnya ada
+            code = ctypes.c_ulong()
+            ok = k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
+            k.CloseHandle(ctypes.c_void_p(h))
+            return bool(ok) and code.value == 259  # STILL_ACTIVE
+        except Exception:  # nggak bisa dicek: anggap masih hidup (aman)
+            return True
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def _lock_path(cfg):
+    return pathlib.Path(cfg["root"]) / "_uploader.lock"
+
+
+def take_lock(cfg):
+    """True kalau dapat giliran. Kunci milik proses yang sudah mati (laptop mati, proses ditutup paksa) langsung diambil alih."""
+    p = _lock_path(cfg)
+    for _ in range(2):
+        try:
+            fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                txt, age = p.read_text().strip(), time.time() - p.stat().st_mtime
+            except OSError:
+                continue
+            if age < 10 or (txt.isdigit() and pid_alive(int(txt)) and age < 3 * 3600):
+                return False
+            log("kunci lama milik proses yang sudah mati, dilanjutkan")
+            p.unlink(missing_ok=True)
+    return False
+
+
+def drop_lock(cfg):
+    p = _lock_path(cfg)
+    try:
+        if p.read_text().strip() == str(os.getpid()):
+            p.unlink()
+    except OSError:
+        pass
+
+
 # ---------------- episode ----------------
 class Episode:
     """Satu folder episode: <root>/<nn> <judul>/upload.json + file media."""

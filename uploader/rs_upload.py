@@ -7,14 +7,13 @@
   python rs_upload.py retry "<folder>"   ulang platform yang gagal untuk satu episode
 """
 import argparse
-import os
 import pathlib
 import sys
 import time
 import traceback
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from common import DryRun, episodes, load_cfg, log, now  # noqa: E402
+from common import DryRun, drop_lock, episodes, load_cfg, log, now, take_lock  # noqa: E402
 import platforms  # noqa: E402
 
 KEEP_SUFFIX = (".png", ".jpg", ".md", ".json")
@@ -73,11 +72,9 @@ def cleanup(ep):
 
 
 def cmd_run(cfg, only=None):
-    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
-    if lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+    if not take_lock(cfg):
         log("uploader lain masih jalan, keluar")
         return
-    lock.write_text(str(os.getpid()))
     try:
         todo = []
         for e in episodes(cfg["root"]):
@@ -135,7 +132,7 @@ def cmd_run(cfg, only=None):
                     cleanup(ep)
             ctx.close()
     finally:
-        lock.unlink(missing_ok=True)
+        drop_lock(cfg)
 
 
 def _needs(ep, p, cfg):
@@ -164,14 +161,12 @@ def stats_due(cfg, hours=1):
 
 
 def cmd_stats(cfg, wait_min=0):
-    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
     end = time.time() + wait_min * 60
-    while lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+    while not take_lock(cfg):
         if time.time() >= end:
             log("uploader lain masih jalan, statistik ditunda")
             return
-        time.sleep(20)  # diminta dari dashboard: tunggu upload selesai dulu
-    lock.write_text(str(os.getpid()))
+        time.sleep(20)  # diminta dari Studio: tunggu giliran dulu
     try:
         import stats
         from playwright.sync_api import sync_playwright
@@ -182,7 +177,7 @@ def cmd_stats(cfg, wait_min=0):
             finally:
                 ctx.close()
     finally:
-        lock.unlink(missing_ok=True)
+        drop_lock(cfg)
 
 
 def cmd_replies(cfg, wait_min=0):
@@ -191,14 +186,12 @@ def cmd_replies(cfg, wait_min=0):
     rc = replies.load_rcfg()
     if not rc.get("enabled") or not rc.get("url"):
         return
-    lock = pathlib.Path(cfg["root"]) / "_uploader.lock"
     end = time.time() + wait_min * 60
-    while lock.exists() and time.time() - lock.stat().st_mtime < 3 * 3600:
+    while not take_lock(cfg):
         if time.time() >= end:
             log("uploader lain masih jalan, balas komentar ditunda")
             return
-        time.sleep(20)
-    lock.write_text(str(os.getpid()))
+        time.sleep(20)  # diminta dari Studio: tunggu giliran dulu
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
@@ -208,7 +201,7 @@ def cmd_replies(cfg, wait_min=0):
             finally:
                 ctx.close()
     finally:
-        lock.unlink(missing_ok=True)
+        drop_lock(cfg)
 
 
 def main():

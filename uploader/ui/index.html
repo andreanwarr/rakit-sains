@@ -193,7 +193,7 @@ function renderGreet(){const up=EPS.filter(inQueue);const n=up[0];
   $('#aGreet').innerHTML=`<span class="text-title-md font-semibold text-on-surface-muted">Halo, Andre!</span>
    <h1 class="text-display-lg-mobile sm:text-display-lg font-bold">Mau tayang apa hari ini?</h1>
    <p class="text-body-sm text-on-surface-muted tabular-nums">${n?`Berikutnya: <strong class="text-on-surface">${esc(n.name)}</strong> · ${fmt(n.publish_at)} · ${up.length} episode di antrean`:'Antrean kosong. Semua episode sudah tayang atau terjadwal.'}</p>`}
-const vJadi=e=>vidReady(e)||!!(e.vstat&&e.vstat.state==='jadi');
+const vJadi=e=>allDone(e)||vidReady(e)||!!(e.vstat&&e.vstat.state==='jadi');
 const PITA={naskah:e=>!!e.naskah&&!voOf(e)&&!allDone(e),video:e=>!!voOf(e)&&!vJadi(e)&&!allDone(e),jadwal:e=>allDone(e)&&new Date(e.publish_at)>new Date()};
 function renderPita(){const c=k=>EPS.filter(PITA[k]).length;
   const card=(k,icn,col,n,t,s)=>`<button type="button" onclick="CARDF=CARDF==='${k}'?null:'${k}';renderList();renderPita()" class="text-left card p-gutter-lg flex flex-col justify-between gap-gutter-sm border-2 ${CARDF===k?'border-primary':'border-transparent'} hover:border-primary/40 transition-colors">
@@ -219,6 +219,7 @@ function renderList(){const el=$('#aList');if(!el)return;
         <div class="flex items-center gap-1 mt-1">${dots(e)}</div></div>
       ${sel?`<span class="text-[18px] text-on-surface-muted">${ic('more')}</span>`:''}</button>`}).join('')||`<p class="text-body-sm text-on-surface-muted py-6 text-center">Nggak ada episode yang cocok.</p>`}
 function vStatus(e){const has=!!voOf(e),vs=e.vstat;
+  if(allDone(e))return{t:'Video jadi',cls:'bg-ok/20 text-ok-text',long:`${ic('check')} video sudah diupload, file video dihapus otomatis`,lc:'text-ok-text'};
   if(has&&!vidReady(e)&&vs&&vs.state==='jadi')return{t:'Video jadi',cls:'bg-ok/20 text-ok-text',long:`${ic('check')} video sudah jadi${allDone(e)?' · sudah diupload, file video dihapus otomatis':''}`,lc:'text-ok-text'};
   if(has&&vidReady(e))return{t:'Video jadi',cls:'bg-ok/20 text-ok-text',long:`${ic('check')} video sudah jadi${vs&&vs.at?' · '+fmt(vs.at):''}`,lc:'text-ok-text'};
   if(has&&vs&&vs.state==='gagal')return{t:'Video gagal',cls:'bg-pink-soft text-pink-ink',long:`gagal: ${esc(vs.step||'')}`,lc:'text-pink-ink'};
@@ -231,7 +232,7 @@ function upPill(e){if(e.running)return['Sedang upload','bg-run/15 text-run-text'
   if(allDone(e))return new Date(e.publish_at)>new Date()?['Terjadwal di 4 platform','bg-ok/20 text-ok-text']:['Sudah tayang','bg-ok/20 text-ok-text'];
   return vidReady(e)?['Menunggu giliran upload','bg-primary-soft text-on-primary-soft']:['Belum siap upload','bg-surface-low text-on-surface-muted']}
 function stepper(e){const nd=Object.keys(P).filter(p=>stOf(e,p).state==='done').length,vs=e.vstat||{};
-  const st=[['Naskah',!!e.naskah?2:0,e.naskah?'siap':'belum ada'],['VO',voOf(e)?2:0,voOf(e)?'masuk':'belum ada'],
+  const st=[['Naskah',!!e.naskah?2:0,e.naskah?'siap':'belum ada'],['VO',voOf(e)||allDone(e)?2:0,voOf(e)||allDone(e)?'masuk':'belum ada'],
     ['Video',vJadi(e)?2:(voOf(e)&&vs.state==='proses'?1:(vs.state==='gagal'?3:0)),vJadi(e)?'jadi':vs.state==='proses'?'dibuat…':vs.state==='gagal'?'gagal':'menunggu'],
     ['Upload',nd===4?2:(e.running||nd?1:(failedPs(e).length?3:0)),`${nd}/4 platform`]];
   const col=v=>v===2?['bg-ok text-white','text-ok-text']:v===1?['bg-run text-white','text-run-text']:v===3?['bg-bad text-white','text-pink-ink']:['bg-surface-low text-muted','text-on-surface-muted'];
@@ -247,9 +248,9 @@ function renderDetail(){const e=cur(),el=$('#aDetail');if(!e||!el)return;const d
     <p class="text-title-md font-semibold">${esc((DRAFT||newDraft(e)).youtube.title)||'<span class="text-muted">Judul YouTube belum diisi</span>'}</p>
     ${stepper(e)}
     <div class="flex flex-wrap items-center gap-gutter-sm">
-      <button type="button" onclick="run(false,true)" ${R?'disabled':''} class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary text-label-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5">${ic('upload')} Upload sekarang</button>
+      <button type="button" onclick="run(false,true)" ${R||allDone(e)?'disabled':''} class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary text-label-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5">${ic('upload')} Upload sekarang</button>
       <button type="button" onclick="run(true,false)" ${R?'disabled':''} class="px-gutter-md py-gutter-sm rounded-full bg-surface-low text-label-sm font-semibold disabled:opacity-40">Uji (dry run)</button>
-      <button type="button" onclick="retry()" ${R?'disabled':''} class="px-gutter-md py-gutter-sm rounded-full bg-pink-soft text-pink-ink text-label-sm font-semibold disabled:opacity-40">Ulang yang gagal</button>
+      <button type="button" onclick="retry()" ${R||!failedPs(e).length?'disabled':''} class="px-gutter-md py-gutter-sm rounded-full bg-pink-soft text-pink-ink text-label-sm font-semibold disabled:opacity-40">Ulang yang gagal</button>
       <button type="button" onclick="openFolder('${jsq(e.name)}')" class="px-gutter-md py-gutter-sm rounded-full bg-surface-low text-label-sm font-semibold inline-flex items-center gap-1.5">${ic('folder')} Buka folder</button>
       ${R?'<span class="text-body-sm text-run-text"><i class="spin"></i> uploader sedang jalan…</span>':''}</div>
     <div ${dz('vo')} onclick="${f?'':"pickFile('vo','audio/mpeg,.mp3')"}" class="rounded-md border border-dashed border-primary/40 bg-surface-low p-gutter-md flex items-center justify-between gap-gutter-sm ${f?'':'cursor-pointer hover:bg-primary-soft/40'}">
@@ -455,7 +456,7 @@ function komStat(){const c=KM.cfg||{};return KM.running?'<i class="spin text-pri
 function renderKom(full){if(!KM){$('#view').innerHTML='<div class="col-span-12 text-body-md text-on-surface-muted p-gutter-xl"><i class="spin"></i> memuat…</div>';return}
   const c=KM.cfg||{},it=KM.items||[];const today=dayKey(Date.now());
   const sentToday=it.filter(x=>x.state==='sent'&&x.at&&dayKey(x.at)===today).length,held=it.filter(x=>x.state==='held').length,fail=it.filter(x=>x.state==='failed').length;
-  const rings=ring(sentToday,'Terkirim','hari ini',['border-ok','text-ok-text'])+ring(held,'Perlu dicek','ditahan',[held?'border-run':'border-outline',held?'text-run-text':'text-muted'])+ring(fail,'Gagal','perlu dicoba lagi',[fail?'border-bad':'border-outline',fail?'text-pink-ink':'text-muted']);
+  const rings=ring(sentToday,'Terkirim','hari ini',['border-ok','text-ok-text'])+ring(held,'Perlu dicek','ditahan',[held?'border-run':'border-outline',held?'text-run-text':'text-muted'])+ring(fail,'Gagal','lihat alasannya',[fail?'border-bad':'border-outline',fail?'text-pink-ink':'text-muted']);
   if(!full&&$('#kForm')){$('#kStat').innerHTML=komStat();$('#kRings').innerHTML=rings;$('#kRun').disabled=!!(KM.running||!c.enabled);if(!KM_EDIT)renderKomLists();return}
   const IN='w-full rounded bg-surface-low border-outline font-mono text-mono-sm focus:border-primary focus:ring-0';
   $('#view').innerHTML=`<div class="col-span-12 xl:col-span-6 flex flex-col justify-center gap-gutter-xs"><h1 class="text-display-lg-mobile sm:text-display-lg font-bold">Balas komentar</h1><p id="kStat" class="text-body-sm">${komStat()}</p>

@@ -39,13 +39,15 @@ Aturan:
 - Video perbandingan (A vs B): tanggapi pilihan penonton dengan seru, jangan bilang siapa yang benar.
 - Kalau penonton koreksi fakta, terima kasih dan bilang akan dicek, jangan berdebat.
 - Jangan sebut kamu AI. Jangan pakai tanda kutip di awal/akhir.
+- Tulis HANYA kalimat balasannya. Dilarang menambahkan catatan, alasan, tanda panah, label, atau penjelasan kenapa kamu membalas begitu.
+- Kalau penonton bilang suara, gambar, atau isi videonya salah/nggak cocok: minta maaf singkat dan bilang akan dicek. Jangan mengarang alasan.
 - Jangan menerjemahkan atau mengulang komentar. Selalu tanggapi penontonnya, walau komentarnya bahasa Inggris (balas tetap bahasa Indonesia).
 - Jangan memihak: jangan bilang siapa yang seharusnya menang atau siapa yang benar.
 - Kalau komentarnya kasar, spam, promosi, politik, SARA, minta data pribadi, atau kamu nggak yakin cara membalasnya, jawab persis: SKIP"""
 
 LINK = re.compile(r"(https?://|www\.|\.com\b|\.id\b|\.ly\b|wa\.me|t\.me|@\w+\.\w)", re.I)
 KASAR = re.compile(r"\b(anjing|anjg|anj|bangsat|bgst|goblok|goblog|tolol|kontol|kntl|memek|ngentot|babi|asu|jancok|jancuk|bajingan|kampret|tai|tahi|idiot|bego|setan)\b", re.I)
-SPAM = re.compile(r"\b(follow ?back|folback|cek (bio|profil)|promo|diskon|judi|slot|gacor|togel|pinjol|investasi|dm aku|wa 0|whatsapp|subscribe balik|sub balik|giveaway)\b", re.I)
+SPAM = re.compile(r"\b(follow ?back|folback|cek (bio|profil)|promo|diskon|judi|slot|gacor|togel|pinjol|investasi|dm aku|cek dm|wa 0|whatsapp|subscribe balik|sub balik|giveaway)\b", re.I)
 SENSITIF = re.compile(r"\b(kafir|agama|islam|kristen|katolik|hindu|buddha|yahudi|aseng|pki|komunis|presiden|jokowi|prabowo|gibran|anies|ganjar|dpr|partai|pemilu|pilpres|bunuh diri|mati aja)\b", re.I)
 
 
@@ -82,9 +84,27 @@ def load_store(cfg):
     return st
 
 
+def put(cfg, rec=None, last_run=None):
+    """Simpan SATU komentar ke versi file terbaru, supaya klik Kirim/Abaikan di Studio nggak ketimpa bot yang lagi jalan."""
+    st = load_store(cfg)
+    if rec is not None:
+        for i, x in enumerate(st["items"]):
+            if x["id"] == rec["id"]:
+                st["items"][i] = rec
+                break
+        else:
+            st["items"].append(rec)
+    if last_run:
+        st["last_run"] = last_run
+    save_store(cfg, st)
+
+
 def save_store(cfg, st):
     st["items"] = st["items"][-500:]
-    store_path(cfg).write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    p = store_path(cfg)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(p)
 
 
 def cid(platform, author, text):
@@ -97,6 +117,42 @@ UI_NOISE = re.compile(r"\s*(Terjemahkan ke bahasa \w+|Lihat terjemahan|Translate
 
 def clean(text):
     return UI_NOISE.sub("", (text or "").strip()).strip()
+
+
+GAMBAR = "[gambar/GIF]"   # komentar tanpa teks
+
+
+def plain(s):
+    """Buang emoji & rapikan spasi. YouTube Studio menampilkan emoji sebagai gambar, jadi hilang dari teks halaman."""
+    s = re.sub(r"[^\w\s.,!?:;'\"()/&%+\-–—]", " ", s or "")
+    s = re.sub(r"\s+", " ", s)
+    return re.sub(r"\s+([.,!?])", r"\1", s).strip().lower()
+
+
+def shown(reply, text):
+    k = plain(reply)[:30].strip()
+    return bool(k) and k in plain(text)
+
+
+BOCOR = re.compile(r"→|->|=>|```|[\[\]{}<>]|\bskip(?:ped)?\b|\b(?:note|catatan|prompt|system|user|output|alasan|balasan|reasoning)\s*:|\b(?:sebagai ai|as an ai|language model)\b", re.I)
+
+
+def odd_reply(out, *ctx):
+    """Alasan kalau balasan AI kelihatan rusak (catatan internal bocor, kata nyasar), atau None kalau wajar."""
+    ref = " ".join(ctx).lower()
+    m = BOCOR.search(out)
+    if m and m.group(0).strip().lower() not in ref:
+        return f"ada teks aneh: {m.group(0).strip()[:20]}"
+    if re.search(r"[,!?;][^\W\d_]{2,}", out):
+        return "tanda baca nempel ke kata"
+    for w in re.findall(r"\b[A-Z]{5,}\b", out):
+        if w.lower() not in ref:
+            return f"kata nyasar: {w[:20]}"
+    if re.search(r"[\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]", out):
+        return "ada huruf asing"
+    if LINK.search(out):
+        return "ada link"
+    return None
 
 
 def screen(text):
@@ -244,7 +300,8 @@ def yt_collect(page, cfg):
     page.wait_for_timeout(2000)
     rows = page.evaluate("""() => [...document.querySelectorAll('ytcp-comment-thread')].map(t => ({
         author: ((t.querySelector('#author-text, #name')||{}).innerText||'').trim(),
-        text: ((t.querySelector('#content-text')||{}).innerText||'').trim(),
+        text: ((t.querySelector('#content-text')||{}).innerText||'').trim()
+            || [...((t.querySelector('#content-text')||document.createElement('i')).querySelectorAll('img'))].map(i => i.alt||'').join('').trim() || '[gambar/GIF]',
         video: ((t.querySelector('#video-title, .video-title, ytcp-comment-video-thumbnail')||{}).innerText||'').trim(),
         replies: t.innerText.match(/(\\d+) balasan/) ? +t.innerText.match(/(\\d+) balasan/)[1] : 0}))""")
     return [r for r in rows if r["author"] and r["text"] and r["replies"] == 0]
@@ -258,8 +315,9 @@ def yt_send(page, it, reply):
     # cari thread berdasarkan NAMA PENONTON + ISI KOMENTAR di elemen masing-masing
     # (jangan has_text di seluruh thread: judul video ikut kebaca, bisa nyasar ke komen lain)
     th = (page.locator("ytcp-comment-thread")
-          .filter(has=page.locator("#author-text, #name").filter(has_text=_exact(it["author"])))
-          .filter(has=page.locator("#content-text").filter(has_text=it["text"][:40])))
+          .filter(has=page.locator("#author-text, #name").filter(has_text=_exact(it["author"]))))
+    if re.search(r"\w", it["text"]) and it["text"] != GAMBAR:   # emoji/GIF tidak terbaca sebagai teks: cukup nama penonton
+        th = th.filter(has=page.locator("#content-text").filter(has_text=it["text"][:40]))
     if th.count() != 1:
         raise RuntimeError(f"komentar {it['author']} tidak ketemu pasti ({th.count()} cocok)")
     th = th.first
@@ -271,12 +329,38 @@ def yt_send(page, it, reply):
     box.fill(reply)
     page.wait_for_timeout(500)
     th.locator("ytcp-commentbox #submit-button").first.click()
-    page.wait_for_timeout(3500)
-    return reply[:30] in th.inner_text()
+    it["clicked"] = True
+    for _ in range(8):   # tunggu sampai balasannya muncul di thread
+        page.wait_for_timeout(1500)
+        if shown(reply, th.inner_text()):
+            return True
+    return False
 
 
 TT_COMMENTS = "https://www.tiktok.com/tiktokstudio/comment"
 TT_CELL = '[data-tt="components_CommentCell_FlexColumn"]'
+
+
+TT_REPLY = re.compile(r"^(Reply|Balas)$", re.I)
+TT_DEL = re.compile(r"^(Delete|Hapus)$", re.I)
+TT_HAS = re.compile(r"\d+\s*(repl(y|ies)|balasan)", re.I)
+TT_OLD = re.compile(r"\d+\s*(w|mo|y|mgg|minggu|bln|bulan|thn|tahun|weeks?|months?|years?)\b", re.I)
+
+
+def tt_parse(cells):
+    """[nama, ·, umur, komentar, likes, (View n replies), Reply, Delete, keterangan video] -> yang belum dibalas. Bahasa Inggris/Indonesia."""
+    out, aneh = [], []
+    for c in cells:
+        ri = next((i for i, x in enumerate(c) if TT_REPLY.match(x)), None)
+        if len(c) < 6 or c[1] != "·" or ri is None or ri < 4:
+            aneh.append(c)
+            continue
+        if any(TT_HAS.search(x) for x in c[4:ri + 1]) or any(x in ("Creator", "Kreator") for x in c[:3]):
+            continue
+        if TT_OLD.search(c[2]):  # lebih dari seminggu: lewati
+            continue
+        out.append({"author": c[0], "text": c[3], "video": c[-1] if not TT_DEL.match(c[-1]) else ""})
+    return out, aneh
 
 
 def tt_collect(page, cfg):
@@ -286,20 +370,15 @@ def tt_collect(page, cfg):
     try:
         page.wait_for_selector(TT_CELL, timeout=30000)
     except Exception:
-        return []
+        body = re.sub(r"\s+", " ", page.evaluate("() => document.body.innerText"))[:120]
+        raise RuntimeError(f"daftar komentar tidak muncul (login/captcha?): {body}")
     page.wait_for_timeout(2500)
     cells = page.evaluate(f"""() => [...document.querySelectorAll('{TT_CELL}')].map(c => c.innerText.split('\\n').map(s=>s.trim()).filter(Boolean))""")
-    out = []
-    for c in cells:
-        # [nama, ·, umur, komentar, likes, (View n replies), Reply, Delete, keterangan video]
-        if len(c) < 6 or c[1] != "·" or "Reply" not in c:
-            continue
-        if any(re.match(r"^(View|Hide) \d+ repl", x) for x in c) or "Creator" in c[:3]:
-            continue
-        age = c[2]
-        if re.search(r"\d+\s*(w|mo|y)\b", age):  # lebih dari seminggu: lewati
-            continue
-        out.append({"author": c[0], "text": c[3], "video": c[-1] if c[-1] != "Delete" else ""})
+    cells = [c for c in cells if c]
+    out, aneh = tt_parse(cells)
+    log(f"  balas tiktok: {len(cells)} komentar terbaca, {len(out)} belum dibalas")
+    if aneh:
+        log(f"  balas tiktok: {len(aneh)} komentar formatnya nggak dikenal, mis. {' | '.join(aneh[0])[:150]}")
     return out
 
 
@@ -312,15 +391,24 @@ def tt_send(page, it, reply):
         raise RuntimeError(f"komentar {it['author']} tidak ketemu pasti ({len(idx)} cocok)")
     cell = cells.nth(idx[0])
     cell.scroll_into_view_if_needed()
-    cell.get_by_text("Reply", exact=True).first.click()
+    cell.get_by_text(TT_REPLY).first.click()
     page.wait_for_timeout(1000)
     ta = cell.locator('[data-tt="components_CommentInputEditor_FlexRow"] textarea').first
     ta.click()
     ta.type(reply[:150], delay=25)
     page.wait_for_timeout(600)
     cell.locator('button[data-tt="components_CommentInputEditor_TUXButton"]').first.click()
-    page.wait_for_timeout(3500)
-    return reply[:25] in cell.inner_text() or page.get_by_text("Comment posted").count() > 0
+    it["clicked"] = True
+    for _ in range(8):   # terkirim = kotak ketiknya kosong lagi / tertutup
+        page.wait_for_timeout(1000)
+        if page.get_by_text(re.compile(r"Comment posted|Komentar (diposting|dikirim|terkirim)", re.I)).count():
+            return True
+        try:
+            if not ta.count() or not (ta.input_value(timeout=3000) or "").strip():
+                return True
+        except Exception:   # kotaknya keburu tertutup
+            return True
+    return False
 
 
 def mbs_url(cfg, kind):
@@ -475,21 +563,37 @@ def mbs_send(page, cfg, kind, it, reply):
     mention = "@" + it["author"].lstrip("@")
     page.keyboard.type((" " if cur else mention + " ") + reply if not cur.lower().startswith(mention.lower()) else " " + reply, delay=20)
     page.keyboard.press("Enter")
-    page.wait_for_timeout(3500)
-    return reply[:25] in page.inner_text("body")
+    it["clicked"] = True
+    for _ in range(6):
+        page.wait_for_timeout(1500)
+        if shown(reply, page.inner_text("body")):
+            return True
+    return False
 
 
 # ======================================================================
-def run(ctx, cfg, only_send_approved=False):
+def draft(rc, plat, it):
+    """Minta balasan ke AI; kalau hasilnya aneh coba sekali lagi. -> (balasan, alasan_ditahan)"""
+    why = None
+    for _ in range(2):
+        out = ask_ai(rc, plat, it.get("video", ""), it["author"], it["text"], 150 if plat == "tiktok" else 300)
+        if not out:
+            return None, "AI ragu (SKIP)"
+        why = odd_reply(out, it["text"], it.get("video", ""), it["author"])
+        if not why:
+            return out, None
+        log(f"balas {plat}: draf buat {it['author']} ditolak ({why})")
+    return out, f"balasan AI aneh ({why}), edit dulu"
+
+
+def run(ctx, cfg):
     rc = load_rcfg()
     if not rc.get("enabled") or not rc.get("url"):
         return
-    st = load_store(cfg)
-    seen = {x["id"]: x for x in st["items"]}
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.set_default_timeout(45000)
-    plats = [p for p in rc["platforms"]]
-    for plat in plats:
+    stamp = lambda: now().isoformat(timespec="seconds")
+    for plat in rc["platforms"]:
         try:
             if plat == "youtube":
                 items = yt_collect(page, cfg)
@@ -500,7 +604,7 @@ def run(ctx, cfg, only_send_approved=False):
             else:
                 continue
         except Exception as e:
-            log(f"balas {plat}: gagal ambil komentar ({str(e).splitlines()[0][:120]})")
+            log(f"balas {plat}: gagal ambil komentar ({str(e).splitlines()[0][:220]})")
             continue
         sent = 0
         for it in items:
@@ -508,33 +612,33 @@ def run(ctx, cfg, only_send_approved=False):
                 break
             it["text"] = clean(it["text"])
             k = cid(plat, it["author"], it["text"])
-            prev = seen.get(k)
+            prev = next((x for x in load_store(cfg)["items"] if x["id"] == k), None)   # selalu baca versi terbaru
             if prev and prev["state"] in ("sent", "ignored", "held") and prev.get("reason") != "terlalu panjang":
                 continue
             if prev and prev["state"] == "failed" and prev.get("tries", 0) >= 2:
                 continue
             rec = prev or {"id": k, "platform": plat, "author": it["author"], "comment": it["text"], "video": it.get("video", "")[:200]}
-            reply = None
             if prev and prev["state"] == "approved":
                 reply = prev["reply"]
             else:
-                why = screen(it["text"])
+                why = "komentar gambar/GIF, balas manual" if it["text"] == GAMBAR else screen(it["text"])
+                reply = None
+                if not why:
+                    try:
+                        reply, why = draft(rc, plat, it)
+                    except Exception as e:
+                        log(f"balas {plat}: API gagal ({str(e).splitlines()[0][:120]})")
+                        rec.update(state="failed", reason="API: " + str(e)[:120], tries=rec.get("tries", 0) + 1, at=stamp())
+                        put(cfg, rec)
+                        continue
                 if why:
-                    rec.update(state="held", reason=why, at=now().isoformat(timespec="seconds"))
-                    seen[k] = rec
+                    rec.update(state="held", reason=why, at=stamp())
+                    if reply:
+                        rec["reply"] = reply
+                    put(cfg, rec)
                     log(f"balas {plat}: komentar {it['author']} ditahan ({why})")
                     continue
-                try:
-                    reply = ask_ai(rc, plat, it.get("video", ""), it["author"], it["text"], 150 if plat == "tiktok" else 300)
-                except Exception as e:
-                    log(f"balas {plat}: API gagal ({str(e).splitlines()[0][:120]})")
-                    rec.update(state="failed", reason="API: " + str(e)[:120], tries=rec.get("tries", 0) + 1, at=now().isoformat(timespec="seconds"))
-                    seen[k] = rec
-                    continue
-                if not reply:
-                    rec.update(state="held", reason="AI ragu (SKIP)", at=now().isoformat(timespec="seconds"))
-                    seen[k] = rec
-                    continue
+            err = None
             try:
                 if plat == "youtube":
                     ok = yt_send(page, it, reply)
@@ -543,33 +647,27 @@ def run(ctx, cfg, only_send_approved=False):
                 else:
                     ok = mbs_send(page, cfg, plat, it, reply)
             except Exception as e:
-                ok = False
-                rec["reason"] = str(e).splitlines()[0][:120]
-                if rec["reason"].startswith("sudah dibalas"):
-                    rec.update(state="ignored", at=now().isoformat(timespec="seconds"))
-                    seen[k] = rec
+                ok, err = False, str(e).splitlines()[0][:120]
+                if err.startswith("sudah dibalas"):
+                    rec.update(state="ignored", reason=err, at=stamp())
+                    put(cfg, rec)
                     log(f"balas {plat}: {it['author']} ternyata sudah dibalas, dilewati")
                     continue
-            rec.update(reply=reply, at=now().isoformat(timespec="seconds"))
+            rec.update(reply=reply, at=stamp())
             if ok:
                 rec["state"] = "sent"
+                rec.pop("reason", None)
                 sent += 1
                 log(f"balas {plat}: {it['author']} ✓")
+            elif it.get("clicked"):   # tombol kirim sudah ditekan: jangan pernah diulang otomatis (bisa dobel)
+                rec.update(state="failed", tries=9, reason="sudah dikirim tapi belum kelihatan di halaman. Cek manual, nggak diulang biar nggak dobel")
+                log(f"balas {plat}: {it['author']} terkirim tapi belum kelihatan, cek manual")
             else:
-                rec["state"] = "failed"
-                if not rec.get("reason") or rec.get("reason") == "terlalu panjang":
-                    rec["reason"] = "balasan sudah dikirim tapi tidak muncul saat dicek (cek manual, tidak dicoba ulang biar nggak dobel)"
-                    rec["tries"] = 2
-                else:
-                    rec["tries"] = rec.get("tries", 0) + 1
-                log(f"balas {plat}: kirim ke {it['author']} gagal ({rec['reason'][:90]})")
-            seen[k] = rec
-            st["items"] = list(seen.values())
-            save_store(cfg, st)
+                rec.update(state="failed", tries=rec.get("tries", 0) + 1, reason="belum terkirim: " + (err or "tidak diketahui"))
+                log(f"balas {plat}: kirim ke {it['author']} gagal ({rec['reason'][:110]})")
+            put(cfg, rec)
             time.sleep(random.uniform(8, 20))  # jeda biar wajar
-    st["items"] = list(seen.values())
-    st["last_run"] = now().isoformat(timespec="seconds")
-    save_store(cfg, st)
+    put(cfg, last_run=stamp())
 
 
 def test_api(text="Keren banget videonya bang, bahas kereta api dong"):
