@@ -39,6 +39,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-Bor 3.600 ton lewat di bawah tol, mobil di atasnya tetap jalan 🚄 Mau dibongkar proyek apa lagi? Request di komentar 👇 Sekarang kamu tahu cara rakitnya.
+Bor 3.600 ton lewat di bawah tol, mobil di atasnya tetap jalan 🚄 Mau dibongkar proyek apa lagi? Request di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #whoosh #terowongan #infrastruktur #fyp
 ```

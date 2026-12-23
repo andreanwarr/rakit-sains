@@ -13,7 +13,7 @@ Yang ngelindungin itu badan mobilnya. <break time="0.4s" /> Listrik ngalir lewat
 
 Paling aman tetap masuk bangunan, <break time="0.4s" /> dan tunggu 30 menit dari suara guntur terakhir. <break time="0.8s" />
 
-Nah, kalau kamu lagi naik motor, neduhnya di mana? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Nah, kalau kamu lagi naik motor, neduhnya di mana? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Berikutnya, hp kecebur air: pakai beras atau jangan? <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

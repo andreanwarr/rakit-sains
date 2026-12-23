@@ -15,7 +15,7 @@ Masalah ketiga: ngangkatnya. <break time="0.4s" /> Bentang 2.000 ton itu ditarik
 
 Sekarang jembatan merah itu panjangnya 732 meter, <break time="0.4s" /> dan bikin jalan dari Jayapura ke Muara Tami jauh lebih singkat. <break time="0.8s" />
 
-Di daerah kamu ada jembatan apa yang harus dibahas? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Di daerah kamu ada jembatan apa yang harus dibahas? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Berikutnya, menara raksasa di tengah waduk. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

@@ -39,6 +39,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-HP kecebur: beras atau diemin aja? 📱💦 Kamu pernah nyemplungin hp di mana? Jujur di komentar 👇 Sekarang kamu tahu cara rakitnya.
+HP kecebur: beras atau diemin aja? 📱💦 Kamu pernah nyemplungin hp di mana? Jujur di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #hp #tips #fisika #fyp
 ```

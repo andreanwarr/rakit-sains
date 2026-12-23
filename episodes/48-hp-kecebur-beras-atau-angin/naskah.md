@@ -13,7 +13,7 @@ Soal risiko. <break time="0.4s" /> Serpihan beras bisa masuk ke lubang charger. 
 
 Jadi yang bener gimana? <break time="0.4s" /> Cabut kabelnya, jangan dicas dulu. <break time="0.4s" /> Tepuk pelan ke tangan, lubang charger-nya di bawah, <break time="0.4s" /> biar airnya keluar. <break time="0.4s" /> Terus taruh di tempat kering, depan kipas angin. <break time="0.8s" />
 
-Kamu pernah nyemplungin hp di mana? <break time="0.4s" /> Jujur di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Kamu pernah nyemplungin hp di mana? <break time="0.4s" /> Jujur di komentar. <break time="0.4s" /> Berikutnya, kenapa kembang api kelihatan dulu baru kedengeran. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

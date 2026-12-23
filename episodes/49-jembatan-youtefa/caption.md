@@ -39,6 +39,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-Jembatan di Papua, dirakitnya di Surabaya 🌉🚢 Di daerah kamu ada jembatan apa yang harus dibahas? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+Jembatan di Papua, dirakitnya di Surabaya 🌉🚢 Di daerah kamu ada jembatan apa yang harus dibahas? Tulis di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #papua #jayapura #jembatan #fyp
 ```

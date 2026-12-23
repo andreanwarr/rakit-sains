@@ -13,7 +13,7 @@ Soal salah langkah. <break time="0.4s" /> Manusia bisa capek, bisa panik lihat j
 
 Tapi soal nyali, <break time="0.4s" /> Carlsen masih nomor satu dunia, <break time="0.4s" /> dan dia sengaja nyari posisi aneh <break time="0.4s" /> yang bikin lawan nggak bisa ngandelin hafalan. <break time="0.4s" /> Mesin nggak punya gaya kayak gitu. <break time="0.8s" />
 
-Sekarang bayangin Stockfish main tanpa ratu. <break time="0.6s" /> Menurut kamu, siapa yang menang? <break time="0.4s" /> Carlsen, atau mesin? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Sekarang bayangin Stockfish main tanpa ratu. <break time="0.6s" /> Menurut kamu, siapa yang menang? <break time="0.4s" /> Carlsen, atau mesin? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Berikutnya, Kasparov lawan komputer yang bikin dia nyerah. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

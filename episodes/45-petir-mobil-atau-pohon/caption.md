@@ -41,6 +41,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-Petir nyamber: mobil atau pohon? ⚡ Kalau lagi naik motor, kamu neduhnya di mana? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+Petir nyamber: mobil atau pohon? ⚡ Kalau lagi naik motor, kamu neduhnya di mana? Tulis di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #petir #hujan #fisika #fyp
 ```

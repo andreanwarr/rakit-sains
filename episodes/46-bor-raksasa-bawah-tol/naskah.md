@@ -13,7 +13,7 @@ Masalah kedua: lubang di belakangnya. <break time="0.4s" /> Lubang segede itu ng
 
 Masalah ketiga: nggak bisa buru-buru. <break time="0.4s" /> Panjangnya 1.885 meter, <break time="0.4s" /> dan baru tembus setelah 13 bulan. <break time="0.4s" /> Rata-rata cuma sekitar 5 meter sehari. <break time="0.4s" /> Kereta yang nanti lewat situ? <break time="0.4s" /> Kecepatannya ratusan kilometer per jam. <break time="0.8s" />
 
-Mau dibongkar proyek apa lagi? <break time="0.4s" /> Request di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Mau dibongkar proyek apa lagi? <break time="0.4s" /> Request di komentar. <break time="0.4s" /> Berikutnya, jembatan Papua yang dikirim naik kapal. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

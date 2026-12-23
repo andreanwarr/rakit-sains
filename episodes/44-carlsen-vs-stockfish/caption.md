@@ -41,6 +41,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-Magnus Carlsen vs Stockfish ♟️🤖 Kalau Stockfish main tanpa ratu, siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+Magnus Carlsen vs Stockfish ♟️🤖 Kalau Stockfish main tanpa ratu, siapa yang menang? Tulis di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #catur #magnuscarlsen #stockfish #fyp
 ```

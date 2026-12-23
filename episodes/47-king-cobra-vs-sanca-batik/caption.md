@@ -39,6 +39,6 @@ Instagram: @rakit.sains
 ## TikTok
 
 ```
-King cobra vs sanca batik, pernah kejadian dan dua-duanya mati 🐍 Menurut kamu siapa yang menang? Tulis di komentar 👇 Sekarang kamu tahu cara rakitnya.
+King cobra vs sanca batik, pernah kejadian dan dua-duanya mati 🐍 Menurut kamu siapa yang menang? Tulis di komentar 👇 Follow biar nggak ketinggalan. Sekarang kamu tahu cara rakitnya.
 #rakitsains #kingcobra #sancabatik #ular #fyp
 ```

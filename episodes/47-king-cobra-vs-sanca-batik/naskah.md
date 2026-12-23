@@ -13,7 +13,7 @@ Soal pengalaman. <break time="0.4s" /> Makanan utama king cobra itu ular lain. <
 
 Terus yang mati dua-duanya tadi? <break time="0.4s" /> Kata ahli ular, kemungkinan cobranya gigit duluan. <break time="0.4s" /> Tapi dia kelamaan di dekat situ, <break time="0.4s" /> keburu kelilit. <break time="0.4s" /> Cobra mati kecekik, sanca mati kena bisa. <break time="0.8s" />
 
-Jadi kalau ketemu lagi, siapa yang menang? <break time="0.4s" /> King cobra, atau sanca batik? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Jadi kalau ketemu lagi, siapa yang menang? <break time="0.4s" /> King cobra, atau sanca batik? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Berikutnya, Kasparov lawan mesin. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta
