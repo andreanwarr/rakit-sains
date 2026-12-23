@@ -209,20 +209,36 @@ def click_if(page, locator, timeout=1500):
         return False
 
 
-def type_into(page, locator, text, clear=True):
+def _alnum(t):
+    """Huruf & angka saja: emoji, spasi, dan baris baru bisa beda bentuk di tiap editor."""
+    return "".join(c for c in (t or "") if c.isalnum())
+
+
+def type_into(page, locator, text, clear=True, strict=False):
+    """Ketik teks lalu cek hasilnya. Editor kadang memindah kursor ke awal di tengah ketikan
+    (caption kebalik/kepotong), jadi kalau beda diketik ulang, maksimal 3x.
+    strict=True: tetap beda sesudah 3x -> error, supaya caption rusak nggak ikut terposting."""
     el = locator.first
-    el.click()
-    if clear:
-        page.keyboard.press("Control+A")
-        page.keyboard.press("Delete")
-    # ketik per baris supaya baris baru jadi Enter di editor contenteditable
     lines = text.split("\n")
-    for i, ln in enumerate(lines):
-        if ln:
-            page.keyboard.type(ln, delay=5)
-        if i < len(lines) - 1:
-            page.keyboard.press("Shift+Enter")
-    time.sleep(0.5)
+    for attempt in range(3 if clear else 1):
+        el.click()
+        if clear:
+            page.keyboard.press("Control+A")
+            page.keyboard.press("Delete")
+            time.sleep(0.5 + attempt)
+            el.click()
+        # ketik per baris supaya baris baru jadi Enter di editor contenteditable
+        for i, ln in enumerate(lines):
+            if ln:
+                page.keyboard.type(ln, delay=5 + 15 * attempt)
+            if i < len(lines) - 1:
+                page.keyboard.press("Shift+Enter")
+        time.sleep(0.8)
+        if not clear or _alnum(el.inner_text()) == _alnum(text):
+            return
+        log(f"  teks di editor beda dari aslinya, ketik ulang ({attempt + 1}/3)")
+    if strict:
+        raise RuntimeError("caption di editor tetap beda dari aslinya, posting dibatalkan")
 
 
 def wait_text(page, pattern, timeout=120000):

@@ -36,7 +36,8 @@ def tiktok(page, ep, cfg):
     time.sleep(2)
     _tiktok_dismiss(page)  # tur fitur baru sering muncul agak telat
     editor = page.locator('[contenteditable="true"]').first
-    type_into(page, editor, d["caption"] + " ")
+    time.sleep(2)  # TikTok mengisi nama file sebagai caption awal, tunggu selesai
+    type_into(page, editor, d["caption"] + " ", strict=True)
     page.keyboard.press("Escape")  # tutup saran hashtag
 
     cover = ep.file("cover")
