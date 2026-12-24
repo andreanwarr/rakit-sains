@@ -123,6 +123,11 @@ Diisi di `paket.json` bagian `cover`: `tag` (pelat atas), `a` putih dan `b` ambe
 ## 6. Pelajaran dari data (sampai 24 Des 2026)
 - Orang paling banyak pergi di 0–10 detik dan di penutup.
 - Tidak ada jam tayang yang jelas paling bagus. Jangan menukar jadwal hanya karena jam.
-- "Tetap menonton" tinggi tidak otomatis bikin views tinggi (AC 72,9% cuma 203 views, Messi vs Ronaldo 50,8% dapat 951). Jangan menyimpulkan penyebab dari satu angka.
+- **"Tetap menonton" (orang yang tidak langsung swipe) sejalan dengan views.** 40 video YouTube sampai 22 Des: korelasi peringkat 0,68. Fischer 76,2% → 38,9 rb views; AC 16 atau 25 cuma 27,1% → 203 views.
+- Angkanya terus turun: median 60% (14–17 Des) → 54% (18–20) → 48% (21–22) → 43% (23–24 Des), dan views ikut turun dari ±1.400 ke ±200. Sejak 22 Des, video di bawah ±47% rata-rata berhenti di 100–550 views.
+- Yang sudah lewat detik pertama sebetulnya betah (AC: 59% masih menonton di detik 30). Masalahnya di 1–3 detik pertama, bukan di isi.
+- Compare yang menyebut dua nama di kalimat pertama: 59–76%. Yang dibuka "X, <julukan>. Lawannya: Y": 33–48%.
+- Target: minimal 55%. Di bawah 45% = pembukanya harus dibongkar.
+- Catatan: angka `tahan` yang dicatat sebelum 25 Des 2026 sempat kebalik (yang tercatat % melewati). Sudah dibetulkan di `stats.py`.
 - Patokan "tetap menonton" YouTube 10 Des 2026: Whoosh 75%, MRT part 2 71%, part 1 64%, Messi 59%, kapal 58%, pesawat 54%, Ronaldo 45%, Tol MBZ 21% (pembukanya lemah, jangan ditiru). Benda nyata di Indonesia paling kuat.
 - Instagram rata-rata ditonton 28 detik–1:10, Facebook 13–29 detik. Baris crosspost FB+IG di Meta menggabungkan dua platform, jangan dibandingkan dengan baris IG saja.
