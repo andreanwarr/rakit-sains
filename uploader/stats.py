@@ -1,6 +1,7 @@
 """Ambil angka views/likes/komentar dari YouTube Studio, TikTok Studio dan Meta Business Suite
 pakai browser uploader yang sudah login. Hasil: <root>/_stats.json (dibaca dashboard di Studio UI).
 Cuma membaca, tidak mengubah apa pun di akun."""
+import base64
 import json
 import re
 import time
@@ -61,7 +62,8 @@ def youtube(page, cfg):
         date: ((r.querySelector('.tablecell-date')||{}).innerText||'').split('\\n')[0],
         views: ((r.querySelector('.tablecell-views')||{}).innerText||'').trim(),
         likes: ((r.querySelector('.tablecell-likes')||{}).innerText||'').trim(),
-        comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim()}))""")
+        comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim(),
+        vid: (((r.querySelector('a[href*="/video/"]')||{getAttribute(){return ''}}).getAttribute('href')||'').match(/video[/]([\\w-]{11})/)||[])[1]||''}))""")
     # YouTube Studio membagi per halaman (±30 video): klik "berikutnya" sampai habis.
     for _ in range(20):
         nxt = page.locator("#navigate-after")
@@ -80,13 +82,14 @@ def youtube(page, cfg):
             date: ((r.querySelector('.tablecell-date')||{}).innerText||'').split('\\n')[0],
             views: ((r.querySelector('.tablecell-views')||{}).innerText||'').trim(),
             likes: ((r.querySelector('.tablecell-likes')||{}).innerText||'').trim(),
-            comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim()}))""")
+            comments: ((r.querySelector('.tablecell-comments')||{}).innerText||'').trim(),
+        vid: (((r.querySelector('a[href*="/video/"]')||{getAttribute(){return ''}}).getAttribute('href')||'').match(/video[/]([\\w-]{11})/)||[])[1]||''}))""")
     out = []
     for r in rows:
         if r["vis"].lower().startswith(("draf", "draft")):
             continue
         out.append({"title": r["title"].strip(), "date": r["date"], "views": num(r["views"]),
-                    "likes": num(r["likes"]), "comments": num(r["comments"])})
+                    "likes": num(r["likes"]), "comments": num(r["comments"]), "vid": r.get("vid", "")})
     return out
 
 
@@ -102,7 +105,7 @@ def tiktok(page, cfg):
         const sel = '{sel}', seen = new Map();
         const grab = () => {{ let n = 0; document.querySelectorAll(sel).forEach(r => {{
             const c = r.innerText.split('\\n').filter(Boolean);
-            if (c.length >= 7 && /^\\d+:\\d\\d$/.test(c[0])) {{ const k = c[2] + '|' + c[1].slice(0, 40); if (!seen.has(k)) {{ seen.set(k, c); n++; }} }} }}); return n; }};
+            if (c.length >= 7 && /^\\d+:\\d\\d$/.test(c[0])) {{ const k = c[2] + '|' + c[1].slice(0, 40), im = (r.querySelector('img')||{{}}).src || ''; if (!seen.has(k)) {{ seen.set(k, [c, im]); n++; }} else if (im) seen.get(k)[1] = im; }} }}); return n; }};
         const scroller = () => {{ let e = document.querySelector(sel); while (e && e !== document.body) {{
             const cs = getComputedStyle(e); if (e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(cs.overflowY)) return e; e = e.parentElement; }}
             return null; }};
@@ -119,11 +122,11 @@ def tiktok(page, cfg):
     log(f"  tiktok: {len(rows['rows'])} video terbaca")
     rows = rows["rows"]
     out = []
-    for c in rows:
+    for c, img in rows:
         # [durasi, caption, tanggal, privasi, views, likes, komentar]
         if len(c) < 7 or not re.match(r"^\d+:\d\d$", c[0]):
             continue
-        out.append({"title": c[1].strip(), "date": c[2], "views": num(c[-3]), "likes": num(c[-2]), "comments": num(c[-1])})
+        out.append({"title": c[1].strip(), "date": c[2], "views": num(c[-3]), "likes": num(c[-2]), "comments": num(c[-1]), "_img": img})
     return out
 
 
@@ -144,13 +147,14 @@ def meta(page, cfg):
             await new Promise(r => setTimeout(r, 1200));
             const n = document.querySelectorAll('[role="row"]').length; still = n === last ? still + 1 : 0; last = n;
         }
-        return [...document.querySelectorAll('[role="row"]')].map(r => r.innerText.split('\\n').filter(s => s && s !== '\\u200b'));
+        return [...document.querySelectorAll('[role="row"]')].map(r => [r.innerText.split('\\n').filter(s => s && s !== '\\u200b'),
+            ([...r.querySelectorAll('img')].map(i => i.src).find(u => /cdninstagram|fbcdn/.test(u) && !/static\\./.test(u)) || '')]);
     }""")
     log(f"  meta: {max(0, len(rows) - 1)} baris dimuat")
     out = []
     date_re = re.compile(r"^\d{1,2} \w+( \d{4})? \d{1,2}:\d\d$")
     # kolom dibaca dari judul tabel (urutan kolom MBS bisa berubah)
-    head = rows[0] if rows else []
+    head = rows[0][0] if rows else []
     col = {h.strip().lower(): i - 2 for i, h in enumerate(head) if i >= 2}
     def ci(*names, d=None):
         for n in names:
@@ -159,7 +163,7 @@ def meta(page, cfg):
                     return i
         return d
     iv, il, ic, ish = ci("tayangan", d=0), ci("suka", d=4), ci("komentar", d=5), ci("berbagi", d=6)
-    for c in rows[1:]:
+    for c, img in rows[1:]:
         di = next((i for i, x in enumerate(c) if date_re.match(x)), None)
         if di is None or len(c) < 3 or c[1].lower().startswith("cerita"):
             continue  # story tidak dihitung
@@ -170,7 +174,7 @@ def meta(page, cfg):
         # kolom: tayangan, jangkauan, pemirsa, interaksi, suka, komentar, berbagi, ...
         g = lambda i: num(v[i]) if len(v) > i else None
         where = "FB+IG" if "Dicrossposting" in acct else ("IG" if "rakit.sains" in acct and "Rakit Sains" not in acct else "FB")
-        out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(iv), "likes": g(il), "comments": g(ic), "shares": g(ish)})
+        out.append({"title": c[0].strip(), "date": c[di], "where": where, "views": g(iv), "likes": g(il), "comments": g(ic), "shares": g(ish), "_img": img})
     uniq = {}
     for x in out:  # baris yang sama bisa muncul dua kali saat tabel dimuat ulang
         uniq.setdefault((x["title"], x["date"], x["where"]), x)
@@ -258,6 +262,41 @@ def _growth(root, acc):
     return h
 
 
+def _thumbs(ctx, page, res, old):
+    """Gambar kecil buat video teratas tiap platform. Alamat gambar TikTok/Meta kedaluwarsa, jadi disimpan langsung
+    (72x128, ±4 KB) di _stats.json. Dipakai dashboard kalau videonya nggak punya cover di folder Studio."""
+    lama = {}
+    for k, L in (old.get("platforms") or {}).items():
+        for x in L:
+            if x.get("thumb"):
+                lama[(k, x.get("where"), x["title"][:40])] = x["thumb"]
+    siap = False
+    for k, L in res["platforms"].items():
+        for w in {x.get("where") for x in L}:
+            for x in sorted((x for x in L if x.get("where") == w), key=lambda x: -(x.get("views") or 0))[:3]:
+                t = lama.get((k, w, x["title"][:40]))
+                url = x.get("_img") or (f"https://i.ytimg.com/vi/{x['vid']}/hqdefault.jpg" if x.get("vid") else "")
+                if not t and url:
+                    try:
+                        r = ctx.request.get(url, timeout=15000)
+                        if not r.ok:
+                            continue
+                        if not siap:
+                            page.goto("about:blank")
+                            siap = True
+                        src = "data:image/jpeg;base64," + base64.b64encode(r.body()).decode()
+                        t = page.evaluate("""async u => { const i = new Image(); i.src = u; await i.decode();
+                            const W = 72, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H;
+                            const s = Math.max(W / i.width, H / i.height), w = i.width * s, h = i.height * s;
+                            c.getContext('2d').drawImage(i, (W - w) / 2, (H - h) / 2, w, h); return c.toDataURL('image/jpeg', .8); }""", src)
+                    except Exception as e:
+                        log(f"  gambar {k}: dilewati ({str(e).splitlines()[0][:80]})")
+                if t:
+                    x["thumb"] = t
+        for x in L:
+            x.pop("_img", None)
+
+
 def collect(ctx, cfg, root):
     path = root / "_stats.json"
     try:
@@ -282,6 +321,13 @@ def collect(ctx, cfg, root):
             # pakai angka lama kalau ada, biar dashboard nggak kosong
             if name in old.get("platforms", {}):
                 res["platforms"][name] = old["platforms"][name]
+    try:
+        _thumbs(ctx, page, res, old)
+    except Exception as e:
+        log(f"statistik gambar: dilewati ({str(e).splitlines()[0][:100]})")
+        for L in res["platforms"].values():
+            for x in L:
+                x.pop("_img", None)
     try:
         acc, aerr = accounts(page, cfg)
         res["accounts"] = {**old.get("accounts", {}), **acc}   # yang gagal dibaca pakai angka terakhir
