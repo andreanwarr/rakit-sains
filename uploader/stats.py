@@ -309,8 +309,8 @@ def _persen(txt):
     return v if v is not None and v <= 100 else None
 
 
-def _retensi(page, res, old, root, maks=6):
-    """% 'tetap menonton' per video YouTube. Paling banyak 6 video sekali jalan supaya nggak lama;
+def _retensi(page, res, old, root, maks=10):
+    """% 'tetap menonton' per video YouTube. Paling banyak 10 video sekali jalan supaya nggak lama;
     yang belum punya angka didahulukan, video < 7 hari diperbarui tiap 20 jam. Cuma membaca."""
     L = res["platforms"].get("youtube") or []
     lama = {x.get("vid"): x for x in old.get("platforms", {}).get("youtube", []) if x.get("vid")}
