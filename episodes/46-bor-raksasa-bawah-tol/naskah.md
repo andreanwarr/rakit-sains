@@ -1,4 +1,4 @@
-# 46 Bor Raksasa di Bawah Tol (Infrastruktur, tayang Sel 29 Des, 20.00 WIB)
+# 46 Bor Raksasa di Bawah Tol (Infrastruktur, tayang Min 27 Des, 19.00 WIB)
 
 Suara: Angga.
 

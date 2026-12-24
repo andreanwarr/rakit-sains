@@ -1,4 +1,5 @@
 /* ===== 44 Carlsen vs Stockfish ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -33,3 +34,4 @@ Object.assign(RENDER,{duel:rDuel,rate:rRate,hit:rHit,salah:rSalah,nyali:rNyali})
 slam('#x0',0.,B.kuat-.25,.05);say('#x1',B.kuat,B.pilih-.25);slam('#x2',B.pilih,B.rate-.25);say('#x3',B.rate,B.selisih-.25);slam('#x4',B.selisih,B.hit-.25);say('#x5',B.hit,B.dia-.25);say('#x6',B.dia,B.p1-.25);slam('#x7',B.p1,B.salah-.25);say('#x8',B.salah,B.y97-.25);say('#x9',B.y97,B.nyali-.25);say('#x10',B.nyali,B.aneh-.25);say('#x11',B.aneh,B.gaya-.25);say('#x12',B.gaya,B.ratu-.25);slam('#x13',B.ratu,B.q-.25);slam('#x14',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);PA(g,'M-40 40 L40 40 L30 -10 L-30 -10 Z',MNT);C(g,0,-34,26,MNT);return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

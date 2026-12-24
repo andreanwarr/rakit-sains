@@ -1,4 +1,4 @@
-# 47 King Cobra vs Sanca Batik (Compare, tayang Rab 30 Des, 12.00 WIB)
+# 47 King Cobra vs Sanca Batik (Compare, tayang Sen 28 Des, 12.00 WIB)
 
 Suara: Angga.
 

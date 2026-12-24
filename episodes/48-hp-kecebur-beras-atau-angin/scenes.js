@@ -1,4 +1,5 @@
 /* ===== 48 HP Kecebur: Beras atau Angin ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -33,3 +34,4 @@ Object.assign(RENDER,{open:rOpen,tes:rTes,ken:rKen,risk:rRisk,cara:rCara});
 slam('#x0',0.,B.pilih-.25,.05);slam('#x1',B.pilih,B.apple-.25);slam('#x2',B.apple,B.r1-.25);say('#x3',B.r1,B.buncit-.25);slam('#x4',B.buncit,B.menang-.25);say('#x5',B.menang,B.ken-.25);say('#x6',B.ken,B.angin-.25);say('#x7',B.angin,B.r2-.25);say('#x8',B.r2,B.hair-.25);slam('#x9',B.hair,B.jadi-.25);slam('#x10',B.jadi,B.cabut-.25);say('#x11',B.cabut,B.tepuk-.25);say('#x12',B.tepuk,B.taruh-.25);say('#x13',B.taruh,B.q-.25);slam('#x14',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);B4(g,-30,-60,60,110,'#1a2734',{rx:10,stroke:'#c9d3dc','stroke-width':6});B4(g,-22,-50,44,88,MNT,{rx:5});return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

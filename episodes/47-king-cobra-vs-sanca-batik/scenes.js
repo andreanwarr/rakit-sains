@@ -1,4 +1,5 @@
 /* ===== 47 King Cobra vs Sanca Batik ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -30,3 +31,4 @@ Object.assign(RENDER,{lawan:rLawan,ukur:rUkur,senj:rSenj,makan:rMakan,mati:rMati
 slam('#x0',0.,B.nyata-.25,.05);slam('#x1',B.nyata,B.mati2-.25);slam('#x2',B.mati2,B.pilih-.25);slam('#x3',B.pilih,B.r1-.25);say('#x4',B.r1,B.cob1-.25);say('#x5',B.cob1,B.p1-.25);slam('#x6',B.p1,B.r2-.25);say('#x7',B.r2,B.gigit-.25);slam('#x8',B.gigit,B.p2-.25);slam('#x9',B.p2,B.r3-.25);say('#x10',B.r3,B.bukan-.25);say('#x11',B.bukan,B.siang-.25);slam('#x12',B.siang,B.terus-.25);say('#x13',B.terus,B.dua-.25);slam('#x14',B.dua,B.q-.25);slam('#x15',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);LN(g,'M-120 40 C-70 0 -30 60 10 20 C30 0 30 -30 40 -50',COB,24);S('ellipse',{cx:56,cy:-58,rx:26,ry:16,fill:COB},g);return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

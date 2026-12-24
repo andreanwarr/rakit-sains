@@ -1,4 +1,4 @@
-# 41 — Jordan vs LeBron (adu "siapa yang menang?", tayang Sen 28 Des, 12:00)
+# 41 — Jordan vs LeBron (adu "siapa yang menang?", tayang Rab 30 Des, 12.00 WIB)
 
 Suara: Angga. Perbandingan, ditutup ajakan komentar.
 

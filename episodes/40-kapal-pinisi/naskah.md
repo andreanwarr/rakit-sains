@@ -1,4 +1,4 @@
-# 40 — Kapal Pinisi (infrastruktur masalah→solusi, tayang Min 27 Des, 19:00)
+# 40 — Kapal Pinisi (infrastruktur masalah→solusi, tayang Sel 29 Des, 20.00 WIB)
 
 Suara: Angga. Masalah→solusi, ditutup request di komentar.
 

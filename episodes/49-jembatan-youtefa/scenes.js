@@ -1,4 +1,5 @@
 /* ===== 49 Jembatan Youtefa ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -30,3 +31,4 @@ tag(1,B.m1,B.gal,B.m2-.3);tag(2,B.m2,B.utuh,B.m3-.3);tag(3,B.m3,B.tarik,B.skr-.3
 slam('#x0',0.,B.kirim-.25,.05);slam('#x1',B.kirim,B.udah-.25);slam('#x2',B.udah,B.nama-.25);say('#x3',B.nama,B.ken-.25);say('#x4',B.ken,B.m1-.25);say('#x5',B.leng,B.gal-.25);say('#x6',B.gal,B.m2-.25);say('#x7',B.ton,B.utuh-.25);say('#x8',B.utuh,B.hari-.25);slam('#x9',B.hari,B.m3-.25);say('#x10',B.tarik,B.minggu-.25);say('#x11',B.minggu,B.skr-.25);say('#x12',B.skr,B.q-.25);slam('#x13',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);PA(g,'M-90 0 L90 0 L70 40 L-74 40 Z',INK);LN(g,'M-60 -6 Q0 -80 60 -6 Z',MRH,10);return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

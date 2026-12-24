@@ -1,4 +1,4 @@
-# 36 — Pele vs Maradona (adu "siapa yang menang?", tayang Sab 26 Des, 12:00)
+# 36 — Pele vs Maradona (adu "siapa yang menang?", tayang Sel 29 Des, 12.00 WIB)
 
 Suara: Angga. Perbandingan, ditutup ajakan komentar.
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """MP3 VO -> episode siap upload, tanpa campur tangan.
 
-  python scripts/auto_episode.py episodes/03-fischer-carlsen vo.mp3 "03 Fischer vs Carlsen" [--jobs 2]
+  python scripts/auto_episode.py episodes/47-king-cobra-vs-sanca-batik vo.mp3 [--jobs 2]
+  (nama file keluaran diambil dari "video" di upload.json, atau tulis sendiri setelah vo.mp3)
 
 Syarat folder episode: naskah.md (naskah dalam code block), beats.txt, config.js/views/ui/scenes yang
 memakai B.<kunci>. Langkah: salin VO -> transcript (deteksi diam) -> beats -> subtitle -> render ->
@@ -10,7 +11,7 @@ versi FB (≤ ~9,5 MB) -> teaser story 18 dtk -> cover. Hasil di episodes/<ep>/k
 import argparse, json, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ap = argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('mp3'); ap.add_argument('nama')
+ap = argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('mp3'); ap.add_argument('nama', nargs='?')
 ap.add_argument('--jobs', type=int, default=2)
 a = ap.parse_args()
 ep = pathlib.Path(a.ep).resolve(); py = sys.executable
@@ -18,7 +19,10 @@ if not (ep / 'beats.txt').exists() or 'B.' not in (ep / 'scenes.js').read_text()
     sys.exit('Adegan episode ini belum dibuat (belum ada beats.txt / scenes.js masih template). Video tidak dirender.')
 run = lambda *c: subprocess.run([str(x) for x in c], check=True, cwd=ROOT)
 
-shutil.copy(a.mp3, ep / 'vo.mp3')
+if not a.nama:
+    a.nama = json.loads((ep / 'upload.json').read_text(encoding='utf-8'))['video'][:-4]
+if pathlib.Path(a.mp3).resolve() != ep / 'vo.mp3':
+    shutil.copy(a.mp3, ep / 'vo.mp3')
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', ep / 'vo.mp3'],
                            capture_output=True, text=True, check=True).stdout)
 print(f'VO {dur:.2f} dtk')

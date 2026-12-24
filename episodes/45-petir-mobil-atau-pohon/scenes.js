@@ -1,4 +1,5 @@
 /* ===== 45 Petir Mobil atau Pohon ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -32,3 +33,4 @@ Object.assign(RENDER,{open:rOpen,tree:rTree,car:rCar,aman:rAman});
 slam('#x0',0.,B.pilih-.25,.05);slam('#x1',B.pilih,B.salah-.25);slam('#x2',B.salah,B.pohon-.25);say('#x3',B.pohon,B.nyebar-.25);say('#x4',B.nyebar,B.korban-.25);slam('#x5',B.korban,B.mobil-.25);say('#x6',B.mobil,B.tembus-.25);slam('#x7',B.tembus,B.badan-.25);say('#x8',B.badan,B.syarat-.25);say('#x9',B.syarat,B.aman-.25);say('#x10',B.aman,B.q-.25);slam('#x11',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);PA(g,'M-10 -70 L40 -70 L10 -20 L46 -20 L-26 60 L-2 0 L-36 0 Z',AMB);return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

@@ -1,4 +1,4 @@
-# 44 Carlsen vs Stockfish (Compare, tayang Sel 29 Des, 12.00 WIB)
+# 44 Carlsen vs Stockfish (Compare, tayang Sab 26 Des, 12.00 WIB)
 
 Suara: Angga.
 

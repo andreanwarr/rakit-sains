@@ -1,4 +1,5 @@
 /* ===== 46 Bor Raksasa di Bawah Tol ===== */
+{
 const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
 function show(e,o){e.setAttribute('opacity',clamp(o));}
 const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
@@ -25,3 +26,4 @@ tag(1,B.m1,B.muka,B.m2-.3);tag(2,B.m2,B.cincin,B.m3-.3);tag(3,B.m3,B.rata,B.q-.3
 slam('#x0',0.,B.tol-.25,.05);slam('#x1',B.tol,B.mobil-.25);say('#x2',B.mobil,B.ini-.25);say('#x3',B.ini,B.dia-.25);say('#x4',B.dia,B.kok-.25);slam('#x5',B.kok,B.m1-.25);say('#x6',B.gali,B.muka-.25);say('#x7',B.muka,B.m2-.25);say('#x8',B.lub,B.cincin-.25);say('#x9',B.cincin,B.jadi-.25);say('#x10',B.jadi,B.m3-.25);say('#x11',B.panjang,B.rata-.25);say('#x12',B.rata,B.kereta-.25);slam('#x13',B.kereta,B.q-.25);slam('#x14',B.q,B.fol-.25);
 pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
 endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);C(g,0,0,54,'#c9d3dc',{stroke:AMB,'stroke-width':10});B4(g,-6,-46,12,92,RED);B4(g,-46,-6,92,12,RED);return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

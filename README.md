@@ -1,5 +1,7 @@
 # Rakit Sains
 
+> **AI/agent: mulai dari [`AGENTS.md`](AGENTS.md).** Cara bikin video ada di [`docs/PANDUAN-VIDEO.md`](docs/PANDUAN-VIDEO.md), upload dan jadwal di [`docs/OPERASIONAL.md`](docs/OPERASIONAL.md).
+
 Mesin video explainer untuk channel **Rakit Sains** (YouTube [@rakit_sains](https://youtube.com/@rakit_sains) · Instagram [@rakit.sains](https://instagram.com/rakit.sains)).
 Format 9:16 untuk Shorts, Reels, dan FB. Alurnya rantai **masalah → solusi**, narasi dari ElevenLabs, subtitle karaoke, lalu ending bermerek.
 
@@ -26,7 +28,8 @@ episodes/
     naskah.md     naskah ElevenLabs (dengan <break>)
     caption.md    caption IG + judul/deskripsi/tag YouTube
     thumbnail.html, vo.mp3, transcript.json, subs.json
-scripts/          build, transcribe, subs, snap, render, music (VO + musik + ducking), music_gen, thumbnail, logo
+scripts/          paket, adegan (+ adegan_lib), cek, auto_episode, qc; di bawahnya align, beats, subs, build, snap, render, music, thumbnail
+docs/             PANDUAN-VIDEO.md, OPERASIONAL.md
 ```
 
 ## Persiapan (sekali)
@@ -40,29 +43,17 @@ pip install -r requirements.txt
 
 ## Bikin episode baru
 
-1. **Naskah**: salin `episodes/_template` ke `episodes/02-nama-topik`, lalu tulis `naskah.md`. Ikuti aturan di `brand/brand.md`.
-2. **VO**: generate di ElevenLabs (suara Angga), lalu simpan sebagai `vo.mp3` di folder episode.
-3. **Transkrip & subtitle**:
-   ```bash
-   python scripts/transcribe.py episodes/02-x/vo.mp3 episodes/02-x/transcript.json
-   python scripts/subs.py episodes/02-x/transcript.json episodes/02-x/subs.json
-   ```
-   Cek ejaan di subtitle. Kalau ada salah dengar, tambahkan ke `brand/ejaan.json`, lalu jalankan ulang.
-4. **Adegan**: tulis `views.html`, `ui.html`, dan `scenes.js`, lalu atur `config.js`. Pakai waktu per kata dari `transcript.json` supaya animasi pas dengan VO. `episodes/01-whoosh` bisa dijadikan contoh lengkap.
-5. **Cek**:
-   ```bash
-   python scripts/build.py episodes/02-x                 # out/index.html, buka di browser
-   # buka out/index.html?debug=1 untuk scrub timeline
-   python scripts/build.py episodes/02-x --novo
-   node scripts/snap.mjs episodes/02-x/out/index_novo.html snaps 3 12.5 30
-   python scripts/sheet.py snaps                          # lembar kontak
-   ```
-6. **Render & thumbnail**:
-   ```bash
-   python scripts/render.py episodes/02-x --jobs 4       # out/02-x.mp4
-   python scripts/thumbnail.py episodes/02-x             # out/thumbnail.png
-   ```
-7. **Caption**: tulis `caption.md` untuk IG dan YouTube. Formatnya ikuti `episodes/01-whoosh/caption.md`.
+```bash
+mkdir episodes/62-nama-topik                      # isi paket.json dan adegan.py, tiru episode 47
+python scripts/paket.py  episodes/62-nama-topik   # naskah, caption, jadwal, sampul
+# generate VO dari naskah.md, simpan sebagai episodes/62-nama-topik/vo.mp3
+python scripts/adegan.py episodes/62-nama-topik   # adegan dari adegan.py
+python scripts/cek.py    episodes/62-nama-topik   # lembar frame, lihat dan betulkan
+python scripts/auto_episode.py episodes/62-nama-topik episodes/62-nama-topik/vo.mp3
+python scripts/qc.py     episodes/62-nama-topik   # cek MP4 jadi
+```
+
+Episode 01–43 dibuat dengan cara lama (scenes.js ditulis tangan). Episode 44 ke atas memakai alur ini.
 
 ## Konsep penting
 
