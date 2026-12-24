@@ -202,8 +202,8 @@ def _after(txt, label, flags=re.I):
 
 
 def _hours(txt):
-    m = re.search(r"Waktu tonton \(jam\)\s*\n+\s*([\d.]*\d(?:,\d+)?)", txt)
-    return float(m.group(1).replace(".", "").replace(",", ".")) if m else None
+    m = re.search(r"Waktu tonton \(jam\)\s*\n+\s*([\d.]*\d(?:,\d+)?)\s*(rb|jt)?", txt)   # "1,0 rb" = 1000 jam
+    return float(m.group(1).replace(".", "").replace(",", ".")) * {"rb": 1e3, "jt": 1e6}.get(m.group(2), 1) if m else None
 
 
 def accounts(page, cfg):
@@ -302,9 +302,12 @@ RET_LABEL = r"(?:Tetap menonton|Penonton yang tetap menonton|Dilihat \(vs\. di-?
 
 
 def _persen(txt):
-    """'Tetap menonton\\n76,2%' (atau angkanya duluan) -> 76.2"""
-    m = re.search(RET_LABEL + r"[^%]{0,80}?(\d{1,3}(?:[.,]\d+)?)\s*%", txt, re.I | re.S) \
-        or re.search(r"(\d{1,3}(?:[.,]\d+)?)\s*%\s*" + RET_LABEL, txt, re.I)
+    """Kartu YouTube: '27,1%\\nTetap menonton\\n72,9%\\nMelewati'. Angkanya ADA DI ATAS label.
+    Dulu yang diambil angka di bawahnya (yang melewati), jadi kebalik. Label duluan cuma cadangan."""
+    n = r"(\d{1,3}(?:[.,]\d+)?)\s*%"
+    m = re.search(n + r"\s*" + RET_LABEL, txt, re.I)
+    if not m and not re.search(r"Melewati|Swiped away", txt, re.I):
+        m = re.search(RET_LABEL + r"\s*" + n, txt, re.I)
     v = float(m.group(1).replace(",", ".")) if m else None
     return v if v is not None and v <= 100 else None
 
@@ -321,6 +324,9 @@ def _retensi(page, res, old, root, maks=10):
         for k in ("tahan", "tahan_at"):
             if o.get(k) is not None:
                 x[k] = o[k]
+        if x.get("tahan") is not None and o.get("tahan_v") != 2:   # data sebelum 25 Des 2026 = % melewati
+            x["tahan"] = round(100 - x["tahan"], 1)
+        x["tahan_v"] = 2
         if not x.get("vid") or (x.get("views") or 0) < 30:
             continue
         umur = t - (x.get("tahan_at") or 0)
