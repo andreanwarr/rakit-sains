@@ -72,6 +72,18 @@ def tiktok(page, ep, cfg):
     return f"dijadwalkan {st.strftime('%d/%m %H:%M')}" if st else "tayang"
 
 
+TT_BULAN = ["jan", "feb", "mar", "apr", "ma[yi]", "jun", "jul", "a[ug]u|aug", "sep", "o[ck]t", "nov", "de[cs]"]
+
+
+def _tt_tgl_sama(v, st):
+    """'1 Jan 2027' / 'Jan 1, 2027' / '2027-01-01' harus persis hari, bulan, dan tahunnya."""
+    v = v.lower()
+    if re.fullmatch(r"\s*\d{4}-\d{2}-\d{2}\s*", v):
+        return v.strip() == st.strftime("%Y-%m-%d")
+    ang = [int(x) for x in re.findall(r"\d+", v)]
+    return ":" not in v and st.year in ang and st.day in ang and bool(re.search(TT_BULAN[st.month - 1], v))
+
+
 def _tiktok_schedule(page, st):
     """Pilih 'Jadwalkan', lalu tanggal (DatePicker) dan jam/menit (TimePicker, menit kelipatan 5)."""
     page.locator('input[value="schedule"]').first.evaluate("e => e.click()")
@@ -82,24 +94,45 @@ def _tiktok_schedule(page, st):
     # tanggal
     pick.locator(".Picker__value").nth(0).click()
     time.sleep(0.8)
-    ok = page.evaluate("""([y, m, d]) => {
-        const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-        const MID = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
-        const hdr = document.querySelector('.DatePicker__header'); if (!hdr) return 'no header';
-        const txt = hdr.innerText.toLowerCase();
-        const yy = +(txt.match(/\\d{4}/) || [0])[0];
-        let mm = MON.findIndex(x => txt.includes(x)); if (mm < 0) mm = MID.findIndex(x => txt.includes(x));
-        const diff = (y - yy) * 12 + (m - 1 - mm);
-        const btns = [...hdr.querySelectorAll('*')].filter(e => e.children.length === 0 || e.tagName === 'svg').map(e => e.closest('[role=button],button,span,div'));
-        const next = hdr.lastElementChild;
-        for (let i = 0; i < diff; i++) next.click();
+    # Bulan dipindah satu-satu dan ditunggu sampai judul kalendernya benar-benar ganti,
+    # baru tanggalnya diklik (kalau langsung, yang keklik masih kalender bulan lama).
+    baca = """() => { const h = document.querySelector('.DatePicker__header'); return h ? h.innerText.toLowerCase() : ''; }"""
+
+    def bulan():
+        t = page.evaluate(baca)
+        yy = re.search(r"\d{4}", t)
+        for i, nm in enumerate(TT_BULAN):
+            if re.search(nm, t):
+                return (int(yy.group(0)) if yy else 0) * 12 + i
+        raise RuntimeError(f"tiktok: judul kalender tidak kebaca ({t[:40]!r})")
+
+    target = st.year * 12 + st.month - 1
+    for _ in range(14):
+        kini = bulan()
+        if kini >= target:
+            break
+        for cara in range(3):   # tombol 'berikutnya' = elemen paling kanan di header
+            page.evaluate("""(cara) => {
+                const h = document.querySelector('.DatePicker__header'), x = h.lastElementChild;
+                const s = [x, x.querySelector('svg') || x, [...h.querySelectorAll('svg,button,[role=button]')].pop() || x][cara];
+                for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+                    if (t === 'click' || cara) s.dispatchEvent(new MouseEvent(t, {bubbles: true, cancelable: true, view: window}));
+            }""", cara)
+            time.sleep(0.7)
+            if bulan() != kini:
+                break
+        else:
+            raise RuntimeError("tiktok: kalender tidak mau pindah bulan")
+    if bulan() != target:
+        raise RuntimeError("tiktok: bulan di kalender tidak pas")
+    ok = page.evaluate("""(d) => {
         const cells = [...document.querySelectorAll('.DatePicker__dayCell')];
         const first = cells.findIndex(c => c.innerText.trim() === '1');
         const cell = cells[first + d - 1];
         if (!cell || cell.innerText.trim() !== String(d)) return 'no cell';
         (cell.querySelector('.DatePicker__day') || cell).click();
         return 'ok';
-    }""", [st.year, st.month, st.day])
+    }""", st.day)
     if ok != "ok":
         raise RuntimeError(f"tiktok: gagal pilih tanggal ({ok})")
     time.sleep(0.8)
@@ -114,8 +147,8 @@ def _tiktok_schedule(page, st):
     page.keyboard.press("Escape")
     vals = pick.locator(".Picker__value").all_inner_texts()
     want = f"{st.hour:02d}:{st.minute // 5 * 5:02d}"
-    if not any(want in v for v in vals) or not any(str(st.day) in v for v in vals):
-        raise RuntimeError(f"tiktok: jadwal tidak terpasang (terbaca {vals}, mau {st.day} {want})")
+    if not any(want in v for v in vals) or not any(_tt_tgl_sama(v, st) for v in vals):
+        raise RuntimeError(f"tiktok: jadwal tidak terpasang (terbaca {vals}, mau {st:%Y-%m-%d} {want})")
     log(f"  tiktok: dijadwalkan {vals}")
 
 
