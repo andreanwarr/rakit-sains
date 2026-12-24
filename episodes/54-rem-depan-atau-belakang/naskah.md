@@ -3,19 +3,15 @@
 Suara: Angga.
 
 ```
-Naik motor, tiba-tiba ada orang nyebrang. <break time="0.4s" /> Rem depan, atau rem belakang? <break time="0.4s" /> Beda pilihannya, 26 meter. <break time="0.8s" />
+Naik motor, tiba-tiba ada orang nyebrang. <break time="0.2s" /> Rem depan, atau rem belakang? <break time="0.2s" /> Beda pilihannya, 26 meter. <break time="0.4s" />
 
-Kita pakai angka dari buku panduan motor di Amerika. <break time="0.4s" /> Kecepatannya sama, cuma remnya yang beda. <break time="0.8s" />
+Rem belakang doang, <break time="0.4s" /> baru berhenti setelah 55 meter. <break time="0.4s" /> Rem depan doang, 40 meter. <break time="0.4s" /> Dua-duanya bareng, cuma 29 meter. <break time="0.6s" />
 
-Rem belakang doang, <break time="0.4s" /> baru berhenti setelah 55 meter. <break time="0.4s" /> Rem depan doang, 40 meter. <break time="0.4s" /> Dua-duanya bareng, <break time="0.4s" /> cuma 29 meter. <break time="0.8s" />
+Kenapa rem depan lebih kuat? <break time="0.4s" /> Pas ngerem, badan motor kedorong ke depan. <break time="0.4s" /> Ban depan makin nempel ke aspal. <break time="0.6s" />
 
-Kenapa rem depan lebih kuat? <break time="0.4s" /> Pas ngerem, badan motor kedorong ke depan. <break time="0.4s" /> Ban depan makin nempel ke aspal, <break time="0.4s" /> ban belakang malah keangkat. <break time="0.4s" /> Makanya 70 persen tenaga ngerem ada di depan. <break time="0.8s" />
+Tapi jangan disentak. <break time="0.4s" /> Dua rem bareng, ditarik bertahap. <break time="0.6s" />
 
-Terus kenapa banyak yang takut rem depan? <break time="0.4s" /> Karena nariknya kaget. <break time="0.4s" /> Ban ngunci, motor jatuh. <break time="0.4s" /> Apalagi pas jalan basah. <break time="0.8s" />
-
-Jadi caranya, <break time="0.4s" /> dua rem bareng, <break time="0.4s" /> ditarik bertahap, bukan disentak. <break time="0.8s" />
-
-Kamu biasanya ngerem pakai yang mana? <break time="0.4s" /> Jujur di komentar. <break time="0.4s" /> Berikutnya, lift jatuh: lompat atau tiduran? <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Kamu biasanya ngerem pakai yang mana? <break time="0.4s" /> Jujur di komentar. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

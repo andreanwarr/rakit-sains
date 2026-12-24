@@ -1,0 +1,19 @@
+open | Petir nyamber
+pilih | Diem di mobil
+salah | Salah pilih
+pohon | Pohon dulu
+tinggi | Petir seringnya
+nyebar | Begitu kesamber
+korban | Neduh di pohon
+mobil | Sekarang mobil
+ban | Banyak yang ngira
+tembus | Petir udah nembus
+badan | Yang ngelindungin
+syarat | Syaratnya
+aman | Paling aman
+tunggu | dan tunggu
+q | Nah kalau
+kom | Tulis di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

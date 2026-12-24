@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Di Waduk Jatiluhur ada menara raksasa, <break time="0.4s" /> lebarnya 90 meter, <break time="0.4s" /> dan tugasnya nelen air. <break time="0.4s" /> Sampai 3.000 meter kubik tiap detik. <break time="0.8s" />
+Di Waduk Jatiluhur ada menara raksasa, <break time="0.2s" /> lebarnya 90 meter, <break time="0.2s" /> dan tugasnya nelen air. <break time="0.2s" /> Sampai 3.000 meter kubik tiap detik. <break time="0.4s" />
 
 Itu lebih dari satu kolam renang olimpiade, <break time="0.4s" /> habis dalam sedetik. <break time="0.4s" /> Buat apa? <break time="0.8s" />
 

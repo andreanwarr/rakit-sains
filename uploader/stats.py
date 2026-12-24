@@ -297,6 +297,54 @@ def _thumbs(ctx, page, res, old):
             x.pop("_img", None)
 
 
+YT_RET = "https://studio.youtube.com/video/{vid}/analytics/{tab}"
+RET_LABEL = r"(?:Tetap menonton|Penonton yang tetap menonton|Dilihat \(vs\. di-?swipe\)|Stayed to watch|Viewed \(vs\. swiped away\))"
+
+
+def _persen(txt):
+    """'Tetap menonton\\n76,2%' (atau angkanya duluan) -> 76.2"""
+    m = re.search(RET_LABEL + r"[^%]{0,80}?(\d{1,3}(?:[.,]\d+)?)\s*%", txt, re.I | re.S) \
+        or re.search(r"(\d{1,3}(?:[.,]\d+)?)\s*%\s*" + RET_LABEL, txt, re.I)
+    v = float(m.group(1).replace(",", ".")) if m else None
+    return v if v is not None and v <= 100 else None
+
+
+def _retensi(page, res, old, root, maks=6):
+    """% 'tetap menonton' per video YouTube. Paling banyak 6 video sekali jalan supaya nggak lama;
+    yang belum punya angka didahulukan, video < 7 hari diperbarui tiap 20 jam. Cuma membaca."""
+    L = res["platforms"].get("youtube") or []
+    lama = {x.get("vid"): x for x in old.get("platforms", {}).get("youtube", []) if x.get("vid")}
+    t = time.time()
+    antre = []
+    for i, x in enumerate(L):
+        o = lama.get(x.get("vid"), {})
+        for k in ("tahan", "tahan_at"):
+            if o.get(k) is not None:
+                x[k] = o[k]
+        if not x.get("vid") or (x.get("views") or 0) < 30:
+            continue
+        umur = t - (x.get("tahan_at") or 0)
+        if x.get("tahan") is None and umur > 6 * 3600 or i < 18 and umur > 20 * 3600:
+            antre.append((x.get("tahan") is not None, i, x))
+    antre.sort(key=lambda a: a[:2])
+    dapat = 0
+    for _, _, x in antre[:maks]:
+        txt = ""
+        for tab in ("tab-interest_viewers/period-default", "tab-overview/period-default"):
+            txt = _text(page, YT_RET.format(vid=x["vid"], tab=tab), "studio.youtube.com", 7000)
+            v = _persen(txt)
+            if v is not None:
+                x["tahan"] = v
+                dapat += 1
+                break
+        else:
+            (root / "_tmp").mkdir(exist_ok=True)
+            (root / "_tmp" / "retensi_debug.txt").write_text(page.url + "\n" + txt[:6000], encoding="utf-8")
+        x["tahan_at"] = int(t)
+    if antre:
+        log(f"statistik retensi: {dapat} dari {min(len(antre), maks)} video kebaca, sisa antrean {max(0, len(antre) - maks)}")
+
+
 def collect(ctx, cfg, root):
     path = root / "_stats.json"
     try:
@@ -328,6 +376,11 @@ def collect(ctx, cfg, root):
         for L in res["platforms"].values():
             for x in L:
                 x.pop("_img", None)
+    try:
+        if "youtube" not in res["errors"]:
+            _retensi(page, res, old, root)
+    except Exception as e:
+        log(f"statistik retensi: dilewati ({str(e).splitlines()[0][:100]})")
     try:
         acc, aerr = accounts(page, cfg)
         res["accounts"] = {**old.get("accounts", {}), **acc}   # yang gagal dibaca pakai angka terakhir

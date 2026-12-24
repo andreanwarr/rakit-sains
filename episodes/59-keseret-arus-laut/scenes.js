@@ -1,0 +1,31 @@
+/* ===== 59 Keseret Arus Laut ===== */
+{
+const AMB='#ffb547',MNT='#78d3c4',INK='#f3f7f9',GREY='#9fb1c2',RED='#ff6b5a',SKY='#8fd0ff',NAV='#0c192a',GRN='#4f9d5b',SOIL='#4a3a2b',STL='#7d8a96';
+function show(e,o){e.setAttribute('opacity',clamp(o));}
+const at=(e,x,y,s=1,r=0)=>e.setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s})`);
+const TXT=(p,t,x,y,sz,fill,anchor='middle')=>TX(t,x,y,{'text-anchor':anchor,'font-family':"'Big Shoulders Display'",'font-weight':800,'font-size':sz,fill},p);
+const LBL=(p,t,x,y,sz,fill,anchor='middle')=>TX(t,x,y,{'text-anchor':anchor,'font-family':"'Plus Jakarta Sans'",'font-weight':700,'font-size':sz,fill},p);
+const C=(p,x,y,r,f,o={})=>S('circle',{cx:x,cy:y,r,fill:f,...o},p),B4=(p,x,y,w,h,f,o={})=>S('rect',{x,y,width:w,height:h,fill:f,...o},p),PA=(p,d,f,o={})=>S('path',{d,fill:f,...o},p),LN=(p,d,c,w,o={})=>S('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...o},p),G=(p,o={})=>S('g',o,p);
+const orang=(p,c=AMB)=>{const g=G(p);C(g,0,-86,24,c);B4(g,-26,-58,52,74,c,{rx:18});B4(g,-22,8,18,58,c,{rx:8});B4(g,4,8,18,58,c,{rx:8});return g;};
+
+const org=(p,c)=>{const g=G(p);C(g,0,-22,26,'#e0a98a');PA(g,'M-26 -30 Q0 -60 26 -30 Z',c);const a1=LN(g,'',"#e0a98a",15),a2=LN(g,'','#e0a98a',15);B4(g,-22,4,44,50,c,{rx:16});return{g,set(x,y,s,m,r=0){at(g,x,y,s,r);const k=R*9;const f=m=='dada'?[-60,-20,60,-20]:m=='ngambang'?[-64,18,64,18]:m=='lambai'?[-30+Math.sin(k)*16,-84,30+Math.sin(k)*16,-84]:[-44,Math.sin(k)*46-10,44,-Math.sin(k)*46-10];a1.setAttribute('d',`M-18 14 L${f[0]} ${f[1]}`);a2.setAttribute('d',`M18 14 L${f[2]} ${f[3]}`);}};};
+/* pantai dari atas: laut di atas, pasir di bawah */
+const pantai=(p,sempit=1)=>{B4(p,-60,600,1200,1400,'#17537a');for(let i=0;i<5;i++)B4(p,-60,640+i*130,1200,60,'#1c6390',{opacity:.5});const ps=PA(p,'','#e3c58c');const J=PA(p,'M400 1290 C420 1150 440 1000 420 860 C400 760 300 720 330 660 L750 660 C780 720 680 760 660 860 C640 1000 660 1150 680 1290 Z','#0f3f61');const br=[];for(let i=0;i<6;i++)br.push(LN(p,'','#eaf6fb',13));const pn=[];for(let i=0;i<9;i++)pn.push(LN(p,'M0 40 V-30 M-22 -6 L0 -32 L22 -6','#8fd0ff',11));return(o=1,pan=1)=>{let d='M-60 2000 L-60 1290';for(let x=-60;x<=1140;x+=40)d+=` L${x} ${1290+Math.sin(x*.012+R*1.6)*12}`;ps.setAttribute('d',d+' L1140 2000 Z');show(J,o);br.forEach((b,i)=>{const L=i%2,q=mod(R*.28+Math.floor(i/2)/3,1),y=760+q*510;const x0=L?720:-60,x1=L?1140:360;let s='';for(let x=x0;x<=x1;x+=30)s+=(s?' L':'M')+`${x} ${y+Math.sin(x*.03+i)*10}`;b.setAttribute('d',s);show(b,Math.sin(q*3.14)*.85);});pn.forEach((e,i)=>{const q=mod(R*.7+i/9,1);at(e,540+Math.sin(i*2.1)*66,1270-q*560,1.1);show(e,pan*Math.sin(q*3.14));});};};
+/* pembuka */
+const op=$('#openCam');const p1=pantai(op);const O1=org(op,RED);const pl=[TXT(op,'lawan?',180,1390,96,'#8a4b00'),TXT(op,'samping?',860,1390,96,'#0b5a50')];const pg=LN(op,'M700 0 H960 M916 -36 L964 0 L916 36',MNT,20),lw=LN(op,'M0 0 V150 M-36 106 L0 154 L36 106',AMB,20);
+function rOpen(t){p1();const y=t<B.lawan?lerp(1230,840,seg(t,-.2,B.lawan)):860+Math.sin(R*2)*20;O1.set(540+Math.sin(R*2)*14,y,1.7,t>=B.q?'ngambang':'lambai',Math.sin(R*4)*6);const m=t>=B.lawan&&t<B.kalah;pl.forEach(e=>show(e,m?1:0));show(pg,m?1:0);show(lw,m?1:0);at(pg,-60,860);at(lw,540,980);}
+/* kenapa: samping */
+const kn=$('#kenCam');const p2=pantai(kn);const num=[0,1].map(i=>LN(kn,i?'M1040 1250 C900 1250 760 1262 640 1200':'M40 1250 C180 1250 320 1262 440 1200',AMB,16,{'stroke-dasharray':'40 24'}));const lb=TXT(kn,'rip current',540,730,90,INK);const uk=LN(kn,'M412 1000 H668 M412 974 V1026 M668 974 V1026',MNT,10);const ut=TXT(kn,'< 25 m',860,1025,100,MNT);
+function rKen(t){p2();num.forEach(n=>{n.setAttribute('stroke-dashoffset',-R*140);show(n,t<B.cepat?1:0);});show(lb,t<B.cepat?seg(t,B.nama,B.nama+.2):0);const s=t>=B.sempit;show(uk,s?1:0);show(ut,s?1:0);}
+/* balapan */
+const rc=$('#raceCam');B4(rc,-60,640,1200,1400,'#17537a');for(let i=0;i<4;i++)LN(rc,`M-60 ${800+i*150} H1140`,'#eaf6fb',6,{'stroke-dasharray':'50 30',opacity:.5});const A1=org(rc,AMB);const ar=[];for(let i=0;i<8;i++)ar.push(LN(rc,'M-40 0 H50 M16 -30 L54 0 L16 30','#8fd0ff',14));const ta=TXT(rc,'atlet olimpiade',540,1205,80,AMB),tb=TXT(rc,'arus: 2,5 m/detik',540,790,100,'#8fd0ff');const tg=G(rc);B4(tg,290,1330,500,46,'#0c192a',{rx:23});const ti=B4(tg,290,1330,500,46,RED,{rx:23});LBL(tg,'tenaga',220,1368,38,INK);
+function rRace(t){const p=mod((R-B.cepat)/3,1);A1.set(140+p*640,1040,1.8,'renang',90);ar.forEach((e,i)=>at(e,mod(R*430+i*160,1280)-90,885+(i%2)*30));const l=t>=B.ngelawan;show(tg,l?1:0);ti.setAttribute('width',Math.max(46,500*(1-seg(t,B.ngelawan,B.kabar-.3)*.92)));show(ta,l?0:1);}
+/* cara */
+const cr=$('#caraCam');const p3=pantai(cr);const O3=org(cr,RED);const jl=LN(cr,'',MNT,14,{'stroke-dasharray':'30 22'});const no=[1,2,3].map(n=>{const g=G(cr);C(g,0,0,46,MNT);TXT(g,String(n),0,24,68,NAV);return g;});at(no[0],420,840,.9);at(no[1],760,735,.9);at(no[2],960,1120,.9);
+function rCara(t){p3();const a=seg(t,B.samping,B.hilang),b=seg(t,B.hilang,B.kuat-.4);const k=t>=B.kuat;const x=k?540:540+300*sm(a)+60*sm(b),y=k?860+Math.sin(R*2)*14:860+Math.sin(R*3)*12+(-20*a)+360*sm(b);O3.set(x,y,1.6,k?'lambai':t<B.samping?'ngambang':'renang',k?0:t<B.samping?0:b>0&&b<1?150:a>0&&b==0?90:0);jl.setAttribute('d',`M540 860 L840 840 L900 1200`);show(jl,t>=B.samping&&!k?.8:0);no.forEach((g,i)=>show(g,k?0:t>=[B.caranya,B.samping,B.hilang][i]?1:0));}
+Object.assign(RENDER,{open:rOpen,ken:rKen,race:rRace,cara:rCara});
+
+slam('#x0',0.,B.lawan-.25,.05);slam('#x1',B.lawan,B.kalah-.25);slam('#x2',B.kalah,B.nama-.25);say('#x3',B.nama,B.cepat-.25);say('#x4',B.cepat,B.ngelawan-.25);say('#x5',B.ngelawan,B.kabar-.25);say('#x6',B.kabar,B.tengah-.25);say('#x7',B.tengah,B.caranya-.25);slam('#x8',B.caranya,B.samping-.25);say('#x9',B.samping,B.hilang-.25);say('#x10',B.hilang,B.kuat-.25);slam('#x11',B.kuat,B.q-.25);slam('#x12',B.q,B.fol-.25);
+pop('#tKom',B.kom,(B.next||B.fol)-.2);pop('#tFol',B.fol,ENDCARD_AT-.25);
+endcard({at:ENDCARD_AT,makeHero(layer){const g=G(layer);C(g,0,0,50,'none',{stroke:RED,'stroke-width':24});for(let i=0;i<4;i++)LN(g,'M0 -40 V-60',INK,22,{transform:`rotate(${i*90+45})`,'stroke-linecap':'butt'});return{update(p){at(g,lerp(-220,1300,p),1350);}};}});
+}

@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Megalodon lawan orca. <break time="0.4s" /> Hiu terbesar yang pernah hidup, <break time="0.4s" /> lawan pemburu paling pintar di laut. <break time="0.4s" /> Kamu pilih siapa? <break time="0.8s" />
+Megalodon lawan orca. <break time="0.2s" /> Hiu terbesar yang pernah hidup, <break time="0.2s" /> lawan pemburu paling pintar di laut. <break time="0.2s" /> Kamu pilih siapa? <break time="0.4s" />
 
 Soal ukuran. <break time="0.4s" /> Megalodon diperkirakan 15 sampai 18 meter, <break time="0.4s" /> dan penelitian tahun 2025 bilang bisa sampai 24. <break time="0.4s" /> Orca jantan paling gede nggak sampai 10. <break time="0.4s" /> Poin buat megalodon. <break time="0.8s" />
 

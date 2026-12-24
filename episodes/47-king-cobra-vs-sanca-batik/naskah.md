@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-King cobra lawan sanca batik. <break time="0.4s" /> Pertarungan ini pernah kejadian beneran, <break time="0.4s" /> dan dua-duanya mati. <break time="0.4s" /> Kamu pilih siapa? <break time="0.8s" />
+King cobra lawan sanca batik. <break time="0.2s" /> Pertarungan ini pernah kejadian beneran, <break time="0.2s" /> dan dua-duanya mati. <break time="0.2s" /> Kamu pilih siapa? <break time="0.4s" />
 
 Soal ukuran. <break time="0.4s" /> Sanca batik ular terpanjang di dunia, <break time="0.4s" /> bisa sampai 7 meter, beratnya 75 kilo. <break time="0.4s" /> King cobra paling panjang sekitar 5 setengah meter, <break time="0.4s" /> dan cuma 9 kilo. <break time="0.4s" /> Poin buat sanca. <break time="0.8s" />
 

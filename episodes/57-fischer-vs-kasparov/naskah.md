@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Bobby Fischer lawan Garry Kasparov. <break time="0.4s" /> Dua orang yang pernah bikin dunia catur takut. <break time="0.4s" /> Kamu pilih siapa? <break time="0.8s" />
+Bobby Fischer lawan Garry Kasparov. <break time="0.2s" /> Dua orang yang pernah bikin dunia catur takut. <break time="0.2s" /> Kamu pilih siapa? <break time="0.4s" />
 
 Soal rating. <break time="0.4s" /> Fischer 2785, tahun 1972. <break time="0.4s" /> Kasparov 2851, tahun 1999. <break time="0.4s" /> Poin buat Kasparov. <break time="0.8s" />
 

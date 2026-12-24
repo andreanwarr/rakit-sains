@@ -1,0 +1,21 @@
+open | Jembatan Barelang
+enam | Ada enam
+total | Totalnya lebih
+habibie | Digagas
+satu | Kenapa nggak dibikin
+m1 | Masalah pertama
+lompat | Jadi jalannya
+m2 | Masalah kedua
+beda | Makanya bentuk
+kabel2 | Ada yang digantung
+lengkung | ada yang melengkung
+m3 | Masalah ketiga
+dek | Jembatan satu
+bentang | Bagian tengahnya
+kabel | ditarik kabel
+khas | Buat orang Batam
+q | Ada orang Batam
+kom | Absen di komentar
+next | Tiap hari ada
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

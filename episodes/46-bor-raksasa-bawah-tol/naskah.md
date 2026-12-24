@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Bor raksasa ini beratnya 3.600 ton, <break time="0.4s" /> dan pernah jalan persis di bawah Tol Jakarta-Cikampek. <break time="0.4s" /> Mobil di atasnya tetap lewat. <break time="0.8s" />
+Bor raksasa ini beratnya 3.600 ton, <break time="0.2s" /> dan pernah jalan persis di bawah Tol Jakarta-Cikampek. <break time="0.2s" /> Mobil di atasnya tetap lewat. <break time="0.4s" />
 
 Ini bor yang bikin terowongan pertama Whoosh, di Halim. <break time="0.4s" /> Diameternya 13 meter, setinggi gedung empat lantai. <break time="0.4s" /> Kok tolnya nggak ambles? <break time="0.8s" />
 

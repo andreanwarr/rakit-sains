@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Di Waduk Cirata ada 340 ribu panel surya, <break time="0.4s" /> dan semuanya ngambang di atas air. <break time="0.4s" /> Airnya dalam, bisa sampai 100 meter. <break time="0.8s" />
+Di Waduk Cirata ada 340 ribu panel surya, <break time="0.2s" /> dan semuanya ngambang di atas air. <break time="0.2s" /> Airnya dalam, bisa sampai 100 meter. <break time="0.4s" />
 
 Ini PLTS Terapung Cirata, di Jawa Barat, <break time="0.4s" /> waktu diresmikan jadi yang terbesar di Asia Tenggara. <break time="0.4s" /> Kenapa ditaruh di air? <break time="0.8s" />
 

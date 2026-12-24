@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Nanti malam, coba perhatiin kembang api. <break time="0.4s" /> Kelihatan dulu, atau kedengeran dulu? <break time="0.4s" /> Dari situ kamu bisa tahu jaraknya. <break time="0.8s" />
+Nanti malam, coba perhatiin kembang api. <break time="0.2s" /> Kelihatan dulu, atau kedengeran dulu? <break time="0.2s" /> Dari situ kamu bisa tahu jaraknya. <break time="0.4s" />
 
 Cahaya selalu duluan. <break time="0.4s" /> Dia hampir sejuta kali lebih cepat dari suara. <break time="0.4s" /> Makanya langit udah terang, <break time="0.4s" /> dentumannya baru nyusul. <break time="0.8s" />
 

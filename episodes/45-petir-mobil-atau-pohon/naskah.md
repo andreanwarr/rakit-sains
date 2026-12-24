@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Petir nyamber di dekat kamu. <break time="0.4s" /> Diem di mobil, atau neduh di bawah pohon? <break time="0.4s" /> Salah pilih, nyawa taruhannya. <break time="0.8s" />
+Petir nyamber di dekat kamu. <break time="0.2s" /> Diem di mobil, atau neduh di bawah pohon? <break time="0.2s" /> Salah pilih, nyawa taruhannya. <break time="0.4s" />
 
 Pohon dulu. <break time="0.4s" /> Petir seringnya nyari yang tinggi, lancip, dan sendirian. <break time="0.4s" /> Pohon di lapangan itu paket lengkap. <break time="0.4s" /> Begitu kesamber, listriknya bisa nyebar lewat tanah ke orang di bawahnya. <break time="0.4s" /> Neduh di pohon itu salah satu penyebab korban petir paling banyak. <break time="0.8s" />
 

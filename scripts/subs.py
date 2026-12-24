@@ -52,7 +52,7 @@ for c in clauses:
 merged = []
 for c in chunks:
     first = merged[-1] if merged else None
-    if first and first[0][2] == 'Masalah' and len(first) <= 2 and len(c) <= 2:
+    if first and first[0][2] == 'Masalah' and len(first) <= 2 and len(c) <= 2 and len(' '.join(x[2] for x in first + c)) <= 32:
         first[1][2] = re.sub(r'[,.]$', '', first[1][2]) + ':'
         first += c; continue
     merged.append(c)

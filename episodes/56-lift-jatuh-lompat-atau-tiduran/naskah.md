@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Lift yang kamu naikin jatuh bebas. <break time="0.4s" /> Lompat pas mau nyentuh tanah, atau tiduran? <break time="0.4s" /> Kebanyakan orang milih yang salah. <break time="0.8s" />
+Lift yang kamu naikin jatuh bebas. <break time="0.2s" /> Lompat pas mau nyentuh tanah, atau tiduran? <break time="0.2s" /> Kebanyakan orang milih yang salah. <break time="0.4s" />
 
 Lompat dulu. <break time="0.4s" /> Kalau jatuh dari sepuluh lantai, <break time="0.4s" /> liftnya nyentuh dasar di sekitar 87 kilometer per jam. <break time="0.4s" /> Lompatan kamu cuma ngurangin sekitar 10. <break time="0.4s" /> Sisanya tetap kena. <break time="0.8s" />
 

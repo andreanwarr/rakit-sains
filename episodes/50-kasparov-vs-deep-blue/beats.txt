@@ -1,0 +1,23 @@
+open | Garry Kasparov lawan
+juara | Juara dunia catur
+pilih | Kamu pilih siapa
+y96 | Pertemuan pertama
+g1 | Game pertama
+kaget | Dunia kaget
+bangkit | Tapi dia bangkit
+empat | dan menang empat
+ibm | IBM pulang
+r1 | Soal hitungan
+kas | Kasparov kira-kira
+tiga | Tiga bukan
+y97 | Tahun 1997
+lima | Lima game
+satu | Tinggal satu
+nyerah | Kasparov nyerah
+pertama | Itu pertama kalinya
+inget | Tapi inget
+q | Kalau ada pertandingan
+kom | Tulis di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

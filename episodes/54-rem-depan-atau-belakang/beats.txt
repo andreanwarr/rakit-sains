@@ -1,0 +1,15 @@
+open | Naik motor
+depan | Rem depan atau
+beda | Beda pilihannya
+bel | Rem belakang doang
+dep | Rem depan doang
+dua | Dua-duanya bareng
+ken | Kenapa rem depan
+dorong | Pas ngerem
+nempel | Ban depan
+jangan | Tapi jangan
+barengan | Dua rem bareng
+q | Kamu biasanya
+kom | Jujur di komentar
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

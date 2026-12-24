@@ -1,0 +1,23 @@
+open | Megalodon lawan orca
+hiu | Hiu terbesar
+pilih | Kamu pilih siapa
+r1 | Soal ukuran
+m24 | dan penelitian tahun
+o10 | Orca jantan
+p1 | Poin buat megalodon
+r2 | Soal gigitan
+x10 | Perkiraannya bisa
+p2 | Poin buat megalodon
+r3 | Soal strategi
+bareng | Mereka berburu
+bunuh | dan zaman sekarang
+hati | terus dimakan
+p3 | Poin buat orca
+lagi | Dan satu lagi
+punah | Megalodon punah
+masih | Yang masih berenang
+q | Kalau ketemu
+kom | Tulis di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

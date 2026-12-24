@@ -33,7 +33,8 @@ for a,b in zip(st,en):
 if cur<dur-0.1: segs.append((cur,dur))
 M=len(segs);N=len(words)
 punct=[1 if re.search(r'[.,?!:]$|\.\.\.$',w) else 0 for w in words]
-pre=[0]
+pre=[0];kal=[0]
+for w in words:kal.append(kal[-1]+(1 if re.search(r'[.?!]$',w) else 0))
 for s in S:pre.append(pre[-1]+s)
 best=None
 for rate in [x/100 for x in range(380,720,10)]:
@@ -41,11 +42,11 @@ for rate in [x/100 for x in range(380,720,10)]:
     for k in range(1,M+1):
         d=segs[k-1][1]-segs[k-1][0]
         for j in range(1,N+1):
-            bp=0 if punct[j-1] or j==N else 3.0
+            bp=0 if punct[j-1] or j==N else 3.0*min(1,d/.4)   # potongan super pendek boleh putus di tengah kalimat
             for i in range(max(0,j-25),j):
                 if D[k-1][i]>=INF:continue
                 e=(pre[j]-pre[i])/rate-d
-                c=D[k-1][i]+e*e/max(d,.3)+bp
+                c=D[k-1][i]+e*e/max(d,.3)+bp+.6*(kal[j-1]-kal[i])   # titik/tanya di tengah potongan = kurang wajar
                 if c<D[k][j]:D[k][j]=c;P[k][j]=i
     if best is None or D[M][N]<best[0]:best=(D[M][N],rate,[r[:] for r in P])
 cost,rate,P=best

@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Lagi berenang di pantai, tiba-tiba keseret ke tengah. <break time="0.4s" /> Lawan arusnya, atau berenang ke samping? <break time="0.4s" /> Yang ngelawan, biasanya yang kalah. <break time="0.8s" />
+Lagi berenang di pantai, tiba-tiba keseret ke tengah. <break time="0.2s" /> Lawan arusnya, atau berenang ke samping? <break time="0.2s" /> Yang ngelawan, biasanya yang kalah. <break time="0.4s" />
 
 Ini namanya arus balik, atau rip current. <break time="0.4s" /> Air ombak yang numpuk di pantai <break time="0.4s" /> balik ke laut lewat satu jalur sempit. <break time="0.8s" />
 

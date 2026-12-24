@@ -1,0 +1,22 @@
+open | Hp kecebur air
+pilih | Masukin beras
+apple | Kalau kamu pilih
+r1 | Soal nyerap
+tujuh | ada yang ngetes
+buncit | Beras putih paling
+menang | Yang menang malah
+ken | Kenapa
+angin | Kalau ada angin
+r2 | Soal risiko
+larang | Itu alasan
+hair | Hair dryer juga
+panas | panasnya bisa
+jadi | Jadi yang bener
+cabut | Cabut kabelnya
+tepuk | Tepuk pelan
+taruh | Terus taruh
+q | Kamu pernah
+kom | Jujur di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

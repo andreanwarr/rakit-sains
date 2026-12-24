@@ -1,0 +1,15 @@
+open | Kereta api ini
+rem | Masinisnya ngerem
+berhenti | Baru berhenti
+kok | Kenapa nggak bisa
+m1 | Masalah pertama
+ton | Satu rangkaian
+m2 | Masalah kedua
+baja | Roda baja ketemu
+m3 | Masalah ketiga
+gelin | gerbong bisa
+maka | Makanya di perlintasan
+q | Di dekat rumah
+kom | Tulis di komentar
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Garry Kasparov lawan Deep Blue. <break time="0.4s" /> Juara dunia catur, lawan komputer IBM. <break time="0.4s" /> Kamu pilih siapa? <break time="0.8s" />
+Garry Kasparov lawan Deep Blue. <break time="0.2s" /> Juara dunia catur, lawan komputer IBM. <break time="0.2s" /> Kamu pilih siapa? <break time="0.4s" />
 
 Pertemuan pertama, tahun 1996. <break time="0.4s" /> Game pertama, Kasparov kalah. <break time="0.4s" /> Dunia kaget. <break time="0.4s" /> Tapi dia bangkit, dan menang empat lawan dua. <break time="0.8s" />
 

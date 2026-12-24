@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Hp kecebur air. <break time="0.4s" /> Masukin beras, atau diemin aja? <break time="0.4s" /> Kalau kamu pilih beras, Apple bilang jangan. <break time="0.8s" />
+Hp kecebur air. <break time="0.2s" /> Masukin beras, atau diemin aja? <break time="0.2s" /> Kalau kamu pilih beras, Apple bilang jangan. <break time="0.4s" />
 
 Soal nyerap air. <break time="0.4s" /> Tahun 2014 ada yang ngetes tujuh bahan, <break time="0.4s" /> mana yang paling jago nyedot air dari spons basah. <break time="0.4s" /> Beras putih paling buncit. <break time="0.4s" /> Yang menang malah spons yang ditaruh gitu aja di udara terbuka. <break time="0.8s" />
 

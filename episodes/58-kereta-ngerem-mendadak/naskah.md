@@ -3,21 +3,19 @@
 Suara: Angga.
 
 ```
-Kereta api ini lagi jalan 120 kilometer per jam. <break time="0.4s" /> Masinisnya ngerem sekuat tenaga. <break time="0.4s" /> Baru berhenti 800 meter kemudian. <break time="0.8s" />
+Kereta api ini lagi jalan 120 kilometer per jam. <break time="0.2s" /> Masinisnya ngerem sekuat tenaga. <break time="0.2s" /> Baru berhenti 800 meter kemudian. <break time="0.4s" />
 
-Itu delapan lapangan bola, disambung. <break time="0.4s" /> Kenapa nggak bisa langsung berhenti? <break time="0.8s" />
+Kenapa nggak bisa langsung? <break time="0.6s" />
 
-Masalah pertama: beratnya. <break time="0.4s" /> Satu rangkaian kereta penumpang bisa 600 ton. <break time="0.4s" /> Makin berat, makin susah dihentikan. <break time="0.8s" />
+Masalah pertama: beratnya. <break time="0.4s" /> Satu rangkaian kereta penumpang bisa 600 ton. <break time="0.6s" />
 
-Masalah kedua: rodanya licin. <break time="0.4s" /> Roda baja ketemu rel baja, <break time="0.4s" /> gesekannya kecil. <break time="0.4s" /> Itu yang bikin kereta hemat tenaga, <break time="0.4s" /> tapi juga bikin ngeremnya panjang. <break time="0.8s" />
+Masalah kedua: rodanya licin. <break time="0.4s" /> Roda baja ketemu rel baja, gesekannya kecil. <break time="0.6s" />
 
-Masalah ketiga: nggak boleh dipaksa. <break time="0.4s" /> Kalau remnya nggak barengan, <break time="0.4s" /> gerbong bisa tergelincir, atau malah terguling. <break time="0.4s" /> Jadi rem darurat pun tetap butuh jarak. <break time="0.8s" />
+Masalah ketiga: nggak boleh dipaksa. <break time="0.4s" /> Ngeremnya nggak barengan, gerbong bisa tergelincir. <break time="0.6s" />
 
-Kecepatan 60 aja, <break time="0.4s" /> masih butuh sekitar 220 meter. <break time="0.8s" />
+Makanya di perlintasan, yang harus berhenti itu kita. <break time="0.6s" />
 
-Makanya di perlintasan, yang harus berhenti itu kita. <break time="0.4s" /> Bukan keretanya. <break time="0.8s" />
-
-Di dekat rumah kamu ada perlintasan yang rawan? <break time="0.4s" /> Tulis di komentar, biar yang lain hati-hati. <break time="0.4s" /> Berikutnya, cara lolos dari arus laut. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
+Di dekat rumah kamu ada perlintasan yang rawan? <break time="0.4s" /> Tulis di komentar. <break time="0.4s" /> Follow biar nggak ketinggalan. <break time="0.4s" /> Sekarang kamu tahu cara rakitnya.
 ```
 
 ## Sumber fakta

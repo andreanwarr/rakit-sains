@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Jembatan Barelang di Batam itu bukan satu jembatan. <break time="0.4s" /> Ada enam, <break time="0.4s" /> nyambungin pulau demi pulau. <break time="0.4s" /> Totalnya lebih dari dua kilometer. <break time="0.8s" />
+Jembatan Barelang di Batam itu bukan satu jembatan. <break time="0.2s" /> Ada enam, <break time="0.2s" /> nyambungin pulau demi pulau. <break time="0.2s" /> Totalnya lebih dari dua kilometer. <break time="0.4s" />
 
 Digagas B.J. Habibie, <break time="0.4s" /> mulai dibangun tahun 1992. <break time="0.4s" /> Kenapa nggak dibikin satu jembatan panjang aja? <break time="0.8s" />
 

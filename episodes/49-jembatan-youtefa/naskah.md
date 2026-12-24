@@ -3,7 +3,7 @@
 Suara: Angga.
 
 ```
-Jembatan di Papua ini dirakitnya di Surabaya, <break time="0.4s" /> terus dikirim naik kapal, <break time="0.4s" /> sejauh 3.200 kilometer. <break time="0.4s" /> Dalam keadaan udah jadi. <break time="0.8s" />
+Jembatan di Papua ini dirakitnya di Surabaya, <break time="0.2s" /> terus dikirim naik kapal, <break time="0.2s" /> sejauh 3.200 kilometer. <break time="0.2s" /> Dalam keadaan udah jadi. <break time="0.4s" />
 
 Namanya Jembatan Youtefa, di Jayapura. <break time="0.4s" /> Kenapa nggak dirakit di sana aja? <break time="0.8s" />
 
