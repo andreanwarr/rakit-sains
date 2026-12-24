@@ -1,0 +1,21 @@
+open | Bulan lalu Marc
+gelar10 | Gelar ke-10
+siapa | Jadi siapa pembalap
+kitaadu | Kita adu
+tahan | Tahan dulu
+adu | Kita adu tiga
+r1 | Ronde pertama
+rossi9 | Rossi juara dunia
+marq10 | sekarang 10 kali
+ago | Itu nyamain rekor
+r2 | Ronde kedua
+w89 | Di kelas utama
+belum | Sampai sekarang belum
+r3 | Ronde ketiga
+r26 | Rossi balapan di
+jatuh | jatuh parah tahun
+balik | Lalu dia balik
+q | Jadi menurut kamu
+ro | Rossi atau
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

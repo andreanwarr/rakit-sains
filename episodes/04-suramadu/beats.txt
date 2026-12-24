@@ -1,0 +1,39 @@
+open | Jembatan Suramadu
+km | lima koma empat
+laut | di atas laut
+motor | Dan ada saatnya
+kenapa | Kenapa
+selat | Bikin jalan
+kapal | Ada kapal
+angin0 | ada angin
+m1 | Masalah pertama
+lewat | Kapal harus tetap
+tiang | Tiang di tengah
+s1 | Solusinya
+kabel | jembatan kabel
+menara | Dua menara
+bentang | jadi bentang tengahnya
+ruang | Di bawahnya ada
+beban | Beratnya jalan
+turun | lalu turun lewat
+m2 | Masalah kedua
+mahal | Kalau seluruh lima
+s2 | Solusinya
+tiga | Suramadu dibagi tiga
+layang | Di laut dangkal
+tengah | Makin ke tengah
+alur | Dan cuma di
+hemat | Bentang panjang dipakai
+m3 | Masalah ketiga
+oleng | Di atas laut
+s3 | Solusinya
+lajur | motor dapat lajur
+sensor | dan ada sensor
+sebelas | Kalau angin tembus
+kmj | sekitar 40 kilometer
+tutup | jalur motor ditutup
+mobil | Mobil masih aman
+recap | Kabel buat kapal
+req | Mau dibahas jembatan
+kom | Request di komentar
+slogan | Sekarang kamu tahu

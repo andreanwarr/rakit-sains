@@ -1,0 +1,18 @@
+open | Kuda nil lawan
+sama | Dua-duanya tinggal
+pilih | Kamu pilih siapa
+r1 | Soal berat
+ton | Kuda nil jantan
+b600 | buaya nggak sampai
+p1 | Poin buat kuda
+r2 | Soal gigitan
+psi | Buaya sekitar
+dua | dua kali lipat
+p2 | Poin buat buaya
+tapi | Tapi kalau buaya
+tengah | kuda nil bisa
+anak | Makanya yang
+q | Jadi kalau satu
+kom | Tulis di komentar
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

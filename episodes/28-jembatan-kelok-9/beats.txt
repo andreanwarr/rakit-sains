@@ -1,0 +1,19 @@
+open | Jalan ini dulu
+skrg | Sekarang di atasnya
+lurus | Kenapa jembatannya nggak
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+belanda | Jalan Kelok 9 dibangun
+utama | Padahal ini jalur
+solusi1 | Solusinya jalan layang
+m2 | Masalah kedua
+medan | Medannya perbukitan
+kontur | Jadi jembatannya ngikutin
+lebar | Lebarnya 13,5 meter
+m3 | Masalah ketiga
+arus | Arus sungai bisa
+gs | Solusinya groundsill semacam
+resmi | Mulai dibangun 2003
+req | Mau dibahas jembatan
+kom | Request di komentar
+slogan | Sekarang kamu tahu

@@ -2,8 +2,8 @@
 
 ## Identitas
 - **Nama:** Rakit Sains. Niche fisika, kimia, dan teknik, dengan format rantai masalah → solusi.
-- **Slogan penutup:** "Sekarang kamu tahu cara rakitnya." Jangan menyebut episode berikutnya, kecuali episodenya bersambung.
-- **Akun:** YouTube @rakit_sains · Instagram @rakit.sains · Facebook Page Rakit Sains.
+- **Slogan penutup:** "Sekarang kamu tahu cara rakitnya." Tepat sebelumnya: "Berikutnya, …" lalu "Follow biar nggak ketinggalan."
+- **Akun:** YouTube @rakit_sains · Instagram @rakit.sains · TikTok @rakit_sains · Facebook Page Rakit Sains.
 - **Logo:** `brand/logo.png`, mint di atas navy (`logo-source.jpg` adalah sumber aslinya). Kalau ganti logo, jalankan `python scripts/logo.py brand/logo-source.jpg`.
 
 ## Warna & huruf
@@ -18,8 +18,8 @@
 | Teks & subtitle | Plus Jakarta Sans 700 |
 
 ## Naskah & VO
-- Narasi dibuat di ElevenLabs dengan suara Angga.
-- Beri jeda `<break>` antar kalimat: 0,4 dtk biasa, 0,6 dtk sebelum "Masalah …", 1,0 dtk di akhir tiap bagian. Tujuannya supaya pace tidak terlalu cepat.
+- Narasi dibuat di ElevenLabs dengan suara Angga (setelan persis di `docs/PANDUAN-VIDEO.md` bagian 2).
+- Jeda `<break>`: 0,2 dtk di paragraf pembuka, 0,4 dtk antar kalimat, 0,8 dtk di akhir bagian. Ditulis otomatis oleh `scripts/paket.py`.
 - Sebut subjeknya dengan jelas sejak awal, misalnya nama "Whoosh", lalu ulangi di tiap solusi.
 - Tiap solusi harus menjelaskan kenapa masalahnya selesai, bukan sekadar menyebut apa solusinya.
 - Cek fakta dulu sebelum generate VO.

@@ -1,0 +1,19 @@
+open | Bandara baru Yogyakarta
+zona | Padahal di selatan
+berani | Kok berani
+terburuk | Karena bandara ini
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+m88 | Bangunannya dirancang tahan
+belum | Gempa sebesar itu
+m2 | Masalah kedua
+dua12 | Terminalnya dirancang tetap
+atas | Lantai atasnya dibikin
+nampung | Gedungnya bisa nampung
+m3 | Masalah ketiga
+menit | Kalau gempa besar
+ews | Jadi bandara ini
+layar | Begitu gempa terjadi
+req | Mau dibahas
+kom | Request di komentar
+slogan | Sekarang kamu tahu

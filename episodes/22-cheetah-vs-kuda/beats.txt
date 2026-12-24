@@ -1,0 +1,22 @@
+open | Cheetah hewan darat
+lawan | Lawannya kuda
+balap | Kalau balapan
+tahan | Tahan dulu
+adu | Kita adu tiga
+r1 | Ronde pertama
+c110 | Cheetah bisa tembus
+k88 | Kuda paling kencang
+p1 | Poin buat cheetah
+r2 | Ronde kedua
+detik | Cheetah bisa dari
+sport | Lebih cepat dari
+p2 | Poin lagi buat
+r3 | Ronde ketiga
+ratus | Cheetah cuma kuat
+terus | Kuda bisa terus
+km160 | Di lomba ketahanan
+q | Jadi menurut kamu
+oh | Cheetah atau kuda
+jarak | Tergantung jarak
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

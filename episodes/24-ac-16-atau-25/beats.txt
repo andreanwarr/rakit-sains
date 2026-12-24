@@ -1,0 +1,21 @@
+open | Pulang kerja kamar
+setel | AC langsung disetel
+cukup | Atau cukup 25
+angka | Ternyata angkanya nggak
+adu | Kita adu tiga
+r1 | Ronde pertama
+target | Angka di remote
+penuh | Selama kamar masih
+sama | Jadi buat turun
+r2 | Ronde kedua
+beda | Bedanya yang disetel
+kompresor | Kompresornya terus kerja
+boros | Makin lama kerja
+r3 | Ronde ketiga
+sanggup | AC rumahan sering
+lupa | Tapi kalau lupa
+saran | Saran pabrikan AC
+q | Jadi kamu tim
+tim | Tim 16 derajat
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

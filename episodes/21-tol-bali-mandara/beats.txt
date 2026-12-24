@@ -1,0 +1,20 @@
+open | Di Bali ada
+nama | Namanya Tol Bali
+kenapa | Kenapa nggak dibangun
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+macet | Jalan dari Denpasar
+lebar | Tapi jalannya nggak
+pindah | Jadi jalannya dipindah
+m2 | Masalah kedua
+taruh | Jalan nggak bisa
+tiang | Solusinya tiang pancang
+rencana | Rencananya 30 ribu
+m3 | Masalah ketiga
+apec | Tol ini harus
+kebut | Jadi dikebut
+resmi | Diresmikan 23 September
+motor | satu-satunya tol
+req | Mau dibahas jalan
+kom | Request di komentar
+slogan | Sekarang kamu tahu

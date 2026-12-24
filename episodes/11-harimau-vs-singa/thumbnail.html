@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 55%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:330px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+.side{position:absolute;top:1440px;width:460px;text-align:center;font-family:'Big Shoulders Display';font-weight:800;color:#f3f7f9}
+.side .n{font-size:92px;line-height:1}
+.side .r{font-size:64px;margin-top:8px}
+.side .y{font-family:'Plus Jakarta Sans';font-weight:700;font-size:40px;color:#9fb3c6;margin-top:6px}
+</style></head><body><div id="c"><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag">HARIMAU <b>VS</b> SINGA</div>
+<div class="disp" style="top:450px;font-size:200px">siapa yang</div>
+<div class="disp" style="top:640px;font-size:210px;color:#ffb547">menang?</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:16},f);
+const lab=(x,y,t,c,s)=>{const e=S('text',{x,y,'text-anchor':'middle','font-family':'Big Shoulders Display','font-weight':800,'font-size':s,fill:c});e.textContent=t;};
+
+function tiger(x,y){const g=S('g',{transform:`translate(${x} ${y})`});
+  S('circle',{cx:-120,cy:-130,r:50,fill:'#e8862f'},g);S('circle',{cx:120,cy:-130,r:50,fill:'#e8862f'},g);
+  S('ellipse',{rx:190,ry:170,fill:'#e8862f'},g);S('ellipse',{cy:70,rx:110,ry:80,fill:'#f7e9d6'},g);
+  [[-150,-60,-70,-40],[-160,10,-90,10],[150,-60,70,-40],[160,10,90,10],[-30,-160,-15,-90],[30,-160,15,-90],[0,-165,0,-110]].forEach(([a,b,c,d])=>S('path',{d:`M${a} ${b} L${c} ${d}`,stroke:'#1b1410','stroke-width':16,'stroke-linecap':'round'},g));
+  [-65,65].forEach(ex=>{S('ellipse',{cx:ex,cy:-20,rx:26,ry:20,fill:'#f2d34a'},g);S('ellipse',{cx:ex,cy:-20,rx:8,ry:16,fill:'#111'},g);});
+  S('path',{d:'M-28 40 L28 40 L0 70 Z',fill:'#c9584c'},g);S('path',{d:'M0 70 v20 M0 90 q-30 20 -50 0 M0 90 q30 20 50 0',stroke:'#1b1410','stroke-width':7,fill:'none'},g);}
+function lion(x,y){const g=S('g',{transform:`translate(${x} ${y})`});
+  for(let i=0;i<18;i++){const a=i/18*Math.PI*2;S('ellipse',{cx:Math.cos(a)*190,cy:Math.sin(a)*190,rx:80,ry:60,fill:i%2?'#8a4f1d':'#a3622a',transform:`rotate(${a*57.3} ${Math.cos(a)*190} ${Math.sin(a)*190})`},g);}
+  S('circle',{r:200,fill:'#a3622a'},g);S('ellipse',{rx:150,ry:160,fill:'#d9a35a'},g);S('circle',{cx:-110,cy:-140,r:38,fill:'#d9a35a'},g);S('circle',{cx:110,cy:-140,r:38,fill:'#d9a35a'},g);
+  S('ellipse',{cy:80,rx:90,ry:70,fill:'#f1d9a8'},g);
+  [-55,55].forEach(ex=>{S('ellipse',{cx:ex,cy:-20,rx:22,ry:16,fill:'#f2d34a'},g);S('circle',{cx:ex,cy:-20,r:9,fill:'#111'},g);});
+  S('path',{d:'M-30 45 L30 45 L0 75 Z',fill:'#5a3418'},g);S('path',{d:'M0 75 v18 M0 93 q-30 20 -50 0 M0 93 q30 20 50 0',stroke:'#5a3418','stroke-width':7,fill:'none'},g);}
+S("g",{});const _t=S("g",{transform:"translate(270 1270) scale(.78) translate(-270 -1270)"}),_l=S("g",{transform:"translate(810 1270) scale(.78) translate(-810 -1270)"});svg.appendChild(_t);svg.appendChild(_l);tiger(270,1270);lion(810,1270);_t.appendChild(svg.children[svg.children.length-2]);_l.appendChild(svg.lastElementChild);
+lab(540,1140,'VS','#78d3c4',170);
+lab(270,1560,'HARIMAU','#ffb547',84);lab(810,1560,'SINGA','#e6c27a',84);
+lab(270,1640,'100–140 kg','#f3f7f9',56);lab(810,1640,'186–225 kg','#f3f7f9',56);
+</script></body></html>

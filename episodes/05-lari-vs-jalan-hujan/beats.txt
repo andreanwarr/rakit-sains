@@ -1,0 +1,28 @@
+open | Kehujanan
+lari | Lari atau
+tim | Kamu tim
+tahan | Tahan dulu
+fis | Fisikawan
+kunci | Kuncinya
+atas0 | dari atas
+depan0 | dan dari depan
+r1 | Ronde pertama
+jatuh | Yang ini jatuh
+lama | Makin lama
+pendek | Lari bikin
+p1 | Poin buat tim lari
+r2 | Ronde kedua
+jalan2 | Pas jalan
+lari2 | Pas lari
+sama | Tapi kalau jaraknya
+seri | Jadi ronde ini
+r3 | Ronde ketiga
+bocci | Tahun 2012
+belakang | Kalau anginnya
+pas | yaitu secepat
+kencang | Lari lebih kencang
+p3 | Poin buat tim
+q | Jadi menurut kamu
+tl | Tim lari atau
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

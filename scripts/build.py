@@ -33,8 +33,10 @@ def build(ep_dir, novo=False):
     cfg = (ep / 'config.js').read_text()
     title = cfg.split("TITLE='", 1)[1].split("'", 1)[0] if "TITLE='" in cfg else 'Rakit Sains'
     subs = json.loads((ep / 'subs.json').read_text()) if (ep / 'subs.json').exists() else []
+    beats = (ep / 'beats.json').read_text() if (ep / 'beats.json').exists() else '{}'
     js = '\n'.join([
         (eng / 'util.js').read_text(),
+        'const B=' + beats + ';',  # waktu ketukan dari scripts/beats.py
         cfg,
         (eng / 'stage.js').read_text(),
         (ep / 'scenes.js').read_text(),

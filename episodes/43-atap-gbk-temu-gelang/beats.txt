@@ -1,0 +1,19 @@
+open | Stadion ini dibangun
+nama | Namanya Gelora Bung
+kenapa | Kenapa atapnya dibikin
+tiga | Ini tiga masalahnya
+m1 | Masalah pertama
+tuan | Tahun 1958 Jakarta
+ngebut | Solusinya kerja ngebut
+m2 | Masalah kedua
+mau | Bung Karno mau
+cincin | Solusinya atap berbentuk
+temu | Bung Karno menamainya
+tolak | Bentuk ini nggak
+m3 | Masalah ketiga
+awal | Awalnya stadion ini
+reno | Setelah direnovasi untuk
+surya | Atapnya sekarang juga
+q | Mau dibahas stadion
+kom | Request di komentar
+slogan | Sekarang kamu tahu

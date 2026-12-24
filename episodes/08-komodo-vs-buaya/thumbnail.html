@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+html,body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(100% 60% at 50% 55%,#1d4166 0%,#0c192a 55%,#060e19 100%);font-family:'Plus Jakarta Sans'}
+svg{position:absolute;inset:0}
+.disp{white-space:nowrap;font-family:'Big Shoulders Display';font-weight:800;line-height:.9;color:#f3f7f9;text-align:center;position:absolute;left:0;right:0}
+#tag{position:absolute;left:50%;top:330px;transform:translateX(-50%);border:5px solid #78d3c4;border-radius:18px;padding:12px 40px;background:rgba(5,12,22,.6);font-family:'Big Shoulders Display';font-weight:800;font-size:66px;letter-spacing:.06em;color:#f3f7f9;white-space:nowrap}
+#tag b{color:#78d3c4}
+#logo{position:absolute;left:50%;top:120px;width:300px;height:180px;margin-left:-150px;background:url({{LOGO}}) center/contain no-repeat}
+.side{position:absolute;top:1440px;width:460px;text-align:center;font-family:'Big Shoulders Display';font-weight:800;color:#f3f7f9}
+.side .n{font-size:92px;line-height:1}
+.side .r{font-size:64px;margin-top:8px}
+.side .y{font-family:'Plus Jakarta Sans';font-weight:700;font-size:40px;color:#9fb3c6;margin-top:6px}
+</style></head><body><div id="c"><svg id="s" viewBox="0 0 1080 1920"></svg>
+<div id="tag">KOMODO <b>VS</b> BUAYA</div>
+<div class="disp" style="top:450px;font-size:200px">siapa yang</div>
+<div class="disp" style="top:640px;font-size:210px;color:#ffb547">menang?</div>
+<div id="logo"></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('s');
+function S(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+const defs=S('defs',{});const f=S('filter',{id:'gl',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);S('feGaussianBlur',{stdDeviation:16},f);
+const lab=(x,y,t,c,s)=>{const e=S('text',{x,y,'text-anchor':'middle','font-family':'Big Shoulders Display','font-weight':800,'font-size':s,fill:c});e.textContent=t;};
+
+const KOM='#8c8a5a',KOMd='#5f5d3a',CRC='#4f7a4a',CRCd='#33532f',INK='#f3f7f9';
+function komodo(g){
+  [240,420].forEach(x=>{S('path',{d:`M${x-22} -60 L${x-30} -8 L${x+18} -2 L${x+22} -58 Z`,fill:KOMd},g);S('path',{d:`M${x-34} 0 h56`,stroke:KOMd,'stroke-width':12,'stroke-linecap':'round'},g);});
+  S('path',{d:'M0 -28 C80 -40 160 -95 250 -100 C330 -104 400 -102 450 -96 C490 -92 515 -104 548 -102 C580 -100 600 -86 604 -72 C596 -60 560 -58 530 -56 C500 -54 470 -52 440 -46 C380 -38 300 -38 240 -42 C160 -40 80 -26 0 -24 Z',fill:KOM},g);
+  S('circle',{cx:560,cy:-88,r:6,fill:'#111'},g);S('path',{d:'M602 -72 l34 0 l12 -9 M636 -72 l12 9',fill:'none',stroke:'#e86a6a','stroke-width':5,'stroke-linecap':'round'},g);}
+function croc(g){
+  [230,400].forEach(x=>S('path',{d:`M${x-16} -30 L${x-34} -4 L${x+8} 0 L${x+18} -28 Z`,fill:CRCd},g));
+  S('path',{d:'M0 -12 C90 -22 170 -58 250 -64 C330 -68 400 -66 440 -58 C470 -54 480 -60 500 -62 C540 -60 580 -44 610 -36 L612 -24 C570 -20 520 -18 470 -16 C420 -12 340 -10 240 -14 C160 -12 80 -8 0 -8 Z',fill:CRC},g);
+  for(let x=40;x<440;x+=24){const y=x<250?-16-x*.19:-64+(x-250)*.03;S('path',{d:`M${x-9} ${y+2} L${x} ${y-14} L${x+9} ${y+2}Z`,fill:CRCd},g);}
+  S('circle',{cx:500,cy:-64,r:9,fill:CRCd},g);S('circle',{cx:502,cy:-66,r:4,fill:'#e3d36a'},g);
+  for(let x=520;x<605;x+=14)S('path',{d:`M${x} -26 l4 8 l4 -8`,fill:INK},g);}
+/* daratan kiri, air kanan */
+S('rect',{x:-20,y:1200,width:560,height:760,fill:'#4a3b28'});S('rect',{x:-20,y:1200,width:560,height:14,fill:'#6b8f4e'});
+S('rect',{x:540,y:1222,width:560,height:760,fill:'#1d5f8a'});
+let w='M540 1222';for(let x=540;x<=1100;x+=30)w+=` L${x} ${1222+Math.sin(x*.05)*7}`;S('path',{d:w,fill:'none',stroke:'#8fd0ff','stroke-width':5,opacity:.7});
+/* hewan besar, saling hadap */
+const k=S('g',{transform:'translate(-400 1200) scale(1.5)',filter:'drop-shadow(0 0 30px rgba(255,181,71,.35))'});komodo(k);
+const c=S('g',{transform:'translate(1470 1262) scale(-1.5 1.5)',filter:'drop-shadow(0 0 30px rgba(120,211,196,.35))'});croc(c);
+lab(540,1020,'VS','#78d3c4',190);
+lab(270,1420,'KOMODO','#e6df9f',96);lab(810,1420,'BUAYA','#a7d79a',96);
+lab(270,1510,'3 m · 166 kg','#f3f7f9',62);lab(810,1510,'6 m · 1 ton','#f3f7f9',62);
+</script></body></html>

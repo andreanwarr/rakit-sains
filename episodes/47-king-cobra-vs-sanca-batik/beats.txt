@@ -1,0 +1,25 @@
+open | King cobra lawan
+nyata | Pertarungan ini
+mati2 | dan dua-duanya mati
+pilih | Kamu pilih siapa
+r1 | Soal ukuran
+kg | beratnya 75
+cob1 | King cobra paling
+kg9 | dan cuma
+p1 | Poin buat sanca
+r2 | Soal senjata
+gigit | King cobra cukup
+lumpuh | Bisanya bikin
+p2 | Poin buat king
+r3 | Soal pengalaman
+bukan | Jadi buat dia
+siang | Itu makan siang
+terus | Terus yang
+duluan | kemungkinan cobranya
+lilit | keburu kelilit
+dua | Cobra mati kecekik
+q | Jadi kalau ketemu
+kom | Tulis di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

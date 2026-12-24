@@ -1,0 +1,26 @@
+open | Bobby Fischer lawan
+takut | Dua orang yang
+pilih | Kamu pilih siapa
+r1 | Soal rating
+rf | Fischer 2785
+rk | Kasparov 2851
+p1 | Poin buat Kasparov
+r2 | Tapi soal jarak
+jauh | Waktu Fischer di
+p125 | ketinggalan 125
+nggak | Kasparov nggak pernah
+p2 | Poin buat Fischer
+r3 | Soal umur
+fis | Fischer jadi juara
+ngilang | terus ngilang
+kas | Kasparov jadi juara
+no1 | dan nomor satu
+p3 | Poin buat Kasparov
+jadi | Jadi yang satu
+lama | yang satu berkuasa
+sayang | Sayangnya mereka
+q | Kalau ketemu di
+kom | Tulis di komentar
+next | Berikutnya
+fol | Follow biar nggak
+slogan | Sekarang kamu tahu

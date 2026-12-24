@@ -1,0 +1,31 @@
+open | Komodo lawan buaya
+dua | Dua predator
+ketemu | Kalau ketemu
+menang0 | siapa yang menang
+tahan | Tahan dulu
+adu | Kita adu tiga
+r1 | Ronde pertama
+kom1 | Komodo terbesar
+panjang | panjangnya 3 meter
+berat | beratnya sekitar
+buaya1 | Buaya muara jantan
+ton | beratnya 400 kilo
+enam | enam kali
+r2 | Ronde kedua
+lemah | Gigitan komodo
+gergaji | Tapi giginya
+racun | dan ada kelenjar
+balik | Buaya kebalikannya
+noracun | Nggak punya racun
+kuat | tapi gigitannya
+putar | ditambah jurus
+r3 | Ronde ketiga
+darat | Komodo jago
+air | Buaya paling berbahaya
+pelat | Kulitnya juga
+nembus | jadi gigitan komodo
+tempat | Jadi tempat
+q | Jadi menurut kamu
+kb | Komodo atau buaya
+kom | Tulis di komentar
+slogan | Sekarang kamu tahu

@@ -1,0 +1,29 @@
+open | Candi Borobudur disusun
+semen | Tanpa semen
+runtuh | Kok nggak runtuh
+kunci | Rahasianya
+tiga | Tapi nyusun batu
+m1 | Masalah pertama
+geser | Batu yang cuma
+s1 | Solusinya
+pahat | tiap batu dipahat
+ekor | Ada yang bentuknya
+masuk | Batu yang satu
+nekan | Beratnya sendiri
+m2 | Masalah kedua
+hujan | Hujan tropis
+genang | Kalau airnya
+s2 | Solusinya
+pancur | seratus pancuran
+kepala | Bentuknya kepala
+m3 | Masalah ketiga
+bukit | Borobudur dibangun
+mengembang | Air yang meresap
+s3 | Solusinya
+restor | restorasi besar
+bongkar | Lebih dari satu juta
+susun | Setelah itu
+recap | Saling ngunci
+req | Mau dibahas
+kom | Request di
+slogan | Sekarang kamu tahu

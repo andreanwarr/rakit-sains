@@ -3,3 +3,8 @@ episodes/*/out/
 __pycache__/
 *.f32
 .DS_Store
+episodes/*/kirim/
+episodes/*/vo.mp3
+episodes/*/naskah.txt
+*.mp4
+replies_cfg.json

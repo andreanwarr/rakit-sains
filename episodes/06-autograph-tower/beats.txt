@@ -1,0 +1,36 @@
+open | Autograph Tower
+tinggi | 382 koma
+tertinggi | Gedung tertinggi
+selatan | bahkan di seluruh
+kolam | Dan kolam renangnya
+masalah0 | Masalahnya
+lunak | tanah Jakarta
+gempa0 | rawan gempa
+angin0 | dan gedung setinggi
+berdiri | Terus gimana
+m1 | Masalah pertama
+s1 | Solusinya
+gali | Tanahnya digali
+tiang | lalu tiang
+m85 | 85 meter
+terdalam | Itu tiang fondasi
+beban | Bebannya diteruskan
+m2 | Masalah kedua
+s2 | Solusinya
+beton | Autograph Tower dibangun
+simulasi | dan desainnya
+aturan | melebihi aturan
+minimum | Jadi bukan cuma
+m3 | Masalah ketiga
+penggaris | Gedung tinggi itu
+bandul | Banyak gedung
+nggak | Autograph Tower nggak
+s3 | Solusinya
+belt | yang disebut belt
+ikat | ngiket kolom
+bareng | Semua kolom
+kaku | jadi gedungnya
+recap | Tiang 85 meter
+req | Mau dibahas
+kom | Request di komentar
+slogan | Sekarang kamu tahu
