@@ -3,8 +3,9 @@ pakai browser uploader yang sudah login. Hasil: <root>/_stats.json (dibaca dashb
 Cuma membaca, tidak mengubah apa pun di akun."""
 import json
 import re
+import time
 
-from common import log, now
+from common import log, login_wanted, now
 
 YT = "https://studio.youtube.com/channel/{cid}/videos/short"
 TT = "https://www.tiktok.com/tiktokstudio/content"
@@ -27,6 +28,21 @@ def num(s):
         mult = {"k": 1e3, "rb": 1e3, "m": 1e6, "jt": 1e6, "b": 1e9}.get(suf, 1)
         return int(round(v * mult))
     return int(re.sub(r"[.,]", "", v))
+
+
+PUTUS = re.compile(r"net::ERR|Timeout \d+ms|interrupted by another navigation", re.I)
+
+
+def _ulang(fn, *a, kali=3):
+    """Internet laptop putus / pindah WiFi sebentar: tunggu lalu coba lagi, jangan langsung dianggap gagal."""
+    for i in range(kali):
+        try:
+            return fn(*a)
+        except Exception as e:
+            if i == kali - 1 or not PUTUS.search(str(e)) or login_wanted(a[-1]):
+                raise
+            log(f"  koneksi putus ({str(e).splitlines()[0][:60]}), dicoba lagi")
+            time.sleep(10)
 
 
 def _login_wall(page, host_ok):
@@ -242,8 +258,11 @@ def collect(ctx, cfg, root):
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     page.set_default_timeout(60000)
     for name, fn in [("youtube", youtube), ("tiktok", tiktok), ("meta", meta)]:
+        if login_wanted(cfg):
+            log("ada permintaan login dari Studio, statistik dilanjut nanti")
+            return old
         try:
-            r = fn(page, cfg)
+            r = _ulang(fn, page, cfg)
             res["platforms"][name] = r
             log(f"statistik {name}: OK")
         except Exception as e:
@@ -255,7 +274,7 @@ def collect(ctx, cfg, root):
                 res["platforms"][name] = old["platforms"][name]
     try:
         acc, aerr = accounts(page, cfg)
-        res["accounts"] = acc or old.get("accounts", {})
+        res["accounts"] = {**old.get("accounts", {}), **acc}   # yang gagal dibaca pakai angka terakhir
         if aerr:
             res["accounts_errors"] = aerr
         res["growth"] = _growth(root, acc)

@@ -108,6 +108,35 @@ def take_lock(cfg):
     return False
 
 
+def _login_path(cfg):
+    return pathlib.Path(cfg["root"]) / "_login.req"
+
+
+def login_wanted(cfg):
+    """True kalau user baru klik "Login ulang" (maks. 20 menit lalu): kerjaan latar minggir dulu supaya browsernya bisa dibuka."""
+    try:
+        return time.time() - _login_path(cfg).stat().st_mtime < 1200 and _login_path(cfg).read_text().strip() == "1"
+    except OSError:
+        return False
+
+
+def login_open(cfg):
+    """True kalau jendela login dari klik sebelumnya masih kebuka."""
+    try:
+        t = _login_path(cfg).read_text().strip()
+        return t.startswith("open:") and pid_alive(int(t[5:]))
+    except (OSError, ValueError):
+        return False
+
+
+def ask_login(cfg, state):
+    """state: "1" = nunggu giliran, "open:<pid>" = jendela kebuka, "" = selesai."""
+    try:
+        _login_path(cfg).write_text(state)
+    except OSError:
+        pass
+
+
 def drop_lock(cfg):
     p = _lock_path(cfg)
     try:

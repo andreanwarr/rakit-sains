@@ -5,6 +5,7 @@ Alur tiap putaran:
   2. saring: link, kata kasar, promosi/spam, topik sensitif -> DITAHAN (dicek manual di Studio)
   3. sisanya: minta balasan ke endpoint AI milik user (format OpenAI chat/completions)
   4. kirim balasan lewat browser uploader yang sudah login, catat di _replies.json
+  5. Instagram & YouTube: sautan lanjutan yang jelas ngarah ke akun kita ikut dibalas (lihat followups())
 
 Setelan disimpan di _uploader/replies_cfg.json (key API tidak pernah keluar dari laptop).
 """
@@ -16,7 +17,7 @@ import time
 import urllib.error
 import urllib.request
 
-from common import HERE, log, now
+from common import HERE, log, login_wanted, now
 
 CFG_FILE = HERE / "replies_cfg.json"
 DEFAULT = {
@@ -27,6 +28,9 @@ DEFAULT = {
     "style": "",        # tambahan gaya (opsional)
     "max_per_run": 6,   # per platform, biar nggak kelihatan kayak bot
     "platforms": ["youtube", "tiktok", "instagram", "facebook"],
+    "followup": True,           # balas sautan lanjutan di bawah balasan kita
+    "followup_platforms": ["instagram", "youtube"],
+    "followup_since": "",       # diisi otomatis saat pertama jalan: sautan sebelum ini tidak dibalas
     "own_names": ["rakit.sains", "rakit_sains", "@rakit_sains", "Rakit Sains", "apa.jadinyaa"],
 }
 
@@ -229,11 +233,15 @@ def parse_body(raw):
     return raw
 
 
-def ask_ai(rc, platform, video, author, text, limit):
+def ask_ai(rc, platform, video, author, text, limit, ctx=None):
     """Minta balasan ke endpoint user. Format OpenAI chat/completions; juga terima {"reply": "..."}."""
     sys_prompt = SYSTEM + (f"\nGaya tambahan dari pemilik akun: {rc['style']}" if rc.get("style") else "")
     user = (f"Platform: {platform}\nKeterangan video: {video[:600]}\nNama penonton: {author}\n"
-            f"Komentar: {text[:1500]}{' …(dipotong)' if len(text) > 1500 else ''}\n\n"
+            + (f"Ini obrolan lanjutan. Komentar awal dari {ctx['parent']}: {ctx['parent_text'][:300]}\n"
+               f"Balasan kita sebelumnya: {ctx['ours'][:300]}\n"
+               "Sekarang penonton nyaut lagi. Tanggapi sautan barunya, nyambung sama obrolan, jangan ngulang balasan sebelumnya. "
+               "Kalau sautannya nggak perlu dijawab atau cuma mancing ribut, jawab SKIP.\n" if ctx else "")
+            + f"Komentar: {text[:1500]}{' …(dipotong)' if len(text) > 1500 else ''}\n\n"
             + ("Komentarnya panjang: tanggapi satu poin utamanya saja, hargai pendapatnya, tetap singkat.\n" if len(text) > 300 else "")
             + f"Tulis balasannya saja (maksimal {limit} karakter).")
     body = {"messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
@@ -283,6 +291,89 @@ def ask_ai(rc, platform, video, author, text, limit):
 
 
 # ======================================================================
+# Sautan lanjutan: penonton nyaut lagi di bawah balasan kita.
+MAX_LANJUT = 2   # balasan lanjutan per orang dalam satu obrolan
+MENTION = re.compile(r"@([\w.\-]+)")
+PENDEK = re.compile(r"^(?:w+k[wk]*|(?:ha|he|hi|ho|hu|ah|eh)+h?|x+d+|lo+l|o+ke*y?|o+k|si+p+|ya+|yo+i?|iya+h?|yup|y|g|nah|oh+|hmm+|mantap+|amin+|makasih|thanks?|siap)$", re.I)
+
+
+def _nm(n):
+    return (n or "").strip().lstrip("@").lower()
+
+
+DETIK = {"s": 1, "dtk": 1, "detik": 1, "m": 60, "min": 60, "mnt": 60, "menit": 60, "minute": 60, "h": 3600, "hr": 3600, "hour": 3600, "jam": 3600,
+         "d": 86400, "day": 86400, "hari": 86400, "w": 604800, "week": 604800, "mgg": 604800, "minggu": 604800,
+         "bln": 2592000, "bulan": 2592000, "month": 2592000, "thn": 31536000, "tahun": 31536000, "year": 31536000, "y": 31536000, "sec": 1, "second": 1}
+
+
+def age_seconds(age):
+    """Umur komentar dalam detik, dibulatkan ke yang PALING LAMA ("1 jam" bisa 1 jam 59 menit). None = tidak kebaca."""
+    a = (age or "").strip().lower()
+    if re.search(r"baru saja|just now", a):
+        return 60
+    m = re.search(r"(\d+)\s*([a-z]+)", a)
+    if not m:
+        return None
+    u = m.group(2)
+    sec = DETIK.get(u) or DETIK.get(u.rstrip("s"))
+    return (int(m.group(1)) + 1) * sec if sec else None
+
+
+def followups(thread, own, since_s):
+    """thread = {author, text, video, kids:[{author, text, age}]} (kids urut dari yang lama).
+    -> sautan yang ngarah ke kita dan belum dibalas. since_s = detik sejak fitur ini nyala."""
+    own = {_nm(o) for o in own}
+    kids, out = thread.get("kids") or [], []
+    tag = lambda t: {x.lower().rstrip(".") for x in MENTION.findall(t or "")}
+    for i, k in enumerate(kids):
+        me, text = _nm(k["author"]), clean(k.get("text")).replace("\u200b", "").strip()
+        if not me or me in own or not text:
+            continue
+        # balasan kita sebelum sautan ini yang jadi lawan bicaranya
+        ours = [j for j in range(i) if _nm(kids[j]["author"]) in own]
+        if not ours:
+            continue
+        last, t = kids[ours[-1]], tag(text)
+        if t & own:
+            pass                                    # nge-tag akun kita
+        elif t:
+            continue                                # nge-tag orang lain
+        else:                                       # tanpa tag: cuma kalau orang yang kita balas, tepat di bawah balasan kita
+            to = tag(last["text"]) or {_nm(thread["author"])}
+            if ours[-1] != i - 1 or me not in to:
+                continue
+        # sudah dibalas? (balasan kita sesudahnya yang nge-tag dia, atau tanpa tag sama sekali)
+        if any(_nm(x["author"]) in own and (me in tag(x["text"]) or not tag(x["text"])) for x in kids[i + 1:]):
+            continue
+        # orang yang sama nyaut beberapa kali: tanggapi yang paling akhir saja
+        if any(_nm(x["author"]) == me and tag(x["text"]) & own for x in kids[i + 1:]):
+            continue
+        n = sum(1 for x in kids if _nm(x["author"]) in own and (me in tag(x["text"]) or (not tag(x["text"]) and me == _nm(thread["author"]))))
+        if n >= MAX_LANJUT + (1 if me == _nm(thread["author"]) else 0):
+            continue
+        age = age_seconds(k.get("age"))
+        if age is None or age > since_s:
+            continue
+        isi = MENTION.sub("", text).strip()
+        kata = re.findall(r"\w+", isi)
+        if not kata or all(PENDEK.match(w) for w in kata):
+            continue
+        out.append({"author": k["author"], "text": text, "video": thread.get("video", ""), "lanjut": True,
+                    "parent": thread["author"], "parent_text": thread.get("text", ""), "ours": last["text"]})
+    return out
+
+
+def since_seconds(rc):
+    """Detik sejak fitur sautan lanjutan nyala (dicatat sekali di replies_cfg.json)."""
+    from datetime import datetime
+    if not rc.get("followup_since"):
+        cur = load_rcfg()
+        cur["followup_since"] = rc["followup_since"] = now().isoformat(timespec="seconds")
+        save_rcfg(cur)
+    return max(0, (now() - datetime.fromisoformat(rc["followup_since"])).total_seconds())
+
+
+# ======================================================================
 # Pengambil komentar + pengirim balasan per platform.
 # collect(page) -> [{author, text, video, key}] ; send(page, item, reply) -> True/False
 # ======================================================================
@@ -305,6 +396,100 @@ def yt_collect(page, cfg):
         video: ((t.querySelector('#video-title, .video-title, ytcp-comment-video-thumbnail')||{}).innerText||'').trim(),
         replies: t.innerText.match(/(\\d+) balasan/) ? +t.innerText.match(/(\\d+) balasan/)[1] : 0}))""")
     return [r for r in rows if r["author"] and r["text"] and r["replies"] == 0]
+
+
+YT_SEMUA = ("https://studio.youtube.com/channel/{cid}/comments/inbox?filter=%5B%7B%22isDisabled%22%3Afalse%2C%22isPinned%22%3Atrue%2C%22name%22%3A%22SORT_BY%22%2C%22value%22%3A%22SORT_BY_NEWEST%22%7D%5D")
+YT_THREADS = r"""() => [...document.querySelectorAll('ytcp-comment-thread')].map(t => {
+  const one = c => ({author: ((c.querySelector('#metadata #name')||{}).innerText||'').trim(),
+    text: ((c.querySelector('#content-text')||{}).innerText||'').trim(),
+    age: ((c.querySelector('#metadata')||{}).innerText||'').replace(/\s+/g,' ').split('•').pop().trim()});
+  const cs = [...t.querySelectorAll('ytcp-comment')].filter(c => c.getClientRects().length);
+  if (!cs.length) return null;
+  const m = cs[0].innerText.match(/(\d+) balasan/);
+  return {...one(cs[0]), video: ((t.querySelector('#video-title')||{}).innerText||'').trim(), n: m ? +m[1] : 0, kids: cs.slice(1).map(one)};
+}).filter(t => t && t.author)"""
+
+
+def yt_scroll(page, visit, steps=20):
+    """Daftar komentar YouTube cuma memuat ±5 baris: scroll pelan sambil memanggil visit(). Berhenti kalau visit() -> True."""
+    diam = 0
+    for _ in range(steps):
+        if visit():
+            return True
+        moved = page.evaluate("""() => { const t = document.querySelector('ytcp-comment-thread'); let e = t;
+            while (e && e !== document.body) { if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) break; e = e.parentElement; }
+            if (!e || e === document.body) e = document.scrollingElement;
+            const a = e.scrollTop; e.scrollTop = a + Math.max(300, e.clientHeight * 0.7); return e.scrollTop - a; }""")
+        page.wait_for_timeout(1600)
+        diam = diam + 1 if moved < 5 else 0
+        if diam >= 2:
+            break
+    return bool(visit())
+
+
+def yt_followups(page, cfg, rc):
+    page.goto(YT_SEMUA.format(cid=cfg["youtube_channel_id"]), wait_until="domcontentloaded")
+    try:
+        page.wait_for_selector("ytcp-comment-thread", timeout=30000)
+    except Exception:
+        return []
+    page.wait_for_timeout(2500)
+    seen = {}
+
+    def visit():
+        for t in page.evaluate(YT_THREADS):
+            k = (t["author"], t["text"][:80], t["video"])
+            if k not in seen or len(t["kids"]) >= len(seen[k]["kids"]):
+                seen[k] = t
+    yt_scroll(page, visit)
+    out, since = [], since_seconds(rc)
+    for t in seen.values():
+        if len(t["kids"]) < t["n"]:   # balasannya belum kebuka semua: jangan nebak, bisa dobel
+            continue
+        out += followups(t, rc["own_names"], since)
+    log(f"  balas youtube: {len(seen)} obrolan dicek, {len(out)} sautan lanjutan")
+    return out
+
+
+def yt_send_lanjut(page, cfg, rc, it, reply):
+    page.goto(YT_SEMUA.format(cid=cfg["youtube_channel_id"]), wait_until="domcontentloaded")
+    page.wait_for_selector("ytcp-comment-thread", timeout=30000)
+    page.wait_for_timeout(2500)
+    got = {}
+
+    def visit():
+        for t in page.evaluate(YT_THREADS):
+            if t["author"] == it["parent"] and t["text"] == it["parent_text"] and len(t["kids"]) >= t["n"]:
+                if any(f["author"] == it["author"] and clean(f["text"]) == it["text"] for f in followups(t, rc["own_names"], 10**9)):
+                    got["ok"] = True
+                    return True
+                if any(k["author"] == it["author"] for k in t["kids"]):
+                    got["done"] = True
+                    return True
+    yt_scroll(page, visit)
+    if got.get("done"):
+        raise RuntimeError("sudah dibalas (dicek ulang sebelum kirim)")
+    if not got.get("ok"):
+        raise RuntimeError(f"sautan {it['author']} tidak ketemu")
+    c = (page.locator("ytcp-comment-replies ytcp-comment")
+         .filter(has=page.locator("#metadata #name").filter(has_text=_exact(it["author"])))
+         .filter(has=page.locator("#content-text").filter(has_text=MENTION.sub("", it["text"]).strip()[:40])))
+    if c.count() != 1:
+        raise RuntimeError(f"sautan {it['author']} tidak ketemu pasti ({c.count()} cocok)")
+    c = c.first
+    c.scroll_into_view_if_needed()
+    c.locator("#reply-button").first.click()
+    page.wait_for_timeout(1200)
+    c.locator("ytcp-commentbox textarea").first.fill("@" + it["author"].lstrip("@") + " " + reply)
+    page.wait_for_timeout(500)
+    c.locator("ytcp-commentbox #submit-button").first.click()
+    it["clicked"] = True
+    for _ in range(8):
+        page.wait_for_timeout(1500)
+        kids = page.evaluate(YT_THREADS)
+        if any(shown(reply, k["text"]) for t in kids for k in t["kids"]):
+            return True
+    return False
 
 
 def _exact(name):
@@ -426,17 +611,19 @@ MBS_PARSE = r"""(own) => {
       c1 = c1.parentElement;
       lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
       bi = lines.indexOf('Balas');
-      if (bi >= 2) break;
+      // baris umur / "1 suka" saja belum cukup: naik terus sampai nama penontonnya ikut
+      if (bi >= 2 && !meta.test(lines[0])) break;
     }
-    if (bi < 2) continue;
+    if (bi < 2 || meta.test(lines[0]) || lines.filter(l => l === 'Balas').length > 1) continue;
     const author = lines[0];
+    const age = lines.slice(1, bi).filter(l => meta.test(l) && !/suka$/i.test(l))[0] || '';
     const body = [];
     for (const l of lines.slice(1, bi)) {
       if (l === '·' || dateRe.test(l)) continue;
       if (meta.test(l)) { if (body.length) break; else continue; }
       body.push(l);
     }
-    blocks.push({c1, author, text: body.join(' '), x: c1.getBoundingClientRect().x});
+    blocks.push({c1, author, age, text: body.join(' '), x: c1.getBoundingClientRect().x});
   }
   const minX = Math.min(...blocks.map(b => b.x));
   const isOwn = n => own.some(o => n.toLowerCase() === o.toLowerCase());
@@ -445,9 +632,12 @@ MBS_PARSE = r"""(own) => {
     const t = blocks[i];
     if (t.x > minX + 15 || isOwn(t.author)) continue;   // balasan bertingkat / komentar kita sendiri
     let replied = false;
-    for (let j = i + 1; j < blocks.length && blocks[j].x > minX + 15; j++)   // balasan di bawah komentar ini
+    const kids = [];
+    for (let j = i + 1; j < blocks.length && blocks[j].x > minX + 15; j++) {   // balasan di bawah komentar ini
       if (isOwn(blocks[j].author)) replied = true;
-    out.push({author: t.author, text: t.text, replied});
+      kids.push({author: blocks[j].author, text: blocks[j].text, age: blocks[j].age});
+    }
+    out.push({author: t.author, text: t.text, age: t.age, replied, kids});
   }
   return out;
 }"""
@@ -461,7 +651,8 @@ MBS_EXPAND = r"""() => {
   return els.length;
 }"""
 
-MBS_CLICK_REPLY = r"""([author, text]) => {
+MBS_CLICK_REPLY = r"""([author, text, nested]) => {
+  const meta = /^(\d+\s*(dtk|detik|mnt|menit|jam|hari|mgg|minggu|bln|bulan|thn|tahun|[smhdw])|sekitar .*|\d+ suka|baru saja|kemarin)$/i;
   const norm = s => (s||'').replace(/\s+/g,' ').trim().toLowerCase();
   const cands = [];
   for (const b of [...document.querySelectorAll('a,div[role=button]')].filter(e => (e.innerText||'').trim() === 'Balas')) {
@@ -469,7 +660,7 @@ MBS_CLICK_REPLY = r"""([author, text]) => {
     for (let k = 0; k < 10 && c1.parentElement; k++) {
       c1 = c1.parentElement;
       lines = c1.innerText.split('\n').map(s => s.trim()).filter(s => s && s !== '​');
-      if (lines.indexOf('Balas') >= 2) break;
+      if (lines.indexOf('Balas') >= 2 && !meta.test(lines[0])) break;
     }
     if (lines.indexOf('Balas') < 2) continue;
     if (norm(lines[0]) !== norm(author)) continue;
@@ -477,6 +668,13 @@ MBS_CLICK_REPLY = r"""([author, text]) => {
   }
   if (!cands.length) return false;
   const minX = Math.min(...cands.map(c => c.x));
+  if (nested) {   // sautan lanjutan: isinya harus cocok persis, dan cuma satu
+    const hit = cands.filter(c => c.hit);
+    if (hit.length !== 1) return false;
+    hit[0].b.scrollIntoView({block: 'center'});
+    hit[0].b.click();
+    return true;
+  }
   const pick = cands.find(c => c.hit && c.x <= minX + 15) || cands.find(c => c.x <= minX + 15);
   pick.b.scrollIntoView({block: 'center'});
   pick.b.click();
@@ -519,6 +717,9 @@ def mbs_collect(page, cfg, kind, rc):
             for r in page.evaluate(MBS_PARSE, rc["own_names"]):
                 if not r["replied"] and r["text"]:
                     found.append({"author": r["author"], "text": r["text"], "video": title, "thread": i, "find": find})
+                if rc.get("followup") and kind in rc["followup_platforms"]:
+                    for f in followups({**r, "video": title}, rc["own_names"], since_seconds(rc)):
+                        found.append({**f, "thread": i, "find": find})
         except Exception as e:
             log(f"  balas {kind}: thread {i} dilewati ({str(e).splitlines()[0][:80]})")
     return found
@@ -544,10 +745,15 @@ def mbs_send(page, cfg, kind, it, reply):
             break
         page.wait_for_timeout(2000)
     # cek lagi tepat sebelum kirim: kalau ternyata sudah dibalas (mis. manual), jangan kirim
-    for r in page.evaluate(MBS_PARSE, load_rcfg()["own_names"]):
-        if r["author"].lower() == it["author"].lower() and r["replied"]:
+    own = load_rcfg()["own_names"]
+    rows = page.evaluate(MBS_PARSE, own)
+    if it.get("lanjut") and not any(clean(f["text"]) == it["text"] and f["author"] == it["author"]
+                                    for r in rows for f in followups(r, own, 10**9)):
+        raise RuntimeError("sudah dibalas (dicek ulang sebelum kirim)")
+    for r in rows:
+        if not it.get("lanjut") and r["author"].lower() == it["author"].lower() and r["replied"]:
             raise RuntimeError("sudah dibalas (dicek ulang sebelum kirim)")
-    if not page.evaluate(MBS_CLICK_REPLY, [it["author"], it["text"]]):
+    if not page.evaluate(MBS_CLICK_REPLY, [it["author"], it["text"], bool(it.get("lanjut"))]):
         raise RuntimeError("tombol Balas untuk komentar ini tidak ketemu")
     page.wait_for_timeout(800)
     # kolom balasan cuma punya aria-placeholder (tanpa label), jadi cari lewat CSS
@@ -576,7 +782,7 @@ def draft(rc, plat, it):
     """Minta balasan ke AI; kalau hasilnya aneh coba sekali lagi. -> (balasan, alasan_ditahan)"""
     why = None
     for _ in range(2):
-        out = ask_ai(rc, plat, it.get("video", ""), it["author"], it["text"], 150 if plat == "tiktok" else 300)
+        out = ask_ai(rc, plat, it.get("video", ""), it["author"], it["text"], 150 if plat == "tiktok" else 300, it if it.get("lanjut") else None)
         if not out:
             return None, "AI ragu (SKIP)"
         why = odd_reply(out, it["text"], it.get("video", ""), it["author"])
@@ -594,9 +800,20 @@ def run(ctx, cfg):
     page.set_default_timeout(45000)
     stamp = lambda: now().isoformat(timespec="seconds")
     for plat in rc["platforms"]:
+        if login_wanted(cfg):
+            log("ada permintaan login dari Studio, balas komentar dilanjut nanti")
+            break
         try:
             if plat == "youtube":
                 items = yt_collect(page, cfg)
+                if rc.get("followup") and plat in rc["followup_platforms"]:
+                    try:
+                        items += yt_followups(page, cfg, rc)
+                    except Exception as e:
+                        log(f"balas youtube: gagal cek sautan lanjutan ({str(e).splitlines()[0][:150]})")
+                    if any(not x.get("lanjut") for x in items):
+                        yt_collect(page, cfg)   # balik ke daftar "belum dibalas": yt_send mencari komentar di halaman itu
+                        items.sort(key=lambda x: bool(x.get("lanjut")))   # komentar utama dulu, baru sautan (pindah halaman)
             elif plat == "tiktok":
                 items = tt_collect(page, cfg)
             elif plat in ("instagram", "facebook"):
@@ -618,6 +835,8 @@ def run(ctx, cfg):
             if prev and prev["state"] == "failed" and prev.get("tries", 0) >= 2:
                 continue
             rec = prev or {"id": k, "platform": plat, "author": it["author"], "comment": it["text"], "video": it.get("video", "")[:200]}
+            if it.get("lanjut"):
+                rec.update(lanjut=True, ours=it["ours"][:200])
             if prev and prev["state"] == "approved":
                 reply = prev["reply"]
             else:
@@ -641,7 +860,7 @@ def run(ctx, cfg):
             err = None
             try:
                 if plat == "youtube":
-                    ok = yt_send(page, it, reply)
+                    ok = yt_send_lanjut(page, cfg, rc, it, reply) if it.get("lanjut") else yt_send(page, it, reply)
                 elif plat == "tiktok":
                     ok = tt_send(page, it, reply)
                 else:

@@ -7,13 +7,14 @@
   python rs_upload.py retry "<folder>"   ulang platform yang gagal untuk satu episode
 """
 import argparse
+import os
 import pathlib
 import sys
 import time
 import traceback
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from common import DryRun, drop_lock, episodes, load_cfg, log, now, take_lock  # noqa: E402
+from common import DryRun, ask_login, drop_lock, episodes, load_cfg, log, login_open, login_wanted, now, take_lock  # noqa: E402
 import platforms  # noqa: E402
 
 KEEP_SUFFIX = (".png", ".jpg", ".md", ".json")
@@ -37,6 +38,37 @@ def browser(cfg, pw, headless=None, hidden=False):
 
 
 def cmd_login(cfg):
+    # Satu profil Chrome cuma bisa dipakai satu proses. Kalau statistik/balas komentar lagi jalan,
+    # minta mereka berhenti di titik aman lalu tunggu giliran (dulu jendelanya gagal kebuka tanpa pesan).
+    if login_open(cfg):
+        log("login: jendelanya masih kebuka, cek di taskbar")
+        return
+    if login_wanted(cfg):
+        log("login: permintaan sebelumnya masih nunggu, nggak dibuka dobel")
+        return
+    if not take_lock(cfg):
+        ask_login(cfg, "1")
+        log("login: nunggu proses yang lagi jalan selesai, browsernya kebuka sendiri")
+        end = time.time() + 20 * 60
+        while not take_lock(cfg):
+            if time.time() > end:
+                ask_login(cfg, "")
+                log("login: proses lain belum selesai juga setelah 20 menit, coba lagi nanti")
+                return
+            time.sleep(3)
+    ask_login(cfg, f"open:{os.getpid()}")
+    try:
+        log("login: browser dibuka")
+        _login_window(cfg)
+        log("login: browser ditutup, sesi tersimpan")
+    except Exception as e:
+        log(f"login: browser gagal dibuka ({str(e).splitlines()[0][:160]})")
+    finally:
+        ask_login(cfg, "")
+        drop_lock(cfg)
+
+
+def _login_window(cfg):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         ctx = browser(cfg, pw, headless=False)
@@ -231,9 +263,11 @@ def main():
         cmd_run(cfg, only=a.episode)
     else:
         cmd_run(cfg, only=a.episode)
+        if login_wanted(cfg):
+            return
         if a.episode is None and not cfg.get("dry_run") and stats_due(cfg):
             cmd_stats(cfg)  # dashboard diperbarui tiap ±1 jam lewat Task Scheduler
-        if a.episode is None and not cfg.get("dry_run"):
+        if a.episode is None and not cfg.get("dry_run") and not login_wanted(cfg):
             cmd_replies(cfg)  # komentar baru dibalas tiap putaran (±15 menit)
 
 
