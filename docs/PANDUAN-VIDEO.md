@@ -17,6 +17,12 @@ Contoh jadi: `episodes/44-*` sampai `episodes/61-*`. Baca `paket.json` dan `adeg
 3. **Bayar janji pembuka** (contoh 47: kenapa dua-duanya mati).
 4. **Penutup, urutannya tetap:** pertanyaan → "Tulis di komentar." → "Berikutnya, <topik berikutnya>." → "Follow biar nggak ketinggalan." → "Sekarang kamu tahu cara rakitnya."
 
+**Aturan pembuka per kategori** (data YouTube 24 Nov–21 Des 2026, angka = "tetap menonton")
+- Compare: sebut dua nama di kalimat pertama, "X lawan Y." (Fischer 76%, Harimau 62%, Komodo 61%). Jangan buka dengan julukan lalu "Lawannya: …" (Cheetah 48%, Orca 46%).
+- Infrastruktur: kalimat pertama berisi benda yang bergerak atau angka yang aneh; nama objeknya paling lambat di kalimat kedua.
+- Fisika: buka dengan kejadian yang ada taruhannya, lalu dua pilihan.
+- Setelah pembuka langsung masuk fakta atau angka pertama. Jeda maksimal 0,6 detik di 10 detik pertama.
+
 **Bahasa**
 - Ngobrol, kalimat pendek, "nggak/udah/bikin/kamu". Bukan bahasa artikel. Satu frasa = satu gagasan.
 - Angka secukupnya, selalu dengan pembanding yang bisa dibayangkan ("setinggi gedung empat lantai").
@@ -38,7 +44,7 @@ Contoh jadi: `episodes/44-*` sampai `episodes/61-*`. Baca `paket.json` dan `adeg
 | Teks | isi code block `naskah.md` apa adanya, termasuk `<break>` |
 
 - Ada dua suara lain bernama "Angga". Jangan tertukar, cek `voice_id`.
-- Dengarkan atau transkrip dulu: angka dan nama asing sering salah ucap. "rel" kadang terucap "rail"; tulis "rèl" di naskah.
+- **Cocokkan isi VO dengan naskah episodenya dulu** (dengarkan atau `scripts/transcribe.py`), supaya MP3 tidak tertukar: angka dan nama asing sering salah ucap. "rel" kadang terucap "rail"; tulis "rèl" di naskah.
 - Simpan sebagai `episodes/<ep>/vo.mp3` (diabaikan Git).
 - Kalau tidak punya akses ElevenLabs: kirim naskah dalam code block ke pemilik, dia yang generate.
 
@@ -106,6 +112,7 @@ Buka `out/cek/sheet.jpg` dan pastikan:
 - [ ] tidak ada view kosong; gambar sesuai kalimatnya
 - [ ] tidak ada pesan `PERIKSA (cocok longgar)`
 - [ ] **subtitle pas dengan suara.** Penyelaras memakai deteksi diam, jadi pernah geser satu frasa (episode 46). Bandingkan beberapa titik di `transcript.json` dengan audionya
+- [ ] VO memang milik episode ini
 - [ ] ending: tombol follow, logo, slogan, handle
 
 Render ±3–5 menit per video dengan 2 proses. Durasi, volume, dan sampul dicek lagi lewat `qc.py`.
@@ -117,4 +124,5 @@ Diisi di `paket.json` bagian `cover`: `tag` (pelat atas), `a` putih dan `b` ambe
 - Orang paling banyak pergi di 0–10 detik dan di penutup.
 - Tidak ada jam tayang yang jelas paling bagus. Jangan menukar jadwal hanya karena jam.
 - "Tetap menonton" tinggi tidak otomatis bikin views tinggi (AC 72,9% cuma 203 views, Messi vs Ronaldo 50,8% dapat 951). Jangan menyimpulkan penyebab dari satu angka.
-- Tol MBZ cuma 21% karena pembukanya lemah. Jangan ditiru.
+- Patokan "tetap menonton" YouTube 10 Des 2026: Whoosh 75%, MRT part 2 71%, part 1 64%, Messi 59%, kapal 58%, pesawat 54%, Ronaldo 45%, Tol MBZ 21% (pembukanya lemah, jangan ditiru). Benda nyata di Indonesia paling kuat.
+- Instagram rata-rata ditonton 28 detik–1:10, Facebook 13–29 detik. Baris crosspost FB+IG di Meta menggabungkan dua platform, jangan dibandingkan dengan baris IG saja.

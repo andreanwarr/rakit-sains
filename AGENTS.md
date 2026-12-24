@@ -35,7 +35,7 @@ kirim/ + upload.json --> Videos\Rakit Sains\<nn> <judul>\ --> uploader menjadwal
 ## Keputusan gaya yang sudah final
 - Video 2D motion graphic (SVG + GSAP) dari repo ini. Pilot 3D di `experiments/` ditolak; jangan dipakai kecuali diminta lagi.
 - Video perbandingan tidak pernah memberi vonis pemenang.
-- Kategori: Compare, Fisika, Infrastruktur.
+- Kategori: Compare (dulu "Adu"), Fisika, Infrastruktur, Lainnya.
 - Topik, naskah, dan jadwal ditentukan AI. Pemilik tidak perlu memilihkan.
 
 ## Persiapan mesin

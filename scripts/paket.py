@@ -33,7 +33,7 @@ def cek(e, V):
     if FOL not in teks: w.append(f'belum ada ajakan "{FOL}"')
     if 'Berikutnya,' not in teks: w.append('belum ada teaser "Berikutnya, ..."')
     if not re.search(r'komentar', teks): w.append('belum ada ajakan komentar')
-    if e['kategori'] not in ('Compare', 'Fisika', 'Infrastruktur'): w.append('kategori: Compare / Fisika / Infrastruktur')
+    if e['kategori'] not in ('Compare', 'Fisika', 'Infrastruktur', 'Lainnya'): w.append('kategori: Compare / Fisika / Infrastruktur / Lainnya')
     if len(e['judul_yt']) > 100 or '<' in e['judul_yt']: w.append('judul YouTube maksimal 100 huruf, tanpa <')
     if len(e['tagar']) > 4: w.append('tagar maksimal 4 (plus #rakitsains = 5, batas Instagram)')
     d = datetime.fromisoformat(e['tayang']); jam = d.strftime('%H:%M')
