@@ -181,6 +181,7 @@ YT_OV = "https://studio.youtube.com/channel/{cid}/analytics/tab-overview/period-
 TT_FOL = "https://www.tiktok.com/tiktokstudio/analytics/followers"
 TT_OV = "https://www.tiktok.com/tiktokstudio/analytics"
 IG_PROF = "https://www.instagram.com/{ig}/"
+FB_AUD = "https://business.facebook.com/latest/insights/people?asset_id={aid}&business_id={bid}"
 
 
 def _text(page, url, host, wait=6000):
@@ -229,6 +230,15 @@ def accounts(page, cfg):
         acc["instagram"] = {"followers": num(m.group(1)) if m else None}
     except Exception as e:
         err["instagram"] = str(e).splitlines()[0][:120]
+    try:   # Insight > Audiens: "Pengikut / Sepanjang Masa / 45"
+        t = _text(page, FB_AUD.format(aid=cfg["meta_asset_id"], bid=cfg["meta_business_id"]), "business.facebook.com", 9000)
+        m = re.search(r"(?:Pengikut|Followers)[\s\u200b]*(?:Sepanjang Masa|Lifetime)[\s\u200b]*([\d.,]+\s*(?:rb|jt|K|M)?)", t)
+        if m:
+            acc["facebook"] = {"followers": num(m.group(1))}
+        else:
+            err["facebook"] = "angka pengikut tidak ketemu"
+    except Exception as e:
+        err["facebook"] = str(e).splitlines()[0][:120]
     return acc, err
 
 

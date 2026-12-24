@@ -71,6 +71,8 @@ const TZ='Asia/Jakarta';
 const P={tiktok:'TikTok',youtube:'YouTube',meta_reel:'Reel FB + IG',ig_story:'Story IG'};
 const PDOT={tiktok:'bg-ink',youtube:'bg-bad',meta_reel:'bg-primary',ig_story:'bg-run'};
 const PL=[['tiktok','TikTok','#16152B'],['youtube','YouTube','#E5484D'],['meta','FB + IG','#6C63E6']];
+/* sesi login: IG & FB sama-sama lewat Meta, tapi ditulis terpisah biar jelas */
+const PLS=[['tiktok','TikTok'],['youtube','YouTube'],['meta','Instagram'],['meta','Facebook']];
 const KPL=[['youtube','YouTube'],['tiktok','TikTok'],['instagram','Instagram'],['facebook','Facebook']];
 const SLOTS=[['12:00','Compare "siapa yang menang?"','text-run-text'],['17:00','Fisika "A atau B?"','text-ok-text'],['20:00','Infrastruktur','text-on-primary-soft']];
 const SLOTS_WE=[['09:00','Slot pagi akhir pekan','text-on-primary-soft'],['12:00','Compare "siapa yang menang?"','text-run-text'],['19:00','Slot malam akhir pekan','text-ok-text']];
@@ -269,7 +271,7 @@ let BAHAN_SIG='';
 function renderBahan(force){const e=cur(),el=$('#aBahan');if(!el)return;if(!e){el.innerHTML='';return}
   const sig=TAB+'|'+e.name+'|'+(e.files||[]).join(',')+'|'+[e.video,e.cover,e.story].join(',')+'|'+JSON.stringify(e.vstat)+'|'+JSON.stringify(e.status)+'|'+JSON.stringify(UPLOADING);
   if(!force&&(TAB!=='bahan'||sig===BAHAN_SIG))return;BAHAN_SIG=sig;
-  const tabs=[['bahan','Bahan'],['tiktok','TikTok'],['youtube','YouTube'],['meta','FB+IG']];
+  const tabs=[['bahan','Bahan'],['tiktok','TikTok'],['youtube','YouTube'],['meta','IG & FB']];
   el.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-gutter-sm">${h2('Bahan &amp; caption')}
       <div class="inline-flex rounded-full bg-surface-container p-0.5 border border-outline">${tabs.map(([k,n])=>`<button type="button" aria-pressed="${TAB===k}" onclick="TAB='${k}';renderBahan(true)" class="px-gutter-md py-1 rounded-full text-label-sm font-semibold ${TAB===k?'bg-ink text-on-ink':'text-on-surface-muted'}">${n}</button>`).join('')}</div></div>
     <div id="bBody" class="flex-1 flex flex-col">${TAB==='bahan'?bahanSlots(e):`<div class="card p-gutter-lg flex-1">${capForm(TAB)}</div>`}</div>`;
@@ -372,7 +374,7 @@ function errOf(m){return /login|logout/i.test(m)&&!PUTUS.test(m)?['belum login',
 function connOf(k){const d=ST||{},E=d.errors||{},P2=d.platforms||{};if(E[k])return errOf(E[k]);if(d.updated_at&&P2[k])return['terhubung','bg-ok/20 text-ok-text',''];return['belum dicek','bg-surface-low text-on-surface-muted','']}
 function renderAcct(){const d=ST||{},el=$('#acct');if(!el)return;
   if(d.running){el.innerHTML='<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container text-label-sm font-semibold"><i class="spin text-primary"></i>cek akun…</span>';return}
-  el.innerHTML=PL.map(([k,n])=>{const c=connOf(k);const dot=c[0]==='terhubung'?'bg-ok':c[0]==='belum dicek'?'bg-muted':'bg-bad';
+  el.innerHTML=PLS.map(([k,n])=>{const c=connOf(k);const dot=c[0]==='terhubung'?'bg-ok':c[0]==='belum dicek'?'bg-muted':'bg-bad';
     return `<span title="${esc(c[2]||(c[0]==='terhubung'?'Terhubung · dicek '+fmt(d.updated_at):c[0]))}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-label-sm font-semibold whitespace-nowrap ${c[2]?'cursor-help':''}">${n.replace(' + ','+')} <span class="w-1.5 h-1.5 rounded-full ${dot}"></span></span>`}).join('')+`<button type="button" onclick="refreshStats()" title="Cek ulang login + ambil angka terbaru" class="w-6 h-6 rounded-full flex items-center justify-center text-on-surface-muted hover:text-on-surface">${ic('refresh')}</button>`}
 let DASH_SIG='';
 /* Dashboard per platform: IG & FB dipisah. Baris lama yang masih digabung Meta ("FB+IG") dihitung sendiri. */
@@ -488,7 +490,7 @@ function renderSet(full){if(!CFG){CFG={};api('/api/config').then(c=>{CFG=c;const
       <div class="flex flex-col gap-1">${lb('Platform yang dibales')}<div class="flex flex-wrap gap-1.5">${KPL.map(([k,n])=>`<button type="button" data-pl="${k}" aria-pressed="${(c.platforms||[]).includes(k)}" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')" class="kPl px-3 py-1.5 rounded-full text-label-sm font-semibold aria-pressed:bg-primary-soft aria-pressed:text-on-primary-soft bg-surface-low text-on-surface-muted">${n}</button>`).join('')}</div></div></div>
      <div id="kTestOut" hidden></div><div class="flex justify-end gap-gutter-sm"><button type="button" onclick="kTest()" class="${BTN} bg-surface-low">Simpan &amp; tes API</button><button type="button" onclick="kSave()" class="${BTN} bg-primary text-on-primary">Simpan</button></div></section>
     <section id="sRule" class="card p-gutter-lg flex flex-col gap-gutter-md flex-1"><div class="flex items-center justify-between">${h2('Aturan filter komentar')}<span class="text-body-sm text-on-surface-muted">selalu nyala</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">${ru('Tahan link dan promosi','Biar nggak balas spam')}${ru('Tahan topik sensitif','Politik, SARA, kata kasar')}${ru('Tahan gambar dan GIF','Bot nggak bisa baca gambar')}${ru('Batas TikTok 150 huruf','Sesuai batas TikTok')}</div></section>`,
-    `<section id="sAkun" class="card p-gutter-lg flex flex-col gap-gutter-sm">${h2('Sesi platform')}${PL.map(([k,n])=>{const x=connOf(k);return pas(n,x[2]?esc(x[2]):(ST&&ST.updated_at?'Dicek '+when(ST.updated_at).toLowerCase():'Belum pernah dicek'),x[0],x[0]==='terhubung'?'ok':x[2]?'bad':'low')}).join('')}<button type="button" onclick="doLogin()" class="${BTN} mt-1 bg-surface-low">Login ulang</button></section>
+    `<section id="sAkun" class="card p-gutter-lg flex flex-col gap-gutter-sm">${h2('Sesi platform')}${PLS.map(([k,n])=>{const x=connOf(k);return pas(n,x[2]?esc(x[2]):(ST&&ST.updated_at?'Dicek '+when(ST.updated_at).toLowerCase():'Belum pernah dicek'),x[0],x[0]==='terhubung'?'ok':x[2]?'bad':'low')}).join('')}<button type="button" onclick="doLogin()" class="${BTN} mt-1 bg-surface-low">Login ulang</button></section>
     <section id="sDir" class="rounded-card bg-primary text-on-primary p-gutter-lg flex flex-col gap-gutter-md flex-1"><span class="text-label-sm font-semibold">Folder kerja Studio</span><p id="cfgRoot" class="font-mono text-mono-sm text-on-surface break-all bg-surface-container rounded p-gutter-md">${esc(CFG.root||'…')}</p><p class="text-body-md">Naskah, VO, cover, dan jadwal tiap episode dibaca dari folder ini.</p><button type="button" onclick="openFolder('')" class="${BTN} mt-auto self-start bg-ink text-on-ink">Buka folder</button></section>`)}
 function kForm(){return{enabled:$('#kEn').checked,url:$('#kUrl').value.trim(),key:$('#kKey').value.trim(),model:$('#kModel').value.trim(),style:$('#kStyle').value.trim(),max_per_run:Math.max(1,Math.min(20,+$('#kMax').value||6)),platforms:[...document.querySelectorAll('.kPl[aria-pressed="true"]')].map(b=>b.dataset.pl)}}
 async function kSave(){try{await api('/api/replies/cfg',kForm());toast('Setelan tersimpan');loadKom(true)}catch(e){toast(e.message,1)}}
